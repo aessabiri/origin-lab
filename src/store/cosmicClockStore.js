@@ -134,13 +134,14 @@ export const useCosmicClockStore = create(
       setTimeScale: (scale) => set({ timeScale: scale }),
       togglePause: () => set((state) => ({ timeScale: state.timeScale === 0 ? 1 : 0 })),
       setCosmicAgeYears: (years) => set({ cosmicAgeYears: Math.max(0, Math.min(13.8e9, years)) }),
+      igniteBigBangToPlasma: () => set({ cosmicAgeYears: 100, timeScale: 1 }),
       setAutoHarvestEnabled: (enabled) => set({ autoHarvestEnabled: enabled }),
 
       setCompiledGenome: (genome) => set({ compiledGenome: genome }),
 
       tickCosmicClock: (deltaSec = 1) => {
         const state = get();
-        if (state.timeScale <= 0) return;
+        if (state.timeScale <= 0 || state.cosmicAgeYears <= 0) return;
 
         // Logarithmic-adaptive progression so early universe and billions of years both feel alive
         const baseStep = Math.max(25000, state.cosmicAgeYears * 0.0025 + 50000);

@@ -14,9 +14,9 @@ In the **Origin Lab Demiurge Architecture**, the Biology Lab acts as the **Genom
 ## Key Components & Architecture
 
 * **Location:** `src/biology-lab/`
-* **State Store:** `src/biology-lab/store.js` (Manages cellular design, bioreactor environment, and agent populations).
-* **3D Protein Folder:** `src/biology-lab/components/ProteinFolder.jsx` (Three.js WebGL viewport with Catmull-Rom ribbons and Ramachandran dihedral metrics).
-* **Genetic Translation Logic:** `src/biology-lab/utils/geneticCode.js` (64-codon transcription and translation).
-* **Biophysics Folding Engine:** `src/biology-lab/utils/biophysicsFolding.js` (Lattice beam search, Chou-Fasman secondary structure prediction, and $\Delta G$ calculation).
-* **Cell Builder:** `src/biology-lab/components/CellBuilder.jsx` (Drag-and-drop organelle placement).
-* **Environmental Bioreactor:** `src/biology-lab/components/IncubationChamber.jsx` (Viability trials certifying protocells before planetary release).
+* **State Store:** `src/biology-lab/store.js` (Manages cellular design, 5-stop assembly progress, bioreactor environment, and agent populations).
+* **5-Stop Bio-Assembly Studios (`src/biology-lab/components/assembly/`):**
+  - Stop 1–5 unified drag-and-drop workflow spanning `ProteinSynthesisStudio.jsx` (live Central Dogma codon stepper + Ramachandran purity), `StageBioreactorStudio.jsx`, `BoneOssificationStudio.jsx`, and `OrganIncubatorChamber.jsx`.
+* **Molecular 3D & Impostor Rendering:** `src/biology-lab/utils/molecularImpostorEngine.js` (Cryo-EM SSS & Goodsell Ink shaders) and `src/biology-lab/utils/organelle3DFactory.js` (`InstancedMesh` B-DNA double helix).
+* **3D Protein Folder:** `src/biology-lab/components/ProteinFolder.jsx` (Raw Three.js WebGL viewport with Catmull-Rom ribbons and Ramachandran dihedral metrics).
+* **Genetic & Biophysics Engines:** `src/biology-lab/utils/geneticCode.js` (64-codon translation) and `src/biology-lab/utils/biophysicsFolding.js` ($\Delta G$ calculation and secondary structure prediction).

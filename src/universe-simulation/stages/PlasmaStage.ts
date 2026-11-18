@@ -1,121 +1,307 @@
 import * as THREE from 'three';
 import { Stage } from '../Stage';
 import { TextureUtils } from '../TextureUtils';
-import { MemoryUtils } from '../MemoryUtils';
-import { PlasmaVertexShader, PlasmaFragmentShader } from '../shaders/PlasmaShaders';
+import {
+  PlasmaSkyVertexShader,
+  PlasmaSkyFragmentShader,
+  PlasmaVertexShader,
+  PlasmaFragmentShader,
+  ConfinementBubbleVertexShader,
+  ConfinementBubbleFragmentShader
+} from '../shaders/PlasmaShaders';
+
+interface HadronTriad {
+  group: THREE.Group;
+  quarks: THREE.Mesh[];
+  flare: THREE.Sprite;
+  bubbleUniforms: {
+    time: { value: number };
+    pulse: { value: number };
+    rimColor: { value: THREE.Color };
+  };
+  orbitSpeed: number;
+  phaseOffset: number;
+  basePos: THREE.Vector3;
+}
 
 export class PlasmaStage extends Stage {
+  private skyVolume: THREE.Mesh | null = null;
   private particles: THREE.Points | null = null;
-  private filaments: THREE.LineSegments | null = null;
-  private particleCount = 25000; 
+  private coreGroup: THREE.Group | null = null;
+  private acousticDomeUniforms = {
+    time: { value: 0 },
+    pulse: { value: 0.4 },
+    rimColor: { value: new THREE.Color(0x38bdf8) }
+  };
+  private hadronNodes: HadronTriad[] = [];
+  private particleCount = 32000;
   private timeUniform = { value: 0 };
-  private initialPositions: Float32Array | null = null;
 
-  constructor(scene: THREE.Scene, camera: THREE.PerspectiveCamera, container: HTMLElement, sunLight: THREE.DirectionalLight) {
+  constructor(
+    scene: THREE.Scene,
+    camera: THREE.PerspectiveCamera,
+    container: HTMLElement,
+    sunLight: THREE.DirectionalLight
+  ) {
     super(scene, camera, container, sunLight);
   }
 
   init() {
+    this.hadronNodes = [];
+
+    // 1. Volumetric QGP Superfluid & Baryon Acoustic Oscillation (BAO) Sky-Volume
+    this.skyVolume = this.register(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(220, 48, 48),
+        new THREE.ShaderMaterial({
+          uniforms: { time: this.timeUniform },
+          vertexShader: PlasmaSkyVertexShader,
+          fragmentShader: PlasmaSkyFragmentShader,
+          side: THREE.BackSide,
+          depthWrite: false
+        })
+      )
+    );
+    this.scene.add(this.skyVolume);
+
+    // 2. Central Baryogenesis Annihilation Core & Smooth Acoustic Wave Sphere
+    this.coreGroup = this.register(new THREE.Group());
+    this.coreGroup.position.set(0, 0, -14);
+
+    const coronaTex = TextureUtils.createSunHueTexture();
+    const outerCore = this.register(
+      new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: coronaTex,
+          color: 0xff6b35,
+          transparent: true,
+          opacity: 0.48,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      )
+    );
+    outerCore.scale.setScalar(26);
+    this.coreGroup.add(outerCore);
+
+    const innerCore = this.register(
+      new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: coronaTex,
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.55,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      )
+    );
+    innerCore.scale.setScalar(13);
+    this.coreGroup.add(innerCore);
+
+    const acousticDome = this.register(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(11, 36, 24),
+        new THREE.ShaderMaterial({
+          uniforms: this.acousticDomeUniforms,
+          vertexShader: ConfinementBubbleVertexShader,
+          fragmentShader: ConfinementBubbleFragmentShader,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      )
+    );
+    this.coreGroup.add(acousticDome);
+    this.scene.add(this.coreGroup);
+
+    // 3. 32,000 Toroidal Magnetohydrodynamic (MHD) Swirling QCD Quarks & Gluons
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(this.particleCount * 3);
     const colors = new Float32Array(this.particleCount * 3);
     const sizes = new Float32Array(this.particleCount);
-    this.initialPositions = new Float32Array(this.particleCount * 3);
+    const seeds = new Float32Array(this.particleCount);
+
+    const qcdPalette = [
+      new THREE.Color(0xff2a6d), // QCD Red
+      new THREE.Color(0x05d5aa), // QCD Green
+      new THREE.Color(0x00b4ff), // QCD Blue
+      new THREE.Color(0xc084fc), // Gluon Violet
+      new THREE.Color(0xfbbf24)  // Recombination Photon Gold
+    ];
 
     for (let i = 0; i < this.particleCount; i++) {
       const i3 = i * 3;
-      const r = 5 + Math.random() * 35; 
+      // Distribute in thick MHD torus flow rings around center
+      const majorR = 26.0;
+      const minorR = 4.0 + Math.pow(Math.random(), 0.75) * 20.0;
       const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      
-      positions[i3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i3+1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i3+2] = r * Math.cos(phi);
-      
-      this.initialPositions[i3] = positions[i3];
-      this.initialPositions[i3+1] = positions[i3+1];
-      this.initialPositions[i3+2] = positions[i3+2];
+      const phi = Math.random() * Math.PI * 2;
 
-      const color = new THREE.Color();
-      const rand = Math.random();
-      if (rand < 0.4) color.setHex(0x8800ff); 
-      else if (rand < 0.8) color.setHex(0x00ccff); 
-      else color.setHex(0xff0066); 
+      const rXZ = majorR + Math.cos(phi) * minorR;
+      positions[i3] = Math.cos(theta) * rXZ;
+      positions[i3 + 1] = Math.sin(phi) * minorR;
+      positions[i3 + 2] = Math.sin(theta) * rXZ - 10.0;
 
-      colors[i3] = color.r; colors[i3 + 1] = color.g; colors[i3 + 2] = color.b;
-      sizes[i] = 0.5 + Math.random() * 1.5;
+      const c = qcdPalette[i % qcdPalette.length];
+      colors[i3] = c.r;
+      colors[i3 + 1] = c.g;
+      colors[i3 + 2] = c.b;
+      sizes[i] = 0.8 + Math.random() * 1.8;
+      seeds[i] = Math.random();
     }
 
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+    geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 1));
 
-    this.particles = this.register(new THREE.Points(geometry, new THREE.ShaderMaterial({
-      uniforms: { time: this.timeUniform, pointTexture: { value: TextureUtils.createCircularParticleTexture() } },
-      vertexShader: PlasmaVertexShader,
-      fragmentShader: PlasmaFragmentShader,
-      vertexColors: true, 
-      transparent: true, 
-      blending: THREE.AdditiveBlending, 
-      depthWrite: false
-    })));
+    this.particles = this.register(
+      new THREE.Points(
+        geometry,
+        new THREE.ShaderMaterial({
+          uniforms: {
+            time: this.timeUniform,
+            pointTexture: { value: TextureUtils.createCircularParticleTexture() }
+          },
+          vertexShader: PlasmaVertexShader,
+          fragmentShader: PlasmaFragmentShader,
+          vertexColors: true,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      )
+    );
     this.scene.add(this.particles);
 
-    const filamentCount = 500;
-    const filGeo = new THREE.BufferGeometry();
-    filGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(filamentCount * 6), 3));
-    this.filaments = this.register(new THREE.LineSegments(filGeo, new THREE.LineBasicMaterial({
-        color: 0x00ffff, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending
-    })));
-    this.scene.add(this.filaments);
+    // 4. 12 Volumetric QCD Hadronization & Confinement Nodes (RGB Triads binding into Hadrons)
+    const quarkColors = [0xff2a6d, 0x05d5aa, 0x00b4ff];
+    const quarkGeo = new THREE.SphereGeometry(0.28, 12, 12);
+    const bubbleGeo = new THREE.SphereGeometry(1.55, 24, 18);
+    const flareTex = TextureUtils.createCircularParticleTexture();
 
-    TextureUtils.addCosmicBackground(this.scene, 30);
-    this.camera.position.set(0, 0, 30); 
+    for (let n = 0; n < 12; n++) {
+      const ang = (n / 12) * Math.PI * 2;
+      const dist = 14 + (n % 3) * 8;
+      const basePos = new THREE.Vector3(
+        Math.cos(ang) * dist * 1.15,
+        Math.sin(n * 1.9) * 8.5,
+        -12 + Math.sin(ang) * dist * 0.75
+      );
+
+      const group = this.register(new THREE.Group());
+      group.position.copy(basePos);
+
+      const quarks: THREE.Mesh[] = [];
+      for (let q = 0; q < 3; q++) {
+        const qMesh = this.register(
+          new THREE.Mesh(
+            quarkGeo,
+            new THREE.MeshBasicMaterial({ color: quarkColors[q] })
+          )
+        );
+        group.add(qMesh);
+        quarks.push(qMesh);
+      }
+
+      const bubbleUniforms = {
+        time: this.timeUniform,
+        pulse: { value: 0 },
+        rimColor: { value: new THREE.Color(n % 2 === 0 ? 0xc084fc : 0x38bdf8) }
+      };
+      const bubble = this.register(
+        new THREE.Mesh(
+          bubbleGeo,
+          new THREE.ShaderMaterial({
+            uniforms: bubbleUniforms,
+            vertexShader: ConfinementBubbleVertexShader,
+            fragmentShader: ConfinementBubbleFragmentShader,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        )
+      );
+      group.add(bubble);
+
+      const flare = this.register(
+        new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: flareTex,
+            color: 0xfde68a,
+            transparent: true,
+            opacity: 0.4,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        )
+      );
+      flare.scale.setScalar(2.4);
+      group.add(flare);
+
+      this.scene.add(group);
+      this.hadronNodes.push({
+        group,
+        quarks,
+        flare,
+        bubbleUniforms,
+        orbitSpeed: 3.2 + (n % 4) * 0.8,
+        phaseOffset: n * 0.7,
+        basePos
+      });
+    }
+
+    this.camera.position.set(0, 3, 36);
+    this.camera.lookAt(0, 0, -10);
   }
 
   public getMetrics() {
     return {
-      phase: "Nucleosynthesis",
-      temp: "10^9 K",
-      atmo: "Quark-Gluon Soup",
-      o2: "0%",
-      status: "Baryogenesis in Progress"
+      phase: 'Quark-Gluon Plasma & BAO',
+      temp: '10^12 K -> 3,000 K',
+      atmo: 'QCD Superfluid & Hadronization',
+      o2: '0%',
+      status: 'RGB Quarks Binding into Hadrons'
     };
   }
 
-  update(time: number, delta: number, renderer: THREE.WebGLRenderer) {
-    if (!this.particles || !this.initialPositions) return;
+  update(time: number, _delta: number, _renderer: THREE.WebGLRenderer) {
     const t = time * 0.001;
     this.timeUniform.value = t;
-    const posAttr = this.particles.geometry.attributes.position.array as Float32Array;
-    
-    for (let i = 0; i < this.particleCount; i++) {
-      const i3 = i * 3;
-      const x = this.initialPositions[i3];
-      const y = this.initialPositions[i3+1];
-      const z = this.initialPositions[i3+2];
-      const speed = 0.8;
-      posAttr[i3] = x + Math.sin(t * speed + y) * 4.0;
-      posAttr[i3+1] = y + Math.cos(t * speed + z) * 4.0;
-      posAttr[i3+2] = z + Math.sin(t * speed + x) * 4.0;
-    }
-    this.particles.geometry.attributes.position.needsUpdate = true;
+    this.acousticDomeUniforms.time.value = t;
+    this.acousticDomeUniforms.pulse.value = 0.35 + 0.3 * Math.sin(t * 1.8);
 
-    if (this.filaments && Math.random() > 0.9) {
-        const filAttr = this.filaments.geometry.attributes.position.array as Float32Array;
-        for (let i = 0; i < 500; i++) {
-            const i6 = i * 6;
-            const pIdx = Math.floor(Math.random() * (this.particleCount - 1)) * 3;
-            filAttr[i6] = posAttr[pIdx]; filAttr[i6+1] = posAttr[pIdx+1]; filAttr[i6+2] = posAttr[pIdx+2];
-            filAttr[i6+3] = posAttr[pIdx] + (Math.random()-0.5)*5.0;
-            filAttr[i6+4] = posAttr[pIdx+1] + (Math.random()-0.5)*5.0;
-            filAttr[i6+5] = posAttr[pIdx+2] + (Math.random()-0.5)*5.0;
-        }
-        this.filaments.geometry.attributes.position.needsUpdate = true;
+    if (this.coreGroup) {
+      const s = 1.0 + Math.sin(t * 1.8) * 0.08;
+      this.coreGroup.scale.setScalar(s);
     }
+
+    // Animate 12 Hadronization confinement triads
+    this.hadronNodes.forEach((node) => {
+      node.group.position.x = node.basePos.x + Math.sin(t * 0.45 + node.phaseOffset) * 1.8;
+      node.group.position.y = node.basePos.y + Math.cos(t * 0.55 + node.phaseOffset) * 1.4;
+
+      const flash = Math.pow(Math.max(0, Math.sin(t * 1.4 + node.phaseOffset)), 6);
+      node.bubbleUniforms.pulse.value = flash;
+      node.flare.scale.setScalar(1.8 + flash * 2.6);
+      (node.flare.material as THREE.SpriteMaterial).opacity = 0.25 + flash * 0.55;
+
+      const radius = 0.72 - flash * 0.42;
+      node.quarks.forEach((q, qIdx) => {
+        const qa = t * node.orbitSpeed + (qIdx * Math.PI * 2) / 3 + node.phaseOffset;
+        q.position.set(
+          Math.cos(qa) * radius,
+          Math.sin(qa * 0.7) * radius * 0.55,
+          Math.sin(qa) * radius
+        );
+      });
+    });
   }
 
-  destroy() { 
+  destroy() {
+    this.hadronNodes = [];
+    this.coreGroup = null;
     super.destroy();
   }
 }

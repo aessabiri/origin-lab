@@ -34,7 +34,7 @@ export const useStore = create(
       },
       
       // --- Global UI & USV Demiurge Ark Starship State ---
-      currentView: 'particle', // 'universe' | 'particle' | 'chemistry' | 'biology' | 'anatomy' | 'planetary'
+      currentView: 'universe', // 'universe' | 'particle' | 'chemistry' | 'biology' | 'anatomy' | 'planetary'
       isCodexVisible: false,
       simulationMode: 'campaign', // 'campaign' (The Demiurge Voyage A -> Human Birth) | 'science_sandbox' (Post-Game Full Research)
       isSandboxMode: false,

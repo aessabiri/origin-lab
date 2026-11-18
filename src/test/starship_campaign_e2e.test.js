@@ -15,6 +15,7 @@ import { usePlanetaryStore } from '../store/planetaryStore';
 import { compileAnatomyToGenome } from '../anatomy-lab/utils/blueprintCompiler';
 import { createBDNADoubleHelix } from '../biology-lab/utils/organelle3DFactory';
 import { createTimeCapsuleSnapshot, restoreTimeCapsuleSnapshot } from '../utils/timeCapsule';
+import { CockpitRig } from '../universe-simulation/CockpitSceneBuilder';
 
 describe('USV Demiurge Ark — Starship Architecture, Campaign-to-Science Mode & Multiscale E2E', () => {
   beforeEach(() => {
@@ -253,5 +254,69 @@ describe('USV Demiurge Ark — Starship Architecture, Campaign-to-Science Mode &
     expect(useStore.getState().simulationMode).toBe('science_sandbox');
     expect(useStore.getState().humanBirthCertificate.id).toBe('DEMIURGE-SAPIENS-001');
     expect(useBioStore.getState().proteinPurityScores.hemoglobin).toBe(98);
+  });
+
+  it('builds the Cosmos-only 3D CockpitRig with all 10 interactive controls & prevents Big Bang clock auto-ejection', () => {
+    // 1. Pre-Big-Bang clock guard: cosmicAgeYears === 0 stays at T=0 until user detonates/boards Ark
+    useCosmicClockStore.setState({ cosmicAgeYears: 0, timeScale: 1 });
+    useCosmicClockStore.getState().tickCosmicClock(5);
+    expect(useCosmicClockStore.getState().cosmicAgeYears).toBe(0);
+
+    // Boarding the Ark after Big Bang cooldown cleanly advances into Epoch.PLASMA (100 yrs)
+    useCosmicClockStore.getState().igniteBigBangToPlasma();
+    expect(useCosmicClockStore.getState().cosmicAgeYears).toBe(100);
+
+    // 2. Construct 3D CockpitRig & verify all 10 interactive console buttons + 3 CanvasTexture monitors
+    const cockpit = new CockpitRig(16 / 9);
+    expect(cockpit.isVisible()).toBe(false);
+    expect(cockpit.interactiveButtons).toHaveLength(10);
+
+    const launchTargets = cockpit.interactiveButtons
+      .filter((b) => b.userData.action === 'launch_lab')
+      .map((b) => b.userData.targetView);
+    expect(launchTargets.sort()).toEqual([
+      'anatomy',
+      'biology',
+      'chemistry',
+      'particle',
+      'planetary',
+    ]);
+
+    // Deploy cockpit & push live multi-store telemetry update safely in JSDOM
+    cockpit.setVisible(true, true);
+    expect(cockpit.isVisible()).toBe(true);
+
+    cockpit.updateTelemetry({
+      epochTitle: 'Quark-Gluon Plasma',
+      cosmicAgeFormatted: 'T + 100.0 s',
+      temp: '10^12 K',
+      cosmicAgeYears: 2.5e9,
+      simulationMode: 'campaign',
+      elements: { hydrogen: 120, carbon: 14, iron: 6 },
+      compounds: { water: 8, glycine: 4 },
+      foldedProteins: ['hemoglobin'],
+      assembledBonesCount: 42,
+      bioprintedTissues: { osteoid: true },
+      systemicO2DeliveryMlMin: 910,
+      targetPlanet: { name: 'Earth (Sol-III)', habitabilityScore: 88, gravityG: 1.0 },
+      atmosphere: { oxygen: 21 },
+      nextObjective: { stepIndex: 4, totalSteps: 10, title: 'Fold Proteins' },
+    }, true);
+
+    cockpit.update(1.5, 0.016, null);
+
+    let triggeredView = null;
+    cockpit.triggerButtonPress('btn_biology', () => {
+      triggeredView = 'biology';
+    });
+    // Advance dolly animation over 0.4s -> fires launch callback cleanly
+    for (let i = 0; i < 6; i++) {
+      cockpit.update(1.5 + i * 0.08, 0.08, null);
+    }
+    expect(triggeredView).toBe('biology');
+
+    cockpit.dispose();
+    expect(cockpit.interactiveButtons).toHaveLength(0);
+    expect(cockpit.texturesToDispose).toHaveLength(0);
   });
 });

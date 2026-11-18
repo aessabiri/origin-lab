@@ -17,9 +17,10 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
 | Store | File Location | Scope & Responsibility |
 | :--- | :--- | :--- |
 | **Universal Ledger** | `src/store/inventory.js` | Single source of truth for player-owned items (atoms, molecules, LUCA seeds). |
-| **Global UI Store** | `src/store.js` | Active view navigation, modals, and toasts. |
-| **Anatomy Store** | `src/anatomy-lab/store.js` | 206 assembled bones, 4 layers, posture parameters, and vitals. |
-| **Universe Store** | `src/store/universeStore.js` | Cosmic epochs (`BIG_BANG` through `EARTH`), time scale, and background clock. |
+| **Global UI Store** | `src/store.js` | Active view navigation, simulation mode, modals, and toasts. |
+| **Cosmic Clock Store** | `src/store/cosmicClockStore.js` | Cosmic age (`cosmicAgeYears`), 6-epoch timeline sync, warp speed, and `igniteBigBangToPlasma()`. |
+| **Mode Sync Registry** | `src/store/modeSyncRegistry.js` | Zero-circular-import atomic sync for `campaign` vs `science_sandbox` across all stores. |
+| **Anatomy Store** | `src/anatomy-lab/store.js` | 206 assembled bones, 4 layers, posture parameters, purity/density scores, and vitals. |
 | **Planetary Store** | `src/store/planetaryStore.js` | Earth geological epochs, ocean chemistry, and cladogram evolution. |
 | **Progression Store** | `src/store/progressionStore.js` | XP, levels, and cosmic milestones (e.g. `cosmic_ouroboros`). |
 
@@ -27,8 +28,9 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
 
 ## 🔬 The 6 Pillars
 
-1. **🌌 Cosmic Universe Simulation V2 (`src/universe-simulation/`):**
-   - 6 GLSL epochs, multi-threaded N-body galaxy Web Worker, relativistic warp transitions.
+1. **🌌 Cosmos View & 3D Starship Cockpit (`src/universe-simulation/`):**
+   - Pure 3D Captain's Bridge (`CockpitSceneBuilder.js`) with panoramic glass canopy (`85%+` unobstructed view), 3 translucent smoked-glass MFD wings, 6 floating 3D holograms, 3D warp throttle lever, and 10 physical raycasted 3D buttons (launching all 5 full-screen specialist labs + astrogation controls) while 2D nav/top bars hide in cosmic view.
+   - 6 overhauled GLSL epochs: `BIG_BANG` (Meta-Void horizon, Mandelbulb Nexus, GPU-safe 36k jet/blackbody fireball detonation), `PLASMA` (toroidal MHD vortices & 12 Hadron confinement bubbles), `STELLAR_DAWN` (JWST Pop III hypergiants, accretion disks, Herbig-Haro jets, Fresnel Strömgren shells), `GALAXY_FORMATION` (`GalaxyWorker.ts` + AGN SMBH), `SOLAR_SYSTEM`, and `EARTH`.
 2. **⚛️ Particle Lab (`src/particle-lab/`):**
    - Quarks, leptons, periodic table nucleosynthesis, nucleotides, DNA/RNA backbones.
 3. **⚗️ Chemistry Lab (`src/chemistry-lab/`):**

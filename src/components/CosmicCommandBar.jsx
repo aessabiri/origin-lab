@@ -32,6 +32,7 @@ import { downloadTimeCapsuleFile, restoreTimeCapsuleSnapshot } from '../utils/ti
 import { cosmicAudio } from '../utils/cosmicAudioBus';
 
 const CosmicCommandBar = ({
+  isHidden = false,
   isGuideOpen,
   onToggleGuide,
   onOpenNotebook,
@@ -166,20 +167,33 @@ const CosmicCommandBar = ({
     e.target.value = '';
   };
 
+  if (isHidden) {
+    return null;
+  }
+
   return (
     <header className="h-11 w-full bg-[#04070e]/95 border-b border-white/[0.08] px-3 flex items-center justify-between gap-2 z-50 backdrop-blur-xl select-none shrink-0">
-      {/* Left: Starship Identity, Deck Map & Living Cosmic Clock */}
+      {/* Left: Prominent Starship Cockpit Jump Button, Deck Map Icon & Living Cosmic Clock */}
       <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
+          onClick={() => onViewChange && onViewChange('universe')}
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-500/20 to-cyan-500/20 hover:from-purple-500/35 hover:to-cyan-500/35 border border-cyan-400/50 cursor-pointer group shrink-0 transition-all shadow-[0_0_14px_rgba(34,211,238,0.2)]"
+          title="Jump to 3D Starship Cockpit View"
+        >
+          <span className="text-sm leading-none group-hover:scale-110 transition-transform">🛸</span>
+          <span className="font-display text-[10px] font-bold tracking-[0.14em] text-cyan-200 group-hover:text-white uppercase">
+            COCKPIT
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setIsDeckMapOpen(true)}
-          className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 cursor-pointer group shrink-0 transition-all"
-          title="Open USV Demiurge Ark Starship Cutaway & Deck Selector"
+          className="flex items-center justify-center p-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 cursor-pointer group shrink-0 transition-all"
+          title="Starship Schematic"
         >
           <Rocket className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
-          <span className="font-display text-[10.5px] font-bold tracking-[0.16em] text-white uppercase">
-            DEMIURGE<span className="text-cyan-400">//ARK</span>
-          </span>
         </button>
 
         {/* Epoch & Cosmic Age Readout */}

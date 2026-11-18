@@ -61,7 +61,7 @@ const DECK_ICONS = {
 const LAB_ITEMS = STARSHIP_DECKS.map((deck) => ({
   ...deck,
   ...(DECK_ICONS[deck.id] || DECK_ICONS.universe),
-  label: deck.shortLabel,
+  label: deck.id === 'universe' ? 'Cockpit' : deck.shortLabel,
   desc: deck.name,
 }));
 
@@ -70,7 +70,7 @@ const UTILITY_ITEMS = [
   { id: 'tutorials', label: 'Academy', Icon: GraduationCap, color: '#f59e0b' }
 ];
 
-const Navigation = ({ currentView: propView, onViewChange }) => {
+const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) => {
   const {
     currentView: storeView,
     setCurrentView: storeSetView,
@@ -123,6 +123,10 @@ const Navigation = ({ currentView: propView, onViewChange }) => {
   };
 
   const isNavOpen = !isNavCollapsed || isHoverPeek;
+
+  if (isHidden) {
+    return null;
+  }
 
   return (
     <>
