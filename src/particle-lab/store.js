@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { registerSimulationModeListener } from '../store/modeSyncRegistry.js';
 
 export const useParticleStore = create(
   persist(
@@ -109,3 +110,7 @@ export const useParticleStore = create(
     }
   )
 );
+
+registerSimulationModeListener((mode) => {
+  useParticleStore.setState({ isSandboxMode: mode === 'science_sandbox' });
+});

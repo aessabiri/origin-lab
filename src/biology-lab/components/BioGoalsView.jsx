@@ -21,7 +21,7 @@ const BioGoalsView = ({ onGoToStop }) => {
   const fabricatedOrgans = useAnatomyStore((s) => s.fabricatedOrgans) || {};
   const bioprintedTissues = useAnatomyStore((s) => s.bioprintedTissues) || {};
   const elements = useInventory((s) => s.elements) || {};
-  const molecules = useInventory((s) => s.molecules) || {};
+  const compounds = useInventory((s) => s.compounds) || {};
 
   const handleSendToChemLab = (mol) => {
     if (!mol.chemistryOrder) return;
@@ -201,7 +201,7 @@ const BioGoalsView = ({ onGoToStop }) => {
                       key={chemId}
                       className="px-1.5 py-0.5 rounded bg-[#0f172a] border border-emerald-500/25 text-emerald-200"
                     >
-                      {qty}× {chemId} ({molecules[chemId] || 0})
+                      {qty}× {chemId} ({compounds[chemId] ?? elements[chemId] ?? 0})
                     </span>
                   ))}
                 </div>

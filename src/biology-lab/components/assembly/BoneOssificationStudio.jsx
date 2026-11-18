@@ -23,6 +23,9 @@ import {
 import ChamberTelemetryScreen from './ChamberTelemetryScreen';
 import { useBioStore } from '../../store';
 import { useAnatomyStore } from '../../../anatomy-lab/store';
+import { useInventory } from '../../../store/inventory';
+import { useCosmicClockStore } from '../../../store/cosmicClockStore';
+import { checkAstrophysicalElementGate } from '../../../constants/cosmicEpochGating';
 import { useStore } from '../../../store';
 import { cosmicAudio } from '../../../utils/cosmicAudioBus';
 import ReactorControlPanel, {
@@ -31,7 +34,10 @@ import ReactorControlPanel, {
   AnalogMeter,
 } from './ReactorControlPanel';
 
-const BoneOssificationStudio = ({ onOpenAnatomy }) => {
+const BoneOssificationStudio = ({
+  demiurgeSurvivalMode: propSurvivalMode,
+  onOpenAnatomy,
+}) => {
   const mountRef = useRef(null);
   const tissueGroupRef = useRef(null);
   const loadedBoneRef = useRef({ key: null, glb: null });
@@ -50,6 +56,15 @@ const BoneOssificationStudio = ({ onOpenAnatomy }) => {
   const [phLevel, setPhLevel] = useState(7.4);
 
   const synthesizeFullOrganChain = useBioStore((s) => s.synthesizeFullOrganChain);
+  const storeSurvivalMode = useBioStore((s) => s.demiurgeSurvivalMode) || false;
+  const demiurgeSurvivalMode = propSurvivalMode ?? storeSurvivalMode;
+  const invElements = useInventory((s) => s.elements) || {};
+  const cosmicAgeYears = useCosmicClockStore((s) => s.cosmicAgeYears);
+  const caGate = checkAstrophysicalElementGate('calcium', cosmicAgeYears);
+  const hasBoneMinerals = (invElements.calcium || 0) >= 1 && (invElements.phosphorus || 0) >= 1;
+  const mineralBlockedMsg = !caGate.unlocked
+    ? '💥 Awaiting Supernova Nucleosynthesis (≥ 1.0 Ga Galactic Noon) to forge Calcium & Phosphorus for bone matrix!'
+    : '🔒 Requires Calcium & Phosphorus in Universal Ledger (forge in Supernova / Physics Lab or click Seed Ledger)!';
   const fabricateOrganForAnatomy = useAnatomyStore((s) => s.fabricateOrganForAnatomy);
 
   const phase = useMemo(() => getOssificationPhase(sim), [sim]);
@@ -303,6 +318,7 @@ const BoneOssificationStudio = ({ onOpenAnatomy }) => {
   const handleDeployToAnatomy = () => {
     const anatomyId = synthesizeFullOrganChain('skeletal_system');
     if (fabricateOrganForAnatomy) fabricateOrganForAnatomy(anatomyId);
+    useBioStore.getState().setBoneMineralDensityScore?.(Math.round(sim.mineralization || 95));
     cosmicAudio.playSynthesisChord();
     useStore
       .getState()
@@ -328,6 +344,7 @@ const BoneOssificationStudio = ({ onOpenAnatomy }) => {
   // Classic Nuclear Control-Room Annunciator Alarm Tiles
   const annunciators = [
     { label: 'HYPOXIA', state: sim.o2Perfusion < 12 ? 'alarm' : 'off' },
+    { label: 'Ca/P STOCK', state: !demiurgeSurvivalMode || hasBoneMinerals ? 'ok' : 'alarm' },
     { label: 'SOX9 CART', state: sim.sox9Active ? 'ok' : 'off' },
     { label: 'VEGF VASC', state: sim.vascularization >= 35 ? 'ok' : sim.vegfTriggered ? 'warn' : 'off' },
     { label: 'RUNX2 OST', state: sim.osteoidCollagen >= 35 ? 'ok' : sim.runx2Active ? 'warn' : 'off' },
@@ -464,10 +481,18 @@ const BoneOssificationStudio = ({ onOpenAnatomy }) => {
         elements={OSSIFICATION_ELEMENTS}
         elementLevels={sim.elements}
         onInfuseElement={(elId) => {
+          if (demiurgeSurvivalMode && (elId === 'calcium' || elId === 'phosphate') && !hasBoneMinerals) {
+            useStore.getState().showMessage(mineralBlockedMsg);
+            return;
+          }
           setSim((p) => ({ ...p, elements: { ...p.elements, [elId]: 100 } }));
           cosmicAudio.playPulse(640);
         }}
         onPrimeAll={() => {
+          if (demiurgeSurvivalMode && !hasBoneMinerals) {
+            useStore.getState().showMessage(mineralBlockedMsg);
+            return;
+          }
           setSim((p) => ({
             ...p,
             elements: Object.fromEntries(OSSIFICATION_ELEMENTS.map((e) => [e.id, 100])),

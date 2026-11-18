@@ -91,6 +91,34 @@ export function formatCosmicAge(years) {
   return `T + ${(years / 1e9).toFixed(3)} Ga`;
 }
 
+export function epochIndexToCosmicYears(epochIdx) {
+  switch (epochIdx) {
+    case 0:
+      return 0;
+    case 1:
+      return 100;
+    case 2:
+      return 250e6;
+    case 3:
+      return 3e9;
+    case 4:
+      return 9.5e9;
+    case 5:
+      return 13.8e9;
+    default:
+      return 380000;
+  }
+}
+
+export function cosmicYearsToEpochIndex(years) {
+  if (years < 0.001) return 0; // BIG_BANG
+  if (years < 100e6) return 1; // PLASMA
+  if (years < 1e9) return 2; // STELLAR_DAWN
+  if (years < 9.2e9) return 3; // GALAXY_FORMATION
+  if (years < 10.0e9) return 4; // SOLAR_SYSTEM
+  return 5; // EARTH
+}
+
 export const useCosmicClockStore = create(
   persist(
     (set, get) => ({
@@ -131,6 +159,9 @@ export const useCosmicClockStore = create(
           }
           if (nextAge >= 1e9) {
             inv.addResource('elements', 'nitrogen', 1);
+            inv.addResource('elements', 'calcium', 1);
+            inv.addResource('elements', 'phosphorus', 1);
+            inv.addResource('elements', 'iron', 1);
           }
           set({
             cosmicAgeYears: nextAge,
@@ -160,7 +191,9 @@ export const useCosmicClockStore = create(
           ['phosphorus', 30],
           ['sulfur', 25],
           ['iron', 30],
-          ['calcium', 20]
+          ['calcium', 20],
+          ['sodium', 20],
+          ['potassium', 20]
         ].forEach(([el, amt]) => inv.addResource('elements', el, amt));
         [
           ['water', 50],
@@ -171,6 +204,17 @@ export const useCosmicClockStore = create(
           ['alanine', 15],
           ['lipid', 20],
           ['phospholipid', 20],
+          ['glycerol', 20],
+          ['fatty-acid', 25],
+          ['phosphoric-acid', 25],
+          ['adenine', 20],
+          ['ribose', 20],
+          ['nucleotide-a', 20],
+          ['glutamic-acid', 20],
+          ['arginine', 20],
+          ['citric-acid', 20],
+          ['heme', 15],
+          ['nadh', 15],
           ['rna', 10],
           ['dna', 10]
         ].forEach(([comp, amt]) => inv.addResource('compounds', comp, amt));

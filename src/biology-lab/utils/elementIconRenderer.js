@@ -5,6 +5,23 @@ const iconCache = new Map();
 let sharedRenderer = null;
 let sharedScene = null;
 let sharedCamera = null;
+let releaseTimer = null;
+
+function disposeOffscreenRig() {
+  if (sharedRenderer) {
+    sharedRenderer.dispose();
+    sharedRenderer = null;
+  }
+  sharedScene = null;
+  sharedCamera = null;
+  releaseTimer = null;
+}
+
+function scheduleRigRelease() {
+  if (typeof window === 'undefined') return;
+  if (releaseTimer) clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(disposeOffscreenRig, 1500);
+}
 
 function ensureOffscreenRig() {
   if (sharedRenderer) return true;
@@ -83,5 +100,6 @@ export function renderElement3DIcon(id, color = '#38bdf8') {
   });
 
   iconCache.set(key, dataUrl);
+  scheduleRigRelease();
   return dataUrl;
 }

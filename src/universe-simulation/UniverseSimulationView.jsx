@@ -3,6 +3,11 @@ import { SimulationManager, Epoch } from './SimulationManager';
 import { useStore } from '../store';
 import { usePlanetaryStore } from '../store/planetaryStore';
 import { useInventory } from '../store/inventory';
+import {
+  useCosmicClockStore,
+  epochIndexToCosmicYears,
+  cosmicYearsToEpochIndex
+} from '../store/cosmicClockStore';
 
 const EPOCHS = [
   { id: Epoch.BIG_BANG, key: 'BIG_BANG', label: 'Big Bang', timeLabel: '0s', tag: 'Singularity & Inflation' },
@@ -40,8 +45,10 @@ const UniverseSimulationView = () => {
   const setCurrentView = useStore((state) => state.setCurrentView);
   const showMessage = useStore((state) => state.showMessage);
   const setPlanetaryEra = usePlanetaryStore((state) => state.setEra);
+  const cosmicAgeYears = useCosmicClockStore((state) => state.cosmicAgeYears);
+  const lastSyncedEpochRef = useRef(cosmicYearsToEpochIndex(cosmicAgeYears));
 
-  const [currentEpoch, setCurrentEpoch] = useState(Epoch.BIG_BANG);
+  const [currentEpoch, setCurrentEpoch] = useState(() => cosmicYearsToEpochIndex(cosmicAgeYears));
   const [epochData, setEpochData] = useState(null);
   const [isPaused, setIsPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -89,6 +96,11 @@ const UniverseSimulationView = () => {
     });
 
     manager.start();
+    const initialEpoch = cosmicYearsToEpochIndex(useCosmicClockStore.getState().cosmicAgeYears);
+    if (initialEpoch !== Epoch.BIG_BANG) {
+      manager.setEpoch(initialEpoch);
+      lastSyncedEpochRef.current = initialEpoch;
+    }
     setEpochData(manager.getEpochData());
     setMetrics(manager.getGranularMetrics());
 
@@ -99,10 +111,28 @@ const UniverseSimulationView = () => {
     };
   }, []);
 
+  // Sync top CosmicCommandBar timeline scrubber/clock -> 3D Universe Engine
+  useEffect(() => {
+    const targetEpoch = cosmicYearsToEpochIndex(cosmicAgeYears);
+    if (targetEpoch !== lastSyncedEpochRef.current) {
+      lastSyncedEpochRef.current = targetEpoch;
+      setCurrentEpoch(targetEpoch);
+      if (managerRef.current) {
+        managerRef.current.setEpoch(targetEpoch);
+        setSelectedPlanetIndex(null);
+        setSelectedPlanetData(null);
+        setEpochData(managerRef.current.getEpochData());
+        setMetrics(managerRef.current.getGranularMetrics());
+      }
+    }
+  }, [cosmicAgeYears]);
+
   const handleSelectEpoch = useCallback((epoch) => {
     if (!managerRef.current) return;
+    lastSyncedEpochRef.current = epoch;
     setCurrentEpoch(epoch);
     managerRef.current.setEpoch(epoch);
+    useCosmicClockStore.getState().setCosmicAgeYears(epochIndexToCosmicYears(epoch));
     setSelectedPlanetIndex(null);
     setSelectedPlanetData(null);
     setEpochData(managerRef.current.getEpochData());
@@ -129,7 +159,26 @@ const UniverseSimulationView = () => {
     if (index !== null) {
       const stage = managerRef.current.getCurrentStage();
       if (stage && stage.planets && stage.planets[index]) {
-        setSelectedPlanetData(stage.planets[index]);
+        const planet = stage.planets[index];
+        setSelectedPlanetData(planet);
+        const scan = planet.scanData;
+        const score = scan ? Math.round((scan.o2 * 2 + scan.h2o) / 2.5) : 0;
+        const gravityMap = {
+          Mercury: 0.38,
+          Venus: 0.9,
+          Earth: 1.0,
+          Mars: 0.38,
+          Jupiter: 2.53,
+          Saturn: 1.07,
+          Uranus: 0.89,
+          Neptune: 1.14,
+        };
+        useStore.getState().setTargetPlanet({
+          name: planet.name === 'Earth' ? 'Earth (Sol-III)' : planet.name,
+          habitabilityScore: score,
+          gravityG: gravityMap[planet.name] ?? 1.0,
+          atmosphere: planet.atmosphere || 'Unknown',
+        });
       }
     } else {
       setSelectedPlanetData(null);
@@ -184,6 +233,11 @@ const UniverseSimulationView = () => {
     selectedPlanetData.scanData.o2 = Math.min(25, Number((selectedPlanetData.scanData.o2 + 4.5).toFixed(1)));
     selectedPlanetData.scanData.h2o = Math.min(90, Number((selectedPlanetData.scanData.h2o + 12).toFixed(1)));
     selectedPlanetData.scanData.carbon = Math.max(0.05, Number((selectedPlanetData.scanData.carbon * 0.75).toFixed(2)));
+    const nextScore = Math.round((selectedPlanetData.scanData.o2 * 2 + selectedPlanetData.scanData.h2o) / 2.5);
+    useStore.getState().setTargetPlanet({
+      name: selectedPlanetData.name === 'Earth' ? 'Earth (Sol-III)' : selectedPlanetData.name,
+      habitabilityScore: nextScore,
+    });
     setSelectedPlanetData({ ...selectedPlanetData });
     showMessage(
       `🚀 Extremophile Colony Seeded on ${selectedPlanetData.name} — O₂ risen to ${selectedPlanetData.scanData.o2}%!`

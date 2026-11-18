@@ -7,6 +7,7 @@ import { MATTER_DEFINITIONS } from '../constants/matterRegistry.js';
 import { useProgressionStore } from '../store/progressionStore.js';
 import { syncSynthesisUtil } from '../hooks/useResourceSync.js';
 import { useStore } from '../store.js';
+import { registerSimulationModeListener } from '../store/modeSyncRegistry.js';
 
 // Starting State
 const STARTING_EQUIPMENT = ['beaker_std'];
@@ -154,13 +155,18 @@ export const useChemistryStore = create(
         return { localInventory: newInv };
       }),
 
-      setGameMode: (mode) => {
+      setGameMode: (mode, opts = {}) => {
           if (mode === 'sandbox') {
               set({ 
                   gameMode: 'sandbox',
                   inventory: Object.keys(MATTER_DEFINITIONS).filter(id => MATTER_DEFINITIONS[id].isChemical),
                   unlockedEquipment: EQUIPMENT.map(e => e.id),
                   message: 'SANDBOX MODE: Everything unlocked. Have fun!'
+              });
+          } else if (opts.preserveProgress) {
+              set({
+                  gameMode: 'career',
+                  message: 'CAMPAIGN MODE: Stock & Equipment Constraints Active.'
               });
           } else {
               // Reset to career state (or load if we tracked progress properly, but for now reset)
@@ -499,3 +505,9 @@ export const useChemistryStore = create(
     }
   )
 );
+
+registerSimulationModeListener((mode) => {
+  useChemistryStore
+    .getState()
+    .setGameMode(mode === 'science_sandbox' ? 'sandbox' : 'career', { preserveProgress: true });
+});

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { cosmicAudio } from '../../../utils/cosmicAudioBus';
 import { useStore } from '../../../store';
+import { useBioStore } from '../../store';
 import {
   createChamberComposer,
   setupChamberStudioLighting,
@@ -18,10 +19,6 @@ import {
   createHD80SRibosome,
   createHDPlasmaMembrane,
 } from '../../utils/organelle3DFactory';
-import {
-  getCachedOrganelleCryoGlb,
-  preloadAllOrganelleCryoGlbs,
-} from '../../utils/organelleGlbLoader';
 import ChamberTelemetryScreen from './ChamberTelemetryScreen';
 import Bio3DIcon from './Bio3DIcon';
 import ReactorControlPanel, {
@@ -171,27 +168,16 @@ const StageBioreactorStudio = ({
   const [runningByItem, setRunningByItem] = useState({});
   const [elapsedByItem, setElapsedByItem] = useState({});
   const [regrowingByItem, setRegrowingByItem] = useState({});
-  const [cryoReadyTick, setCryoReadyTick] = useState(0);
-
-  useEffect(() => {
-    if (mode !== 'organelle') return;
-    let active = true;
-    preloadAllOrganelleCryoGlbs().then(() => {
-      if (active) setCryoReadyTick((t) => t + 1);
-    });
-    return () => {
-      active = false;
-    };
-  }, [mode]);
 
   const [morphogenDial, setMorphogenDial] = useState(68);
   const [o2Dial, setO2Dial] = useState(21);
   const [tempC, setTempC] = useState(37.0);
   const [phLevel, setPhLevel] = useState(7.4);
 
-  const loadedIds = loadedByItem[item.id] || [];
+  const loadedIds = useMemo(() => loadedByItem[item.id] || [], [loadedByItem, item.id]);
   const effectivelyBuilt = isBuilt && !regrowingByItem[item.id];
   const growth = effectivelyBuilt ? 100 : growthByItem[item.id] || 0;
+  const qGrowth = Math.floor(growth / 5);
   const isRunning = Boolean(runningByItem[item.id]) && !effectivelyBuilt;
   const elapsedSec = elapsedByItem[item.id] || 0;
 
@@ -232,12 +218,12 @@ const StageBioreactorStudio = ({
 
   useEffect(() => {
     telemetryRef.current = {
-      isActive: isRunning || !isBuilt,
+      isActive: isRunning || !effectivelyBuilt,
       o2Level: o2Dial,
       morphogenLevel: morphogenDial,
       liquidColor: item.color || '#38bdf8',
     };
-  }, [isRunning, isBuilt, o2Dial, morphogenDial, item.color]);
+  }, [isRunning, effectivelyBuilt, o2Dial, morphogenDial, item.color]);
 
   // Bioreactor synthesis tick
   useEffect(() => {
@@ -343,7 +329,7 @@ const StageBioreactorStudio = ({
     };
   }, [item.id, item.color]);
 
-  // 2. Dynamic 3D Cell / Tissue Construct inside the Bioreactor
+  // 2. Dynamic 3D Organelle / Cell / Tissue Construct inside the Bioreactor (quantized 5% steps)
   useEffect(() => {
     const group = tissueGroupRef.current;
     if (!group) return;
@@ -352,62 +338,40 @@ const StageBioreactorStudio = ({
       disposeHierarchy(child);
     }
 
-    const prog = Math.max(0, Math.min(1, growth / 100));
+    const prog = effectivelyBuilt ? 1 : Math.max(0, Math.min(1, (qGrowth * 5) / 100));
     const loadedRefs = components
       .filter((c) => loadedIds.includes(c.id))
       .map((c) => c.refId);
 
     if (prog < 1 && loadedRefs.length > 0) {
-      const cluster = buildRealisticElementCluster(loadedRefs, item.color || '#38bdf8', prog);
+      const cluster = buildRealisticElementCluster(loadedRefs, {
+        progress: prog,
+        cellColor: item.color || '#38bdf8',
+        condenseRatio: prog,
+      });
       cluster.scale.setScalar(0.85 * (1 - prog * 0.45));
       group.add(cluster);
     }
 
-    if (prog > 0.05 || isBuilt) {
-      if (mode === 'organelle') {
-        const partsList = isBuilt ? null : loadedIds;
-        const cryo = getCachedOrganelleCryoGlb(item.id);
-        const shouldShowCryo =
-          Boolean(cryo) &&
-          (isBuilt ||
-            (item.id === 'ribosome' && (loadedIds.includes('ribo_60s') || loadedIds.includes('ribo_40s'))) ||
-            (item.id === 'mitochondrion' && loadedIds.includes('mito_atp')) ||
-            (item.id === 'nucleus' && loadedIds.includes('nuc_pores')) ||
-            (item.id === 'plasma_membrane' && loadedIds.includes('mem_channels')));
-
-        let orgMesh;
-        if (item.id === 'nucleus') {
-          orgMesh = createHDNucleus(partsList);
-          orgMesh.scale.setScalar((0.5 + prog * 0.65) * 1.15);
-        } else if (item.id === 'mitochondrion') {
-          orgMesh = createHDMitochondrion(partsList);
-          orgMesh.scale.setScalar((0.5 + prog * 0.65) * 1.65);
-          if (shouldShowCryo) {
-            cryo.scale.setScalar(0.16);
-            cryo.position.set(0, 0, 0);
-            orgMesh.add(cryo);
-          }
-        } else if (item.id === 'ribosome') {
-          if (shouldShowCryo) {
-            orgMesh = new THREE.Group();
-            cryo.scale.setScalar(0.85);
-            orgMesh.add(cryo);
-            orgMesh.scale.setScalar((0.5 + prog * 0.65) * 1.45);
-          } else {
-            orgMesh = createHD80SRibosome(7, partsList);
-            orgMesh.scale.setScalar((0.5 + prog * 0.65) * 1.6);
-          }
-        } else {
-          orgMesh = createHDPlasmaMembrane(partsList);
-          orgMesh.scale.setScalar((0.5 + prog * 0.65) * 1.35);
-          if (shouldShowCryo) {
-            cryo.scale.setScalar(0.42);
-            cryo.position.set(0, 0, 0);
-            orgMesh.add(cryo);
-          }
-        }
-        group.add(orgMesh);
-      } else if (mode === 'cell') {
+    if (mode === 'organelle') {
+      const partsList = effectivelyBuilt ? null : loadedIds;
+      let orgMesh;
+      if (item.id === 'nucleus') {
+        orgMesh = createHDNucleus(partsList);
+        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.15);
+      } else if (item.id === 'mitochondrion') {
+        orgMesh = createHDMitochondrion(partsList);
+        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.65);
+      } else if (item.id === 'ribosome') {
+        orgMesh = createHD80SRibosome(7, partsList);
+        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.6);
+      } else {
+        orgMesh = createHDPlasmaMembrane(partsList);
+        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.35);
+      }
+      group.add(orgMesh);
+    } else if (prog > 0.05 || effectivelyBuilt) {
+      if (mode === 'cell') {
         const cellMesh = createSingleElement3DModel(item.id, item.color || '#38bdf8', {
           scale: 2.6,
           isDividing: isRunning && prog > 0.65 && prog < 0.98,
@@ -425,13 +389,19 @@ const StageBioreactorStudio = ({
         }
       }
     }
-  }, [mode, item, loadedIds, growth, isBuilt, isRunning, components, cryoReadyTick]);
+  }, [mode, item, loadedIds, qGrowth, effectivelyBuilt, isRunning, components]);
 
   const handleInfuseComponent = (compId) => {
     const comp = components.find((c) => c.id === compId);
     if (comp && !checkPrereq(comp)) {
       useStore.getState().showMessage(`🔒 Craft ${comp.refId} in an earlier Stop first (Survival Mode)!`);
       return;
+    }
+    if (mode === 'organelle') {
+      if (!effectivelyBuilt) {
+        setRegrowingByItem((p) => ({ ...p, [item.id]: true }));
+      }
+      useBioStore.getState().snapOrganellePart(item.id, compId);
     }
     setLoadedByItem((prev) => {
       const cur = prev[item.id] || [];
@@ -446,6 +416,12 @@ const StageBioreactorStudio = ({
     if (blocked) {
       useStore.getState().showMessage(`🔒 Craft ${blocked.refId} in an earlier Stop first (Survival Mode)!`);
       return;
+    }
+    if (mode === 'organelle') {
+      if (!effectivelyBuilt) {
+        setRegrowingByItem((p) => ({ ...p, [item.id]: true }));
+      }
+      components.forEach((c) => useBioStore.getState().snapOrganellePart(item.id, c.id));
     }
     setLoadedByItem((prev) => ({
       ...prev,

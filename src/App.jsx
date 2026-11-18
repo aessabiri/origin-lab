@@ -2,12 +2,15 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { useStore } from './store.js';
 import { useInventory } from './store/inventory.js';
 import { useProgressionStore } from './store/progressionStore.js';
-import ParticleLab from './particle-lab/ParticleLab.jsx';
 import Navigation from './components/Navigation.jsx';
 import CosmicCommandBar from './components/CosmicCommandBar.jsx';
 import LabNotebook from './components/LabNotebook.jsx';
+import StarshipTransitOverlay from './components/StarshipTransitOverlay.jsx';
 
-// Route-level code-splitting: Heavy 3D and simulation views loaded on-demand
+// Route-level code-splitting: Heavy 3D and simulation views + modals loaded on-demand
+const StarshipDeckMapModal = lazy(() => import('./components/StarshipDeckMapModal.jsx'));
+const HumanBirthAwakeningModal = lazy(() => import('./components/HumanBirthAwakeningModal.jsx'));
+const ParticleLab = lazy(() => import('./particle-lab/ParticleLab.jsx'));
 const ChemistryApp = lazy(() => import('./chemistry-lab/ChemistryApp.jsx'));
 const BiologyApp = lazy(() => import('./biology-lab/BiologyApp.jsx'));
 const PlanetaryView = lazy(() => import('./components/PlanetaryView.jsx'));
@@ -33,7 +36,7 @@ const LabLoadingFallback = () => (
 );
 
 const App = () => {
-  const { currentView, setCurrentView, isCodexVisible, setIsCodexVisible } = useStore();
+  const { currentView, setCurrentView, isCodexVisible, setIsCodexVisible, message } = useStore();
   const discoveredItems = useInventory((state) => state.discoveredItems);
   const checkProgress = useProgressionStore((state) => state.checkProgress);
 
@@ -45,16 +48,14 @@ const App = () => {
 
   return (
     <div className="w-full h-screen flex flex-col bg-[#030508] text-white overflow-hidden select-none">
-      {/* Persistent Top Cosmic Command Bar (hidden in Bio Lab for clean spatial canvas) */}
-      {currentView !== 'biology' && (
-        <CosmicCommandBar
-          isGuideOpen={currentView === 'goals'}
-          onToggleGuide={() => setCurrentView(currentView === 'goals' ? 'universe' : 'goals')}
-          onOpenNotebook={() => setIsCodexVisible(!isCodexVisible)}
-          currentView={currentView}
-          onViewChange={setCurrentView}
-        />
-      )}
+      {/* Persistent Top Cosmic Command Bar */}
+      <CosmicCommandBar
+        isGuideOpen={currentView === 'goals'}
+        onToggleGuide={() => setCurrentView(currentView === 'goals' ? 'universe' : 'goals')}
+        onOpenNotebook={() => setIsCodexVisible(!isCodexVisible)}
+        currentView={currentView}
+        onViewChange={setCurrentView}
+      />
 
       {/* Main Workspace Container */}
       <div className="flex-1 flex flex-row overflow-hidden relative min-h-0">
@@ -76,6 +77,31 @@ const App = () => {
       </div>
 
       <LabNotebook isOpen={isCodexVisible} onClose={() => setIsCodexVisible(false)} />
+
+      <StarshipTransitOverlay />
+
+      <Suspense fallback={null}>
+        <StarshipDeckMapModal />
+        <HumanBirthAwakeningModal />
+      </Suspense>
+
+      {message && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-[100] max-w-md px-4 py-2.5 rounded-2xl bg-[#071120]/95 backdrop-blur-xl border border-cyan-400/50 text-cyan-100 shadow-[0_0_25px_rgba(34,211,238,0.28)] font-mono text-xs flex items-center justify-between gap-3"
+        >
+          <span className="leading-snug">{message}</span>
+          <button
+            type="button"
+            onClick={() => useStore.setState({ message: '' })}
+            className="text-slate-400 hover:text-white cursor-pointer text-xs font-bold px-1"
+            aria-label="Dismiss notification"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,10 +1,15 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, lazy, Suspense } from 'react';
 import { usePlanetaryStore } from '../store/planetaryStore';
 import { useStore } from '../store';
 import PlanetGlobe3D from './PlanetGlobe3D';
 
+const CambrianMorphogenesisLab = lazy(() =>
+  import('../biology-lab/components/CambrianMorphogenesisLab')
+);
+
 const TABS = {
   CLADOGRAM: 'CLADOGRAM',
+  MORPHOGENESIS: 'MORPHOGENESIS',
   SPECIES: 'SPECIES',
   NEURAL: 'NEURAL',
   FOSSIL: 'FOSSIL'
@@ -23,6 +28,9 @@ const PlanetaryView = () => {
   const [activeTab, setActiveTab] = useState(TABS.CLADOGRAM);
   const [selectedClade, setSelectedClade] = useState(null);
   const [globeMode, setGlobeMode] = useState('3d');
+  const setIsBirthModalOpen = useStore((s) => s.setIsBirthModalOpen);
+  const setCurrentView = useStore((s) => s.setCurrentView);
+  const isHomininiUnlocked = Boolean(cladogram?.some((c) => c.id === 'hominini' && c.unlocked));
 
   const tempC = (temperature - 273.15).toFixed(1);
 
@@ -124,10 +132,42 @@ const PlanetaryView = () => {
           <StatBox label="O2 Saturation" value={`${ecoMetrics.oxygenationLevel}%`} sub={`${atmosphere.oxygen.toFixed(1)}% atm`} />
           <StatBox label="Encephalization" value={`EQ ${ecoMetrics.cephalizationIndex.toFixed(2)}`} sub="Brain / Body Ratio" />
           <StatBox label="Cognitive Score" value={`${ecoMetrics.cognitiveComplexity}%`} sub={era === 'ANTHROPOCENE' ? 'Sapience Active' : 'Pre-Sapient'} />
+          <button
+            type="button"
+            onClick={() => setActiveTab(activeTab === TABS.MORPHOGENESIS ? TABS.CLADOGRAM : TABS.MORPHOGENESIS)}
+            className={`px-3.5 py-2.5 rounded-2xl border font-mono text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 ${
+              activeTab === TABS.MORPHOGENESIS
+                ? 'bg-teal-500/25 border-teal-400 text-teal-200'
+                : 'bg-[#090f1d] border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/50'
+            }`}
+          >
+            {activeTab === TABS.MORPHOGENESIS ? '← 🌐 Biosphere View' : '🦎 Evo-Devo Body-Plan'}
+          </button>
+          {isHomininiUnlocked && (
+            <button
+              type="button"
+              onClick={() => setIsBirthModalOpen(true)}
+              className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-amber-400 text-slate-950 font-mono font-black text-[10px] uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+            >
+              🌟 Initiate Human Birth
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Main 3-Column Interface */}
+      {activeTab === TABS.MORPHOGENESIS ? (
+        <div className="z-10 flex-1 min-h-[640px] rounded-3xl overflow-hidden border border-teal-500/30">
+          <Suspense
+            fallback={
+              <div className="w-full h-full flex items-center justify-center bg-[#030508] text-teal-300 font-mono text-xs">
+                Loading Cambrian Morphogenesis Studio...
+              </div>
+            }
+          >
+            <CambrianMorphogenesisLab onOpenAnatomy={() => setCurrentView('anatomy')} />
+          </Suspense>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 z-10 flex-1 min-h-[640px]">
         
         {/* LEFT COLUMN: Terraforming & Catastrophic Interventions (3 Cols) */}
@@ -572,6 +612,7 @@ const PlanetaryView = () => {
         </div>
 
       </div>
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useBioStore } from '../store';
+import { useAnatomyStore } from '../../anatomy-lab/store';
 import Bio3DIcon from './assembly/Bio3DIcon';
 
 const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) => {
@@ -9,6 +10,9 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
     differentiatedCells = [],
     engineeredTissues = []
   } = useBioStore();
+  const fabricatedOrgans = useAnatomyStore((s) => s.fabricatedOrgans) || {};
+  const bioprintedTissues = useAnatomyStore((s) => s.bioprintedTissues) || {};
+  const organCount = Math.min(5, Object.keys({ ...fabricatedOrgans, ...bioprintedTissues }).length);
 
   const stops = [
     {
@@ -16,7 +20,7 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
       num: '5',
       label: 'Organs',
       icon: '🫀',
-      val: `${engineeredTissues.length}/5`,
+      val: `${organCount}/5`,
       desc: 'Stop 5: Fabricate Organs for Anatomy Drag-and-Snap'
     },
     {
@@ -32,7 +36,7 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
       num: '3',
       label: 'Cell',
       icon: '🧫',
-      val: `${differentiatedCells.length}/9`,
+      val: `${differentiatedCells.length}/5`,
       desc: 'Stop 3: Living Cell (Meet in the Middle)'
     },
     {
@@ -48,7 +52,7 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
       num: '1',
       label: 'Protein',
       icon: '🧬',
-      val: `${foldedProteins.length}/8`,
+      val: `${foldedProteins.length}/7`,
       desc: 'Stop 1: Gene & Protein Molecular Forge'
     }
   ];

@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware';
 import { useInventory } from '../store/inventory.js';
 import { useProgressionStore } from '../store/progressionStore.js';
 import { usePlanetaryStore } from '../store/planetaryStore.js';
+import { useStore } from '../store.js';
+import { registerSimulationModeListener } from '../store/modeSyncRegistry.js';
 import {
   LEVEL_1_MACROMOLECULES,
   LEVEL_2_ORGANELLES,
@@ -87,10 +89,47 @@ export const useBioStore = create(
       differentiatedCells: [],  // ['osteoblast', 'cardiomyocyte', 'hepatocyte', 'endothelial_cell', 'motor_neuron']
       engineeredTissues: [],    // ['osteoid', 'myofibril', 'visceral', 'endothelial', 'neural']
       assembledOrganParts: [],  // ['cardio_ventricles', 'cardio_atria', 'cardio_valves', 'cardio_vessels', ...]
+      organGrowthProgress: {},  // Persisted Stop 5 organ chamber growth percentages
+      proteinPurityScores: {
+        collagen_i: 95,
+        actin_myosin: 95,
+        hemoglobin: 95,
+        ion_channel: 95,
+        atp_synthase: 95,
+      },
+      boneMineralDensityScore: 95,
       demiurgeSurvivalMode: false, // false = Sandbox (Free), true = Survival (Checks Physics/Chem & prior-stop stock)
 
       // --- Actions ---
-      setDemiurgeSurvivalMode: (enabled) => set({ demiurgeSurvivalMode: Boolean(enabled) }),
+      setDemiurgeSurvivalMode: (enabled) => {
+        const survival = Boolean(enabled);
+        set({ demiurgeSurvivalMode: survival });
+        try {
+          const targetMode = survival ? 'campaign' : 'science_sandbox';
+          const root = useStore.getState();
+          if (root.simulationMode !== targetMode || root.isSandboxMode === survival) {
+            root.setSimulationMode(targetMode);
+          }
+        } catch (e) {}
+      },
+      setProteinPurityScore: (proteinId, score) =>
+        set((state) => ({
+          proteinPurityScores: {
+            ...(state.proteinPurityScores || {}),
+            [proteinId]: Math.max(0, Math.min(100, Math.round(Number(score) || 0))),
+          },
+        })),
+      setBoneMineralDensityScore: (score) =>
+        set({
+          boneMineralDensityScore: Math.max(0, Math.min(100, Math.round(Number(score) || 0))),
+        }),
+      setOrganGrowthProgress: (updater) =>
+        set((state) => ({
+          organGrowthProgress:
+            typeof updater === 'function'
+              ? updater(state.organGrowthProgress || {})
+              : { ...(state.organGrowthProgress || {}), ...(updater || {}) }
+        })),
 
       setAgents: (agents) => set({ agents }),
       setFoodItems: (foodItems) => set({ foodItems }),
@@ -725,6 +764,15 @@ export const useBioStore = create(
         differentiatedCells: [],
         engineeredTissues: [],
         assembledOrganParts: [],
+        organGrowthProgress: {},
+        proteinPurityScores: {
+          collagen_i: 95,
+          actin_myosin: 95,
+          hemoglobin: 95,
+          ion_channel: 95,
+          atp_synthase: 95,
+        },
+        boneMineralDensityScore: 95,
         stressTrial: {
           active: false,
           stage: 'idle',
@@ -742,3 +790,7 @@ export const useBioStore = create(
     }
   )
 );
+
+registerSimulationModeListener((mode) => {
+  useBioStore.setState({ demiurgeSurvivalMode: mode === 'campaign' });
+});

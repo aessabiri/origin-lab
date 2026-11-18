@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -11,7 +11,10 @@ import {
   Download,
   Upload,
   Volume2,
-  VolumeX
+  VolumeX,
+  Rocket,
+  Lock,
+  Unlock
 } from 'lucide-react';
 import {
   useCosmicClockStore,
@@ -21,6 +24,10 @@ import {
 import { useInventory } from '../store/inventory';
 import { useProgressionStore } from '../store/progressionStore';
 import { useStore } from '../store';
+import { useBioStore } from '../biology-lab/store';
+import { useAnatomyStore } from '../anatomy-lab/store';
+import { usePlanetaryStore } from '../store/planetaryStore';
+import { computeNextStarshipObjective } from '../constants/starshipDecks';
 import { downloadTimeCapsuleFile, restoreTimeCapsuleSnapshot } from '../utils/timeCapsule';
 import { cosmicAudio } from '../utils/cosmicAudioBus';
 
@@ -42,10 +49,66 @@ const CosmicCommandBar = ({
     compiledGenome
   } = useCosmicClockStore();
 
+  const simulationMode = useStore((s) => s.simulationMode);
+  const campaignCompleted = useStore((s) => s.campaignCompleted);
+  const targetPlanet = useStore((s) => s.targetPlanet);
+  const setIsDeckMapOpen = useStore((s) => s.setIsDeckMapOpen);
+  const setIsBirthModalOpen = useStore((s) => s.setIsBirthModalOpen);
+
   const elements = useInventory((state) => state.elements);
   const compounds = useInventory((state) => state.compounds);
   const discoveredCount = useInventory((state) => state.discoveredItems?.length || 0);
   const completedStages = useProgressionStore((state) => state.completedStages?.length || 0);
+
+  const foldedProteins = useBioStore((s) => s.foldedProteins) || [];
+  const assembledOrganelles = useBioStore((s) => s.assembledOrganelles) || [];
+  const differentiatedCells = useBioStore((s) => s.differentiatedCells) || [];
+  const engineeredTissues = useBioStore((s) => s.engineeredTissues) || [];
+
+  const assembledBonesCount = useAnatomyStore((s) => s.assembledBones?.length || 0);
+  const bioprintedTissues = useAnatomyStore((s) => s.bioprintedTissues) || {};
+
+  const seededOrganism = usePlanetaryStore((s) => s.seededOrganism);
+  const atmosphere = usePlanetaryStore((s) => s.atmosphere);
+  const cladogram = usePlanetaryStore((s) => s.cladogram) || [];
+
+  const nextObjective = useMemo(
+    () =>
+      computeNextStarshipObjective({
+        cosmicAgeYears,
+        elements,
+        compounds,
+        foldedProteins,
+        assembledOrganelles,
+        differentiatedCells,
+        engineeredTissues,
+        assembledBonesCount,
+        bioprintedTissues,
+        compiledGenome,
+        targetPlanet,
+        seededOrganism,
+        atmosphere,
+        cladogram,
+        campaignCompleted,
+      }),
+    [
+      cosmicAgeYears,
+      elements,
+      compounds,
+      foldedProteins,
+      assembledOrganelles,
+      differentiatedCells,
+      engineeredTissues,
+      assembledBonesCount,
+      bioprintedTissues,
+      compiledGenome,
+      targetPlanet,
+      seededOrganism,
+      atmosphere,
+      cladogram,
+      campaignCompleted,
+    ]
+  );
 
   // Persistent background universe heartbeat
   useEffect(() => {
@@ -61,7 +124,6 @@ const CosmicCommandBar = ({
     { key: 'H', count: elements?.hydrogen || 0, color: 'text-sky-400 border-sky-500/30' },
     { key: 'He', count: elements?.helium || 0, color: 'text-amber-300 border-amber-500/30' },
     { key: 'C', count: elements?.carbon || 0, color: 'text-emerald-400 border-emerald-500/30' },
-    { key: 'N', count: elements?.nitrogen || 0, color: 'text-indigo-400 border-indigo-500/30' },
     { key: 'O', count: elements?.oxygen || 0, color: 'text-rose-400 border-rose-500/30' },
     { key: 'H₂O', count: compounds?.water || 0, color: 'text-cyan-300 border-cyan-500/30' }
   ];
@@ -105,37 +167,36 @@ const CosmicCommandBar = ({
   };
 
   return (
-    <header className="h-11 w-full bg-[#04070e]/95 border-b border-white/[0.08] px-3 flex items-center justify-between gap-3 z-50 backdrop-blur-xl select-none shrink-0">
-      {/* Left: Brand Identity & Living Cosmic Clock */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div
-          onClick={() => onViewChange && onViewChange('universe')}
-          className="flex items-center gap-2 cursor-pointer group shrink-0"
-          title="Return to Cosmic Evolution Engine"
+    <header className="h-11 w-full bg-[#04070e]/95 border-b border-white/[0.08] px-3 flex items-center justify-between gap-2 z-50 backdrop-blur-xl select-none shrink-0">
+      {/* Left: Starship Identity, Deck Map & Living Cosmic Clock */}
+      <div className="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          onClick={() => setIsDeckMapOpen(true)}
+          className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 cursor-pointer group shrink-0 transition-all"
+          title="Open USV Demiurge Ark Starship Cutaway & Deck Selector"
         >
-          <div className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] group-hover:scale-125 transition-transform" />
-          <span className="font-display text-[11px] font-bold tracking-[0.2em] text-white uppercase">
-            ORIGIN<span className="text-cyan-400">//ARGON</span>
+          <Rocket className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
+          <span className="font-display text-[10.5px] font-bold tracking-[0.16em] text-white uppercase">
+            DEMIURGE<span className="text-cyan-400">//ARK</span>
           </span>
-        </div>
-
-        <div className="h-4 w-[1px] bg-white/10 shrink-0" />
+        </button>
 
         {/* Epoch & Cosmic Age Readout */}
-        <div className="flex items-center gap-2 bg-[#090f1d] border border-white/[0.07] rounded-lg px-2.5 py-1">
-          <Clock className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span className="font-mono text-[11px] font-bold text-cyan-300 tabular-telemetry tracking-tight">
+        <div className="flex items-center gap-1.5 bg-[#090f1d] border border-white/[0.07] rounded-lg px-2 py-1 shrink-0">
+          <Clock className="w-3 h-3 text-cyan-400 shrink-0" />
+          <span className="font-mono text-[10.5px] font-bold text-cyan-300 tabular-telemetry tracking-tight">
             {formatCosmicAge(cosmicAgeYears)}
           </span>
           <span
-            className="hidden sm:inline-block text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border"
+            className="hidden sm:inline-block text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border"
             style={{
               color: epoch.color,
               borderColor: `${epoch.color}44`,
               backgroundColor: `${epoch.color}15`
             }}
           >
-            {epoch.name}
+            {epoch.name.split(' ')[0]}
           </span>
 
           {/* Scrubber Slider */}
@@ -147,12 +208,12 @@ const CosmicCommandBar = ({
             value={cosmicAgeYears}
             onChange={(e) => setCosmicAgeYears(Number(e.target.value))}
             title="Scrub Cosmic Timeline (0 s → 13.8 Ga)"
-            className="hidden xl:block w-24 h-1 accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer"
+            className="hidden 2xl:block w-20 h-1 accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer"
           />
         </div>
 
         {/* Time Scale Controls */}
-        <div className="flex items-center gap-0.5 bg-[#090f1d] border border-white/[0.07] rounded-lg p-0.5">
+        <div className="hidden md:flex items-center gap-0.5 bg-[#090f1d] border border-white/[0.07] rounded-lg p-0.5 shrink-0">
           <button
             onClick={togglePause}
             title={timeScale === 0 ? 'Resume Cosmic Clock' : 'Pause Cosmic Clock'}
@@ -180,46 +241,92 @@ const CosmicCommandBar = ({
         </div>
       </div>
 
-      {/* Center: Universal Ledger Telemetry Ticker */}
-      <div className="hidden lg:flex items-center gap-1.5">
-        <span className="text-[9px] font-mono uppercase tracking-widest text-slate-500 mr-1 flex items-center gap-1">
-          <Activity className="w-3 h-3 text-emerald-400" /> Ledger
-        </span>
-        {ledgerPills.map((pill) => (
-          <div
-            key={pill.key}
-            className={`px-2 py-0.5 rounded-md bg-[#090e1a] border text-[10px] font-mono font-bold tabular-telemetry flex items-center gap-1.5 ${pill.color}`}
-          >
-            <span className="opacity-75">{pill.key}</span>
-            <span className="text-white">{pill.count}</span>
-          </div>
-        ))}
+      {/* Center: Persistent AuDHD Guided Next-Action Pill + Ledger Ticker */}
+      <div className="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          onClick={() => {
+            if (nextObjective.isReadyForBirth || nextObjective.isCampaignComplete) {
+              setIsBirthModalOpen(true);
+            } else if (onViewChange) {
+              onViewChange(nextObjective.deckId);
+            }
+          }}
+          title={nextObjective.detail}
+          className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold flex items-center gap-1.5 truncate max-w-[300px] xl:max-w-[380px] transition-all cursor-pointer active:scale-95 ${
+            nextObjective.isCampaignComplete
+              ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/25'
+              : nextObjective.isReadyForBirth
+              ? 'bg-gradient-to-r from-rose-500/25 to-amber-500/25 border-rose-400/70 text-rose-100 animate-pulse'
+              : 'bg-amber-500/10 border-amber-400/35 text-amber-200 hover:bg-amber-500/20'
+          }`}
+        >
+          <span className="text-[9px] px-1 rounded bg-black/40 text-cyan-300 shrink-0">
+            {nextObjective.isCampaignComplete ? '✓ SANDBOX' : `${nextObjective.stepIndex}/10`}
+          </span>
+          <span className="truncate">{nextObjective.title}</span>
+          <span className="hidden sm:inline text-[9px] text-cyan-300 shrink-0">→</span>
+        </button>
+
+        <div className="hidden xl:flex items-center gap-1 shrink-0">
+          {ledgerPills.map((pill) => (
+            <div
+              key={pill.key}
+              className={`px-1.5 py-0.5 rounded-md bg-[#090e1a] border text-[9.5px] font-mono font-bold tabular-telemetry flex items-center gap-1 ${pill.color}`}
+            >
+              <span className="opacity-75">{pill.key}</span>
+              <span className="text-white">{pill.count}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Right: Mode Pill, Sandbox Booster, Time Capsule, Missions & Codex */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsDeckMapOpen(true)}
+          title={
+            simulationMode === 'science_sandbox'
+              ? 'Sovereign Science Sandbox Mode Active — Click to configure Ark Decks & Mode'
+              : 'Campaign Mode: The Demiurge Voyage (A → Human Birth) — Click to view Ark Decks'
+          }
+          className={`hidden sm:flex px-2 py-1 rounded-lg border text-[9.5px] font-mono font-bold uppercase items-center gap-1 transition-all cursor-pointer ${
+            simulationMode === 'science_sandbox'
+              ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
+              : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+          }`}
+        >
+          {simulationMode === 'science_sandbox' ? (
+            <Unlock className="w-3 h-3" />
+          ) : (
+            <Lock className="w-3 h-3" />
+          )}
+          <span>{simulationMode === 'science_sandbox' ? 'Science' : 'Campaign'}</span>
+        </button>
 
         {compiledGenome && (
           <button
-            onClick={() => onViewChange && onViewChange('biology')}
-            title={`Demiurge Blueprint Active: ${compiledGenome.boneCount}/206 Bones (${compiledGenome.integrityScore}% Integrity)`}
-            className="ml-1 px-2 py-0.5 rounded-md bg-emerald-950/70 border border-emerald-400/40 text-emerald-300 text-[9px] font-mono font-bold flex items-center gap-1 hover:bg-emerald-900/70 transition-all cursor-pointer"
+            onClick={() => setIsBirthModalOpen(true)}
+            title={`Demiurge Blueprint Active: ${compiledGenome.boneCount}/206 Bones (${compiledGenome.integrityScore}%)`}
+            className="hidden md:flex px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/40 text-emerald-300 text-[9.5px] font-mono font-bold items-center gap-1 hover:bg-emerald-900/70 transition-all cursor-pointer"
           >
             <Dna className="w-3 h-3 text-emerald-400" />
-            <span>DNA {compiledGenome.integrityScore}%</span>
+            <span>{compiledGenome.integrityScore}%</span>
           </button>
         )}
-      </div>
 
-      {/* Right: Sandbox Booster, Mission Guide & Universal Codex */}
-      <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={handleQuickSeed}
-          title="Charge Universal Ledger with Elements & Prebiotic Molecules for Sandbox Testing"
-          className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500/15 to-cyan-500/15 hover:from-amber-500/30 hover:to-cyan-500/30 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+          title="Charge Universal Ledger with Elements & Prebiotic Molecules for Testing"
+          className="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500/15 to-cyan-500/15 hover:from-amber-500/30 hover:to-cyan-500/30 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer active:scale-95"
         >
           <Sparkles className="w-3 h-3 text-amber-400" />
-          <span className="hidden sm:inline">Seed Ledger</span>
+          <span className="hidden lg:inline">Seed</span>
         </button>
 
         {/* Time Capsule Export / Import & Acoustic Bus */}
-        <div className="hidden sm:flex items-center gap-1 bg-[#090f1d] border border-white/[0.08] rounded-lg p-0.5">
+        <div className="hidden sm:flex items-center gap-0.5 bg-[#090f1d] border border-white/[0.08] rounded-lg p-0.5">
           <button
             onClick={handleExportTimeCapsule}
             title="Export Universal Time Capsule (.origin.json)"
@@ -254,7 +361,7 @@ const CosmicCommandBar = ({
 
         <button
           onClick={onToggleGuide}
-          className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+          className={`px-2 py-1 rounded-lg border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer ${
             isGuideOpen
               ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
               : 'bg-[#090f1d] border-white/10 text-slate-400 hover:text-white'
@@ -267,7 +374,7 @@ const CosmicCommandBar = ({
 
         <button
           onClick={onOpenNotebook}
-          className="px-2.5 py-1 rounded-lg bg-[#090f1d] hover:bg-slate-800/80 border border-cyan-500/30 text-cyan-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+          className="px-2 py-1 rounded-lg bg-[#090f1d] hover:bg-slate-800/80 border border-cyan-500/30 text-cyan-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
         >
           <BookOpen className="w-3 h-3 text-cyan-400" />
           <span className="hidden md:inline">Codex</span>

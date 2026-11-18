@@ -1,12 +1,12 @@
-import React, { useState, useMemo, useRef, useEffect, Suspense, useCallback } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, PerspectiveCamera, Environment, PresentationControls, ContactShadows, Stars } from '@react-three/drei';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   createAtomImpostorMesh,
   createBondInstancedMesh,
   updateImpostorUniforms
 } from '../utils/molecularImpostorEngine';
+import { disposeHierarchy } from '../utils/chamberVisualEffects';
 import { useBioStore } from '../store';
 import { useInventory } from '../../store/inventory';
 import { useStore } from '../../store';
@@ -25,70 +25,125 @@ import {
   generateFolded3DModel 
 } from '../utils/biophysicsFolding.js';
 
-// --- 3D Protein Model Geometry Components ---
+// --- Raw Three.js Protein Viewport (Zero React-Three-Fiber Overhead) ---
 
-const disulfideGeometry = new THREE.CylinderGeometry(0.18, 0.18, 1, 16);
-
-const DisulfideBridge3D = React.memo(({ start, end }) => {
-  const midPoint = useMemo(() => new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5), [start, end]);
-  const distance = useMemo(() => start.distanceTo(end), [start, end]);
-  const direction = useMemo(() => new THREE.Vector3().subVectors(end, start).normalize(), [start, end]);
-  
-  const quaternion = useMemo(() => {
-    const q = new THREE.Quaternion();
-    const up = new THREE.Vector3(0, 1, 0);
-    q.setFromUnitVectors(up, direction);
-    return q;
-  }, [direction]);
-
-  return (
-    <mesh position={midPoint} quaternion={quaternion} geometry={disulfideGeometry} scale={[1, distance, 1]}>
-      <meshStandardMaterial 
-        color="#fbbf24" 
-        emissive="#f59e0b" 
-        emissiveIntensity={5} 
-        toneMapped={false} 
-      />
-    </mesh>
-  );
-});
-
-const ContinuousRibbonTube = ({ curve }) => {
-  const tubeGeometry = useMemo(() => {
-    if (!curve) return null;
-    return new THREE.TubeGeometry(curve, 64, 0.42, 12, false);
-  }, [curve]);
+const RawProteinViewport = ({ structure, renderMode, styleMode = 0 }) => {
+  const mountRef = useRef(null);
+  const proteinRootRef = useRef(null);
+  const styleModeRef = useRef(styleMode);
 
   useEffect(() => {
-    return () => {
-      if (tubeGeometry) tubeGeometry.dispose();
+    styleModeRef.current = styleMode;
+  }, [styleMode]);
+
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      return;
+    }
+
+    const width = container.clientWidth || 640;
+    const height = container.clientHeight || 420;
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 220);
+    camera.position.set(0, 0, 16);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4;
+    controls.maxDistance = 42;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const keyLight = new THREE.PointLight(0xffffff, 2.4, 80);
+    keyLight.position.set(12, 12, 12);
+    scene.add(keyLight);
+    const fillLight = new THREE.PointLight(0x38bdf8, 1.6, 80);
+    fillLight.position.set(-12, -12, -12);
+    scene.add(fillLight);
+
+    // Subtle cosmic starfield backdrop
+    const starCount = 320;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 90;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 90;
+      starPos[i * 3 + 2] = -20 - Math.random() * 45;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.25, transparent: true, opacity: 0.55 });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    const proteinRoot = new THREE.Group();
+    proteinRoot.scale.setScalar(0.42);
+    scene.add(proteinRoot);
+    proteinRootRef.current = proteinRoot;
+
+    let ro;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver((entries) => {
+        const r = entries[0]?.contentRect;
+        if (!r || r.width < 10 || r.height < 10) return;
+        camera.aspect = r.width / r.height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(r.width, r.height);
+      });
+      ro.observe(container);
+    }
+
+    let rafId;
+    const clock = new THREE.Clock();
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      proteinRoot.rotation.y = t * 0.14;
+      proteinRoot.rotation.x = Math.sin(t * 0.35) * 0.08;
+      proteinRoot.position.y = Math.sin(t * 1.4) * 0.35;
+      updateImpostorUniforms(proteinRoot, { time: t, styleMode: styleModeRef.current });
+      controls.update();
+      renderer.render(scene, camera);
     };
-  }, [tubeGeometry]);
+    animate();
 
-  if (!tubeGeometry) return null;
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      controls.dispose();
+      proteinRootRef.current = null;
+      disposeHierarchy(scene);
+      renderer.dispose();
+      if (renderer.domElement && renderer.domElement.parentElement) {
+        renderer.domElement.parentElement.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
 
-  return (
-    <mesh geometry={tubeGeometry}>
-      <meshStandardMaterial 
-        color="#38bdf8" 
-        emissive="#0284c7" 
-        emissiveIntensity={0.85} 
-        roughness={0.25} 
-        metalness={0.55} 
-        transparent 
-        opacity={0.72} 
-      />
-    </mesh>
-  );
-};
+  useEffect(() => {
+    const proteinRoot = proteinRootRef.current;
+    if (!proteinRoot) return;
 
-const Protein3DScene = ({ structure, renderMode, styleMode = 0 }) => {
-  const groupRef = useRef();
+    while (proteinRoot.children.length > 0) {
+      const child = proteinRoot.children.pop();
+      disposeHierarchy(child);
+    }
 
-  const points = useMemo(() => structure.points.map((p) => new THREE.Vector3(p.x, p.y, p.z)), [structure]);
+    if (!structure?.points?.length) return;
 
-  // Build single-draw-call GPU Ray-Casted Impostor Cloud (backbone + R-group side-chain atoms)
-  const molecularGroup = useMemo(() => {
+    const points = structure.points.map((p) => new THREE.Vector3(p.x, p.y, p.z));
     const atoms = [];
     const bonds = [];
 
@@ -98,10 +153,9 @@ const Protein3DScene = ({ structure, renderMode, styleMode = 0 }) => {
         baseColor = pt.chargeType === 'pos' ? '#3b82f6' : pt.chargeType === 'neg' ? '#ef4444' : '#64748b';
       }
 
-      // Alpha-carbon core + amide N + carbonyl O + 3-atom R-group side-chain cluster
       atoms.push({ x: pt.x, y: pt.y, z: pt.z, r: 1.05, color: baseColor });
 
-      const angle = idx * 2.39996; // Golden angle side-chain orientation
+      const angle = idx * 2.39996;
       const sx = Math.cos(angle) * 0.95;
       const sy = Math.sin(angle * 0.7) * 0.65;
       const sz = Math.sin(angle) * 0.95;
@@ -124,49 +178,49 @@ const Protein3DScene = ({ structure, renderMode, styleMode = 0 }) => {
       }
     });
 
-    const grp = new THREE.Group();
-    grp.add(createAtomImpostorMesh(atoms, { styleMode }));
+    if (renderMode !== 'spheres_only' && structure.splineCurve) {
+      const tubeGeo = new THREE.TubeGeometry(structure.splineCurve, 64, 0.42, 12, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: '#38bdf8',
+        emissive: '#0284c7',
+        emissiveIntensity: 0.85,
+        roughness: 0.25,
+        metalness: 0.55,
+        transparent: true,
+        opacity: 0.72,
+      });
+      proteinRoot.add(new THREE.Mesh(tubeGeo, tubeMat));
+    }
+
+    proteinRoot.add(createAtomImpostorMesh(atoms, { styleMode }));
     const bondMesh = createBondInstancedMesh(bonds);
-    if (bondMesh) grp.add(bondMesh);
-    return grp;
+    if (bondMesh) proteinRoot.add(bondMesh);
+
+    if (structure.disulfideLinks?.length) {
+      const bridgeGeo = new THREE.CylinderGeometry(0.18, 0.18, 1, 16);
+      const bridgeMat = new THREE.MeshStandardMaterial({
+        color: '#fbbf24',
+        emissive: '#f59e0b',
+        emissiveIntensity: 1.5,
+      });
+      const up = new THREE.Vector3(0, 1, 0);
+      structure.disulfideLinks.forEach((bridge) => {
+        const start = points[bridge.from];
+        const end = points[bridge.to];
+        if (!start || !end) return;
+        const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+        const dist = start.distanceTo(end);
+        const dir = new THREE.Vector3().subVectors(end, start).normalize();
+        const mesh = new THREE.Mesh(bridgeGeo, bridgeMat);
+        mesh.position.copy(mid);
+        mesh.quaternion.setFromUnitVectors(up, dir);
+        mesh.scale.set(1, dist, 1);
+        proteinRoot.add(mesh);
+      });
+    }
   }, [structure, renderMode, styleMode]);
 
-  useEffect(() => {
-    return () => {
-      molecularGroup.traverse((obj) => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
-      });
-    };
-  }, [molecularGroup]);
-
-  useFrame((state) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y = state.clock.getElapsedTime() * 0.12;
-      groupRef.current.rotation.x = Math.sin(state.clock.getElapsedTime() * 0.3) * 0.08;
-    }
-    updateImpostorUniforms(molecularGroup, { time: state.clock.getElapsedTime(), styleMode });
-  });
-
-  return (
-    <group ref={groupRef} scale={0.42}>
-      {/* Continuous Backbone Ribbon */}
-      {renderMode !== 'spheres_only' && structure.splineCurve && (
-        <ContinuousRibbonTube curve={structure.splineCurve} />
-      )}
-
-      <primitive object={molecularGroup} />
-
-      {/* Disulfide Bridges */}
-      {structure.disulfideLinks?.map((bridge, i) => (
-        <DisulfideBridge3D
-          key={`ss-${i}`}
-          start={points[bridge.from]}
-          end={points[bridge.to]}
-        />
-      ))}
-    </group>
-  );
+  return <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />;
 };
 
 // --- Main Studio Component ---
@@ -178,7 +232,7 @@ const ProteinFolder = () => {
   
   // Sequencing Studio State
   const [studioMode, setStudioMode] = useState('dna'); // 'dna' (Genetic Codon) or 'residues' (Direct AA)
-  const [dnaInput, setDnaInput] = useState('TACGGCTGCACCAGCATCTGCAGCCTGTACCAGCTGGAGAACTACTGCAACTAG');
+  const [dnaInput, setDnaInput] = useState('ATGGGCATCGTGGAGCAGTGCTGCACCAGCATCTGCAGCCTGTACCAGCTGGAGAACTACTGCAACTAG');
   const [directSequence, setDirectSequence] = useState([]);
   
   // Visual & Folding State
@@ -670,32 +724,11 @@ const ProteinFolder = () => {
           {/* 3D Canvas */}
           <div className="w-full h-full">
             {foldedStructure ? (
-              <Canvas shadows dpr={[1, 2]} gl={{ antialias: true }}>
-                <PerspectiveCamera makeDefault position={[0, 0, 16]} fov={38} />
-                
-                <Suspense fallback={null}>
-                  <PresentationControls
-                    global
-                    config={{ mass: 1.2, tension: 220 }}
-                    snap={{ mass: 2, tension: 400 }}
-                    rotation={[0, 0, 0]}
-                    polar={[-Math.PI / 3, Math.PI / 3]}
-                    azimuth={[-Math.PI / 2, Math.PI / 2]}
-                  >
-                    <Float speed={2.5} rotationIntensity={0.6} floatIntensity={0.6}>
-                      <Protein3DScene structure={foldedStructure} renderMode={renderMode} styleMode={styleMode} />
-                    </Float>
-                  </PresentationControls>
-
-                  <ContactShadows position={[0, -6, 0]} opacity={0.5} scale={18} blur={2.5} far={12} color="#000000" />
-                  <Environment preset="night" />
-                </Suspense>
-
-                <ambientLight intensity={0.65} />
-                <pointLight position={[12, 12, 12]} intensity={2.5} color="#ffffff" castShadow />
-                <pointLight position={[-12, -12, -12]} intensity={1.5} color="#38bdf8" />
-                <Stars radius={120} depth={60} count={600} factor={4} saturation={0} fade speed={1.2} />
-              </Canvas>
+              <RawProteinViewport
+                structure={foldedStructure}
+                renderMode={renderMode}
+                styleMode={styleMode}
+              />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-3">
                 <span className="text-5xl opacity-40">🧬</span>

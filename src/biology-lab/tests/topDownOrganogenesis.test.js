@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useBioStore } from '../store.js';
 import { useAnatomyStore } from '../../anatomy-lab/store.js';
+import { useInventory } from '../../store/inventory.js';
+import { useCosmicClockStore } from '../../store/cosmicClockStore.js';
+import { usePlanetaryStore } from '../../store/planetaryStore.js';
+import { getInventoryStockForSub } from '../components/assembly/ProteinSynthesisStudio.jsx';
+import { PROTEIN_RECIPES } from '../components/ProteinIngredientsStore.jsx';
 import {
   TIER_1_ORGAN_SYSTEMS,
   TIER_2_TISSUE_SCAFFOLDS,
@@ -144,7 +149,11 @@ describe('Top-Down Biological Precision Hierarchy (Tier 1 Macro-Organs -> Tier 5
     const ribo = createHD80SRibosome(5);
     const chloro = createHDChloroplast();
 
-    expect(dna.children.length).toBeGreaterThan(20);
+    expect(dna.children.length).toBe(5);
+    expect(dna.children[0].isInstancedMesh).toBe(true);
+    expect(dna.children[0].count).toBe(12);
+    expect(dna.children[1].count).toBe(12);
+    expect(dna.children[2].count).toBe(24);
     expect(nucleus.children.length).toBeGreaterThan(15); // Envelope + Nucleolus + B-DNA + 14 NPCs
     expect(mito.children.length).toBeGreaterThan(10); // Capsule + 7 Cristae + ATP Synthase studs
     expect(ribo.children.length).toBeGreaterThan(6); // 60S + 40S + mRNA + nascent chain
@@ -177,5 +186,44 @@ describe('Top-Down Biological Precision Hierarchy (Tier 1 Macro-Organs -> Tier 5
       const organGroup = create3DOrganForSystem(sysId);
       expect(organGroup.children.length).toBeGreaterThanOrEqual(4);
     });
+  });
+
+  it('reads Universal Ledger compounds & iron for Stop 1 Survival Mode and seeds LUCA to Planetary Earth', () => {
+    useInventory.getState().resetUniverse();
+    useCosmicClockStore.getState().quickSeedAllLabs();
+
+    const inv = useInventory.getState();
+    expect(getInventoryStockForSub('iron', inv)).toBeGreaterThanOrEqual(30);
+    expect(getInventoryStockForSub('glycine', inv)).toBeGreaterThanOrEqual(20);
+    expect(getInventoryStockForSub('glycerol', inv)).toBeGreaterThanOrEqual(20);
+    expect(getInventoryStockForSub('fatty-acid', inv)).toBeGreaterThanOrEqual(25);
+    expect(getInventoryStockForSub('phosphoric-acid', inv)).toBeGreaterThanOrEqual(25);
+    expect(getInventoryStockForSub('adenine', inv)).toBeGreaterThanOrEqual(20);
+    expect(getInventoryStockForSub('ribose', inv)).toBeGreaterThanOrEqual(20);
+    expect(getInventoryStockForSub('nucleotide-a', inv)).toBeGreaterThanOrEqual(20);
+
+    // Verify all 7 Stop 1 recipes have non-zero stock and pass executeTransaction
+    Object.values(PROTEIN_RECIPES).forEach((reqs) => {
+      reqs.forEach((subId) => {
+        expect(getInventoryStockForSub(subId, useInventory.getState())).toBeGreaterThanOrEqual(1);
+      });
+    });
+
+    const txOk = useInventory.getState().executeTransaction(
+      [
+        { category: 'compounds', type: 'glycine', amount: 1 },
+        { category: 'elements', type: 'iron', amount: 1 }
+      ],
+      []
+    );
+    expect(txOk).toBe(true);
+
+    // Seed LUCA into PlanetaryView store
+    const bio = useBioStore.getState();
+    bio.autoAssembleOptimalLuca();
+    bio.seedCertifiedOrganismToEarth();
+    const seeded = usePlanetaryStore.getState().seededOrganism;
+    expect(seeded).toBeTruthy();
+    expect(seeded.traits).toBeDefined();
   });
 });

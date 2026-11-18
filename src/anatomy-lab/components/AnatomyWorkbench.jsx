@@ -5,6 +5,8 @@ import {
   CLINICAL_PATHOLOGIES,
   computeSystemicHomeostasis
 } from '../store.js';
+import { useBioStore } from '../../biology-lab/store.js';
+import { useStore } from '../../store.js';
 import { ALL_206_BONES, BONE_SUBGROUPS, TOTAL_BONE_COUNT } from '../data/humanSkeletalDatabase.js';
 
 const LAYERS = [
@@ -42,14 +44,22 @@ const AnatomyWorkbench = () => {
   const triggerPathology = useAnatomyStore(state => state.triggerPathology);
   const applyRegenerativeRepair = useAnatomyStore(state => state.applyRegenerativeRepair);
 
+  const proteinPurityScores = useBioStore(state => state.proteinPurityScores);
+  const boneMineralDensityScore = useBioStore(state => state.boneMineralDensityScore);
+  const targetPlanet = useStore(state => state.targetPlanet);
+  const setIsBirthModalOpen = useStore(state => state.setIsBirthModalOpen);
+
   const systemicHomeostasis = useMemo(
     () =>
       computeSystemicHomeostasis({
         bioprintedTissues,
         assembledBones,
-        activePathology
+        activePathology,
+        proteinPurityScores,
+        boneMineralDensityScore,
+        targetPlanet
       }),
-    [bioprintedTissues, assembledBones, activePathology]
+    [bioprintedTissues, assembledBones, activePathology, proteinPurityScores, boneMineralDensityScore, targetPlanet]
   );
 
   const [activeSubgroup, setActiveSubgroup] = useState('all');
@@ -396,13 +406,15 @@ const AnatomyWorkbench = () => {
 
         <div className="grid grid-cols-3 gap-1.5 text-[8.5px]">
           <div className="bg-[#090f1e] p-1.5 rounded-lg border border-slate-800">
-            <span className="text-slate-500 block">Heart Rate</span>
-            <span className="font-bold text-rose-300">{vitalSigns.heartRate} BPM</span>
+            <span className="text-slate-500 block">Heart / DO₂</span>
+            <span className="font-bold text-rose-300">
+              {vitalSigns.heartRate} • {systemicHomeostasis.systemicO2DeliveryMlMin}
+            </span>
           </div>
           <div className="bg-[#090f1e] p-1.5 rounded-lg border border-slate-800">
-            <span className="text-slate-500 block">Systemic DO₂</span>
-            <span className="font-bold text-cyan-300">
-              {systemicHomeostasis.systemicO2DeliveryMlMin} mL/m
+            <span className="text-slate-500 block">Hb / Load Cap</span>
+            <span className={`font-bold ${systemicHomeostasis.gravitySafe ? 'text-cyan-300' : 'text-amber-300'}`}>
+              {Math.round(systemicHomeostasis.hemoglobinEfficiency * 100)}% • {systemicHomeostasis.skeletalLoadCapacityG}G
             </span>
           </div>
           <div className="bg-[#090f1e] p-1.5 rounded-lg border border-slate-800">
@@ -412,6 +424,19 @@ const AnatomyWorkbench = () => {
             </span>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setIsBirthModalOpen(true)}
+          className={`w-full py-2 px-3 rounded-xl font-black text-[10px] uppercase tracking-wider border transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 ${
+            assembledBones.length >= TOTAL_BONE_COUNT
+              ? 'bg-gradient-to-r from-emerald-500 via-cyan-500 to-amber-400 text-slate-950 border-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.35)]'
+              : 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/40 text-rose-200'
+          }`}
+        >
+          <span>🌟</span>
+          <span>Human Birth & Awakening Chamber</span>
+        </button>
 
         {/* Upgrade #5: Clinical Pathophysiology & Stem-Cell Regenerative Repair Deck */}
         <div className="pt-1 border-t border-slate-800/80 space-y-1.5">

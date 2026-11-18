@@ -164,12 +164,20 @@ export const INCUBATOR_RECIPES = {
   },
 };
 
-const OrganIncubatorChamber = ({ systemId = 'cardiovascular_system', onOpenAnatomy }) => {
+const OrganIncubatorChamber = ({
+  systemId = 'cardiovascular_system',
+  demiurgeSurvivalMode: propSurvivalMode,
+  onOpenAnatomy,
+}) => {
   const mountRef = useRef(null);
   const tissueGroupRef = useRef(null);
   const effectsUpdaterRef = useRef(null);
   const loadedOrganRef = useRef({ key: null, glb: null });
   const telemetryRef = useRef({ isActive: false, o2Level: 21, morphogenLevel: 70, liquidColor: '#ef4444', isGrown: false, organKey: 'heart' });
+
+  const storeSurvivalMode = useBioStore((s) => s.demiurgeSurvivalMode) || false;
+  const demiurgeSurvivalMode = propSurvivalMode ?? storeSurvivalMode;
+  const engineeredTissues = useBioStore((s) => s.engineeredTissues) || [];
 
   const baseRecipe = INCUBATOR_RECIPES[systemId] || INCUBATOR_RECIPES.cardiovascular_system;
   const [selectedMajorOrganId, setSelectedMajorOrganId] = useState('heart');
@@ -188,14 +196,8 @@ const OrganIncubatorChamber = ({ systemId = 'cardiovascular_system', onOpenAnato
     : { ...baseRecipe, singleOrganKey: baseRecipe.singleOrganKey || null, zAnatomyId: baseRecipe.id };
 
   const [loadedBySystem, setLoadedBySystem] = useState({});
-  const [growthProgressBySystem, setGrowthProgressBySystem] = useState(() => {
-    try {
-      const saved = localStorage.getItem('originlab_organ_progress_v1');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  const growthProgressBySystem = useBioStore((s) => s.organGrowthProgress) || {};
+  const setGrowthProgressBySystem = useBioStore((s) => s.setOrganGrowthProgress);
   const [runningBySystem, setRunningBySystem] = useState({});
   const [elapsedBySystem, setElapsedBySystem] = useState({});
   const [o2Dial, setO2Dial] = useState(21);
@@ -221,14 +223,6 @@ const OrganIncubatorChamber = ({ systemId = 'cardiovascular_system', onOpenAnato
   const purityGrade = optimalCount === 4 ? 'S' : optimalCount >= 2 ? 'A' : 'B';
 
   useEffect(() => {
-    try {
-      localStorage.setItem('originlab_organ_progress_v1', JSON.stringify(growthProgressBySystem));
-    } catch {
-      // ignore storage quota
-    }
-  }, [growthProgressBySystem]);
-
-  useEffect(() => {
     const handleGlobalReset = () => {
       setGrowthProgressBySystem({});
       setLoadedBySystem({});
@@ -237,7 +231,7 @@ const OrganIncubatorChamber = ({ systemId = 'cardiovascular_system', onOpenAnato
     };
     window.addEventListener('originlab-reset', handleGlobalReset);
     return () => window.removeEventListener('originlab-reset', handleGlobalReset);
-  }, []);
+  }, [setGrowthProgressBySystem]);
 
   useEffect(() => {
     telemetryRef.current = {
@@ -251,6 +245,12 @@ const OrganIncubatorChamber = ({ systemId = 'cardiovascular_system', onOpenAnato
   }, [isRunning, o2Dial, morphogenDial, recipe.liquidColor, isGrown, recipe.singleOrganKey, recipe.id]);
 
   const handleInsertComponent = (compId) => {
+    if (demiurgeSurvivalMode && !engineeredTissues.includes(recipe.anatomyTissueId)) {
+      useStore
+        .getState()
+        .showMessage('🔒 Bioprint the required tissue in Stop 4 (Tissues) first, or switch to Sandbox!');
+      return;
+    }
     setLoadedBySystem((prev) => {
       const current = prev[recipe.id] || [];
       if (current.includes(compId)) return prev;
@@ -566,6 +566,12 @@ const OrganIncubatorChamber = ({ systemId = 'cardiovascular_system', onOpenAnato
         elementLevels={elementLevels}
         onInfuseElement={handleInsertComponent}
         onPrimeAll={() => {
+          if (demiurgeSurvivalMode && !engineeredTissues.includes(recipe.anatomyTissueId)) {
+            useStore
+              .getState()
+              .showMessage('🔒 Bioprint the required tissue in Stop 4 (Tissues) first, or switch to Sandbox!');
+            return;
+          }
           setLoadedBySystem((prev) => ({
             ...prev,
             [recipe.id]: recipe.components.map((c) => c.id),

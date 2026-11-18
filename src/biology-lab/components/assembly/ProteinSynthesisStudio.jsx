@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { cosmicAudio } from '../../../utils/cosmicAudioBus';
 import { useStore } from '../../../store';
 import { useInventory } from '../../../store/inventory';
+import { useBioStore } from '../../store';
 import {
   TIER_4_FOLDED_PROTEINS,
   computeRibosomeStep,
@@ -32,9 +33,9 @@ import ReactorControlPanel, {
   AnalogMeter,
 } from './ReactorControlPanel';
 
-const getInventoryStockForSub = (subId, inventoryState) => {
-  if (subId === 'iron') return inventoryState.elements?.Fe ?? 0;
-  return inventoryState.molecules?.[subId] ?? 0;
+export const getInventoryStockForSub = (subId, inventoryState) => {
+  if (subId === 'iron') return inventoryState.elements?.iron ?? 0;
+  return inventoryState.compounds?.[subId] ?? inventoryState.elements?.[subId] ?? 0;
 };
 
 const SUB_SYMBOL_MAP = {
@@ -50,19 +51,86 @@ const SUB_SYMBOL_MAP = {
   'nucleotide-a': 'ATP',
 };
 
+const RAMACHANDRAN_REGIMES = {
+  collagen_i: { phi: -75, psi: 145, basin: 'Polyproline-II Triple Helix', scatter: 7 },
+  hemoglobin: { phi: -60, psi: -45, basin: 'α-Helix Globin Bundle', scatter: 6 },
+  actin_myosin: { phi: -62, psi: -42, basin: 'Coiled-Coil α / ATPase β', scatter: 8 },
+  ion_channel: { phi: -64, psi: -40, basin: 'Transmembrane α-Helix Pore', scatter: 7 },
+  atp_synthase: { phi: -120, psi: 130, basin: 'β-Barrel F₁Stator / α-Rotor', scatter: 8 },
+};
+
+const RamachandranPlot = ({ molId, purityPct, foldPct }) => {
+  const regime = RAMACHANDRAN_REGIMES[molId];
+  if (!regime) return null;
+
+  const toX = (phi) => ((phi + 180) / 360) * 140;
+  const toY = (psi) => ((180 - psi) / 360) * 86;
+  const spread = Math.max(2, (1 - Math.max(0.15, foldPct / 100)) * 42 + (100 - purityPct) * 0.45);
+  const points = [0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+    const a = idx * 1.15;
+    const dPhi = Math.cos(a * 2.1) * spread;
+    const dPsi = Math.sin(a * 1.7) * spread;
+    return {
+      x: Math.max(6, Math.min(134, toX(regime.phi + dPhi))),
+      y: Math.max(6, Math.min(80, toY(regime.psi + dPsi))),
+    };
+  });
+
+  return (
+    <div className="p-2 rounded-xl bg-[#070d1a] border border-cyan-500/20 flex items-center justify-between gap-2 shrink-0">
+      <div className="min-w-0">
+        <div className="text-[8px] font-mono font-bold text-cyan-400 uppercase tracking-wider">
+          Ramachandran (φ, ψ) Plot
+        </div>
+        <div className="text-[9.5px] font-bold text-white truncate">{regime.basin}</div>
+        <div className="text-[8.5px] font-mono text-slate-400 mt-0.5">
+          φ:{regime.phi}° • ψ:{regime.psi}° • Fold Purity:{' '}
+          <strong className={purityPct >= 88 ? 'text-emerald-300' : 'text-amber-300'}>
+            {purityPct}%
+          </strong>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 140 86" className="w-32 h-16 bg-[#030711] rounded-lg border border-slate-800 shrink-0">
+        {/* Quadrant crosshairs */}
+        <line x1="70" y1="0" x2="70" y2="86" stroke="rgba(148,163,184,0.22)" strokeDasharray="2 2" />
+        <line x1="0" y1="43" x2="140" y2="43" stroke="rgba(148,163,184,0.22)" strokeDasharray="2 2" />
+        {/* Beta-sheet & Polyproline-II favored basin (Top-Left) */}
+        <ellipse cx={toX(-105)} cy={toY(135)} rx="24" ry="14" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeOpacity="0.45" strokeWidth="0.8" />
+        {/* Alpha-helix favored basin (Bottom-Left) */}
+        <ellipse cx={toX(-60)} cy={toY(-45)} rx="18" ry="11" fill="rgba(16,185,129,0.18)" stroke="#10b981" strokeOpacity="0.55" strokeWidth="0.8" />
+        {/* Left-handed helix basin */}
+        <ellipse cx={toX(55)} cy={toY(45)} rx="10" ry="7" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" strokeOpacity="0.4" strokeWidth="0.8" />
+        {/* Sampled residue dihedral points */}
+        {points.map((pt, idx) => (
+          <circle
+            key={idx}
+            cx={pt.x}
+            cy={pt.y}
+            r="2.2"
+            fill={purityPct >= 88 ? '#34d399' : '#fbbf24'}
+            opacity="0.9"
+          />
+        ))}
+      </svg>
+    </div>
+  );
+};
+
 const ProteinSynthesisStudio = ({
   molecule,
   isBuilt = false,
   demiurgeSurvivalMode = false,
   onComplete,
   onNextStage,
+  onOpenCustomSequencer,
 }) => {
   const mountRef = useRef(null);
   const modelGroupRef = useRef(null);
   const timerRef = useRef(null);
 
   const invElements = useInventory((s) => s.elements);
-  const invMolecules = useInventory((s) => s.molecules);
+  const invCompounds = useInventory((s) => s.compounds);
   const executeTransaction = useInventory((s) => s.executeTransaction);
 
   const [afStructures, setAfStructures] = useState(null);
@@ -109,9 +177,10 @@ const ProteinSynthesisStudio = ({
     [reqIds, molecule.color]
   );
 
-  const loadedIds = loadedByMol[molecule.id] || [];
+  const loadedIds = useMemo(() => loadedByMol[molecule.id] || [], [loadedByMol, molecule.id]);
   const effectivelyBuilt = isBuilt && !regrowingByMol[molecule.id];
   const foldPct = effectivelyBuilt ? 100 : foldByMol[molecule.id] || 0;
+  const qFoldStep = Math.floor(foldPct / 10);
   const isSynthesizing = Boolean(synthesisState && synthesisState.molId === molecule.id);
   const allLoaded = components.every((c) => loadedIds.includes(c.id));
 
@@ -119,7 +188,19 @@ const ProteinSynthesisStudio = ({
   const isPhOptimal = phLevel >= 7.2 && phLevel <= 7.6;
   const isChapOptimal = chaperoneDial >= 45 && chaperoneDial <= 90;
   const optimalCount = [isTempOptimal, isPhOptimal, isChapOptimal].filter(Boolean).length;
-  const purityGrade = optimalCount === 3 ? 'S' : optimalCount >= 2 ? 'A' : 'B';
+  const purityPct = Math.max(
+    45,
+    Math.min(
+      100,
+      Math.round(
+        100 -
+          Math.abs(tempC - 37.0) * 5.5 -
+          Math.abs(phLevel - 7.4) * 24 -
+          (chaperoneDial < 45 ? (45 - chaperoneDial) * 0.45 : chaperoneDial > 90 ? (chaperoneDial - 90) * 0.5 : 0)
+      )
+    )
+  );
+  const purityGrade = purityPct >= 88 ? 'S' : purityPct >= 72 ? 'A' : 'B';
 
   // 1. Persistent 60 FPS WebGL Viewport
   useEffect(() => {
@@ -193,7 +274,7 @@ const ProteinSynthesisStudio = ({
     };
   }, []);
 
-  // 2. Render Real AlphaFold Protein (with live foldProgress) or DNA/Lipid Assembly
+  // 2. Render Real AlphaFold Protein (with quantized foldProgress) or DNA/Lipid Assembly
   useEffect(() => {
     const group = modelGroupRef.current;
     if (!group) return;
@@ -202,7 +283,7 @@ const ProteinSynthesisStudio = ({
       disposeHierarchy(child);
     }
 
-    const prog = Math.max(0, Math.min(1, foldPct / 100));
+    const prog = effectivelyBuilt ? 1 : Math.max(0, Math.min(1, (qFoldStep * 10) / 100));
 
     if (afData && (prog > 0 || isSynthesizing)) {
       const afGroup = buildAlphaFoldProteinGroup(afData, {
@@ -236,11 +317,11 @@ const ProteinSynthesisStudio = ({
       });
       group.add(ghost);
     }
-  }, [afData, molecule.id, molecule.color, foldPct, effectivelyBuilt, isSynthesizing, loadedIds, colorMode]);
+  }, [afData, molecule.id, molecule.color, qFoldStep, effectivelyBuilt, isSynthesizing, loadedIds, colorMode]);
 
   const handleInfuseSub = (subId) => {
     if (demiurgeSurvivalMode) {
-      const stock = getInventoryStockForSub(subId, { elements: invElements, molecules: invMolecules });
+      const stock = getInventoryStockForSub(subId, { elements: invElements, compounds: invCompounds });
       if (stock < 1) {
         useStore
           .getState()
@@ -259,7 +340,7 @@ const ProteinSynthesisStudio = ({
   const handlePrimeAll = () => {
     if (demiurgeSurvivalMode) {
       const missing = reqIds.find(
-        (id) => getInventoryStockForSub(id, { elements: invElements, molecules: invMolecules }) < 1
+        (id) => getInventoryStockForSub(id, { elements: invElements, compounds: invCompounds }) < 1
       );
       if (missing) {
         useStore
@@ -276,12 +357,12 @@ const ProteinSynthesisStudio = ({
     if (timerRef.current) clearInterval(timerRef.current);
 
     if (demiurgeSurvivalMode) {
-      const costs = { elements: {}, molecules: {} };
-      reqIds.forEach((subId) => {
-        if (subId === 'iron') costs.elements.Fe = (costs.elements.Fe || 0) + 1;
-        else costs.molecules[subId] = (costs.molecules[subId] || 0) + 1;
-      });
-      if (!executeTransaction(costs, {})) {
+      const inputs = reqIds.map((subId) => ({
+        category: subId === 'iron' ? 'elements' : 'compounds',
+        type: subId,
+        amount: 1,
+      }));
+      if (!executeTransaction(inputs, [])) {
         useStore
           .getState()
           .showMessage(`⚛️ Insufficient Physics/Chemistry stock to synthesize ${molecule.name}.`);
@@ -311,6 +392,7 @@ const ProteinSynthesisStudio = ({
           timerRef.current = null;
           setRegrowingByMol((p) => ({ ...p, [molecule.id]: false }));
           setSynthesisState(null);
+          useBioStore.getState().setProteinPurityScore?.(molecule.id, purityPct);
           onComplete?.(molecule.id, null);
         }
       };
@@ -343,6 +425,7 @@ const ProteinSynthesisStudio = ({
         setFoldByMol((p) => ({ ...p, [molecule.id]: 100 }));
         setRegrowingByMol((p) => ({ ...p, [molecule.id]: false }));
         setSynthesisState(null);
+        useBioStore.getState().setProteinPurityScore?.(molecule.id, purityPct);
         onComplete?.(molecule.id, proteinSpec.geneId);
       }
     };
@@ -468,57 +551,60 @@ const ProteinSynthesisStudio = ({
           )}
         </div>
 
-        {/* Right Telemetry & Confocal Panel */}
-        <div className="col-span-12 lg:col-span-4 min-h-[340px]">
-          <ChamberTelemetryScreen
-            title={afData ? `${molecule.name} (${afData.uniprotId})` : molecule.name}
-            organType={molecule.id === 'ion_channel' ? 'brain' : molecule.id === 'collagen_i' ? 'bone' : 'heart'}
-            accentColor={molecule.color}
-            isRunning={isSynthesizing}
-            isComplete={effectivelyBuilt}
-            progress={foldPct}
-            elapsedSec={0}
-            o2Level={ribosomeDial}
-            morphogenLevel={chaperoneDial}
-            tempC={tempC}
-            phLevel={phLevel}
-            purityGrade={purityGrade}
-            activeTags={components.map((c) => c.symbol)}
-            steps={[
-              {
-                id: 'precursors',
-                label: '01 Precursors',
-                progress: effectivelyBuilt ? 100 : (loadedIds.length / Math.max(1, components.length)) * 100,
-                active: !effectivelyBuilt && !allLoaded,
-                done: effectivelyBuilt || allLoaded,
-                color: '#38bdf8',
-              },
-              {
-                id: 'transcribe',
-                label: '02 Transcription',
-                progress: effectivelyBuilt ? 100 : Math.min(100, (foldPct / 40) * 100),
-                active: isSynthesizing && foldPct < 40,
-                done: effectivelyBuilt || foldPct >= 40,
-                color: '#a855f7',
-              },
-              {
-                id: 'translate',
-                label: '03 80S Translation',
-                progress: effectivelyBuilt ? 100 : Math.max(0, Math.min(100, ((foldPct - 40) / 40) * 100)),
-                active: isSynthesizing && foldPct >= 40 && foldPct < 80,
-                done: effectivelyBuilt || foldPct >= 80,
-                color: '#f59e0b',
-              },
-              {
-                id: 'fold',
-                label: afData ? '04 AlphaFold 3D' : '04 Native Fold',
-                progress: effectivelyBuilt ? 100 : Math.max(0, Math.min(100, ((foldPct - 80) / 20) * 100)),
-                active: isSynthesizing && foldPct >= 80 && foldPct < 100,
-                done: effectivelyBuilt,
-                color: '#10b981',
-              },
-            ]}
-          />
+        {/* Right Telemetry, Ramachandran & Confocal Panel */}
+        <div className="col-span-12 lg:col-span-4 min-h-[340px] flex flex-col gap-2">
+          <div className="flex-1 min-h-0">
+            <ChamberTelemetryScreen
+              title={afData ? `${molecule.name} (${afData.uniprotId})` : molecule.name}
+              organType={molecule.id === 'ion_channel' ? 'brain' : molecule.id === 'collagen_i' ? 'bone' : 'heart'}
+              accentColor={molecule.color}
+              isRunning={isSynthesizing}
+              isComplete={effectivelyBuilt}
+              progress={foldPct}
+              elapsedSec={0}
+              o2Level={ribosomeDial}
+              morphogenLevel={chaperoneDial}
+              tempC={tempC}
+              phLevel={phLevel}
+              purityGrade={purityGrade}
+              activeTags={components.map((c) => c.symbol)}
+              steps={[
+                {
+                  id: 'precursors',
+                  label: '01 Precursors',
+                  progress: effectivelyBuilt ? 100 : (loadedIds.length / Math.max(1, components.length)) * 100,
+                  active: !effectivelyBuilt && !allLoaded,
+                  done: effectivelyBuilt || allLoaded,
+                  color: '#38bdf8',
+                },
+                {
+                  id: 'transcribe',
+                  label: '02 Transcription',
+                  progress: effectivelyBuilt ? 100 : Math.min(100, (foldPct / 40) * 100),
+                  active: isSynthesizing && foldPct < 40,
+                  done: effectivelyBuilt || foldPct >= 40,
+                  color: '#a855f7',
+                },
+                {
+                  id: 'translate',
+                  label: '03 80S Translation',
+                  progress: effectivelyBuilt ? 100 : Math.max(0, Math.min(100, ((foldPct - 40) / 40) * 100)),
+                  active: isSynthesizing && foldPct >= 40 && foldPct < 80,
+                  done: effectivelyBuilt || foldPct >= 80,
+                  color: '#f59e0b',
+                },
+                {
+                  id: 'fold',
+                  label: afData ? '04 AlphaFold 3D' : '04 Native Fold',
+                  progress: effectivelyBuilt ? 100 : Math.max(0, Math.min(100, ((foldPct - 80) / 20) * 100)),
+                  active: isSynthesizing && foldPct >= 80 && foldPct < 100,
+                  done: effectivelyBuilt,
+                  color: '#10b981',
+                },
+              ]}
+            />
+          </div>
+          <RamachandranPlot molId={molecule.id} purityPct={purityPct} foldPct={foldPct} />
         </div>
       </div>
 
@@ -593,6 +679,16 @@ const ProteinSynthesisStudio = ({
                 className="px-2.5 py-1 rounded bg-[#0f172a] hover:bg-slate-800 border border-slate-600 text-slate-300 font-mono font-bold text-[9px] uppercase cursor-pointer"
               >
                 ↻ Refold
+              </button>
+            )}
+            {onOpenCustomSequencer && (
+              <button
+                type="button"
+                onClick={onOpenCustomSequencer}
+                title="Open Custom 64-Codon DNA & Biophysics Protein Folder"
+                className="px-2.5 py-1 rounded bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 font-mono font-bold text-[9px] uppercase cursor-pointer"
+              >
+                🧪 64-Codon DNA
               </button>
             )}
             {onNextStage && (

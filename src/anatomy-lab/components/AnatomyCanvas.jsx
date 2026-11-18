@@ -638,6 +638,17 @@ const AnatomyCanvas = () => {
       isMounted = false;
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
       window.removeEventListener('resize', handleResize);
+      controls.dispose();
+      GeometryOptimizer.defaultInstance.dispose();
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+          else obj.material.dispose();
+        }
+        if (obj.userData?.xrayMaterial) obj.userData.xrayMaterial.dispose();
+      });
+      Object.values(materials).forEach((m) => m && typeof m.dispose === 'function' && m.dispose());
       dracoLoader.dispose();
       renderer.dispose();
       if (renderer.domElement && renderer.domElement.parentElement) {

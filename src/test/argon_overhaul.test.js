@@ -13,6 +13,8 @@ import { createTimeCapsuleSnapshot, restoreTimeCapsuleSnapshot } from '../utils/
 import { useBioStore } from '../biology-lab/store';
 import { computeMorphogenesisMetrics } from '../biology-lab/components/CambrianMorphogenesisLab';
 import { useAnatomyStore } from '../anatomy-lab/store';
+import { usePlanetaryStore } from '../store/planetaryStore';
+import { checkAstrophysicalElementGate } from '../constants/cosmicEpochGating';
 import { PARTICLE_TYPES } from '../constants/particles';
 
 describe('Argon Branch Overhaul — Cosmic Clock, 3D Quantum/VSEPR Data & Demiurge Compiler', () => {
@@ -192,5 +194,59 @@ describe('Argon Branch Overhaul — Cosmic Clock, 3D Quantum/VSEPR Data & Demiur
 
     store.setMeshLodRatio(1.0);
     expect(useAnatomyStore.getState().meshLodRatio).toBe(1.0);
+  });
+
+  it('enforces astrophysical nucleosynthesis gates for H/He, C/O, and Supernova Ca/P/Fe', () => {
+    // At 0 years: Primordial H/He unlocked, C/O & Ca/P/Fe locked
+    expect(checkAstrophysicalElementGate('hydrogen', 0).unlocked).toBe(true);
+    expect(checkAstrophysicalElementGate('helium', 0).unlocked).toBe(true);
+    expect(checkAstrophysicalElementGate('carbon', 0).unlocked).toBe(false);
+    expect(checkAstrophysicalElementGate('calcium', 0).unlocked).toBe(false);
+    expect(checkAstrophysicalElementGate('iron', 0).unlocked).toBe(false);
+
+    // At 250 Ma (Cosmic Dawn): C/N/O unlocked, Ca/P/Fe still awaiting Supernovae
+    expect(checkAstrophysicalElementGate('carbon', 250e6).unlocked).toBe(true);
+    expect(checkAstrophysicalElementGate('oxygen', 250e6).unlocked).toBe(true);
+    expect(checkAstrophysicalElementGate('calcium', 250e6).unlocked).toBe(false);
+    expect(checkAstrophysicalElementGate('phosphorus', 250e6).unlocked).toBe(false);
+
+    // At 1.5 Ga (Galactic Noon / Supernovae): Ca, P, Fe unlocked
+    expect(checkAstrophysicalElementGate('calcium', 1.5e9).unlocked).toBe(true);
+    expect(checkAstrophysicalElementGate('phosphorus', 1.5e9).unlocked).toBe(true);
+    expect(checkAstrophysicalElementGate('iron', 1.5e9).unlocked).toBe(true);
+  });
+
+  it('preserves 5-stop Bio progress, Anatomy 206-bone state, and Planetary LUCA across Time Capsule snapshots', () => {
+    useBioStore.getState().foldTopDownProtein('collagen_i');
+    useBioStore.getState().assembleCompleteOrganelle('mitochondrion');
+    useBioStore.getState().setOrganGrowthProgress({ major_heart: 100 });
+    useAnatomyStore.getState().assembleBone('femur_r');
+    useAnatomyStore.getState().synthesizeBioTissue('endothelial');
+    usePlanetaryStore.getState().seedPlanet({ name: 'Demiurge LUCA', traits: { phototroph: true, fitness: 96 } });
+
+    const snap = createTimeCapsuleSnapshot('Full 6-Lab Roundtrip');
+    expect(snap.biology.foldedProteins).toContain('collagen_i');
+    expect(snap.biology.assembledOrganelles).toContain('mitochondrion');
+    expect(snap.biology.organGrowthProgress.major_heart).toBe(100);
+    expect(snap.anatomy.assembledBones).toContain('femur_r');
+    expect(snap.anatomy.bioprintedTissues.endothelial).toBe(true);
+    expect(snap.planetary.seededOrganism.name).toBe('Demiurge LUCA');
+
+    // Reset all stores and restore from serialized snapshot
+    useBioStore.getState().resetSimulation();
+    useAnatomyStore.getState().resetSkeleton();
+    usePlanetaryStore.getState().resetPlanet();
+    expect(useBioStore.getState().foldedProteins).toEqual([]);
+    expect(useAnatomyStore.getState().assembledBones).toEqual([]);
+    expect(usePlanetaryStore.getState().seededOrganism).toBeNull();
+
+    restoreTimeCapsuleSnapshot(JSON.stringify(snap));
+
+    expect(useBioStore.getState().foldedProteins).toContain('collagen_i');
+    expect(useBioStore.getState().assembledOrganelles).toContain('mitochondrion');
+    expect(useBioStore.getState().organGrowthProgress.major_heart).toBe(100);
+    expect(useAnatomyStore.getState().assembledBones).toContain('femur_r');
+    expect(useAnatomyStore.getState().bioprintedTissues.endothelial).toBe(true);
+    expect(usePlanetaryStore.getState().seededOrganism.name).toBe('Demiurge LUCA');
   });
 });

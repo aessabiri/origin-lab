@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAnatomyStore } from '../store.js';
 import { compileAnatomyToGenome } from '../utils/blueprintCompiler.js';
 import { useCosmicClockStore } from '../../store/cosmicClockStore.js';
 import { useInventory } from '../../store/inventory.js';
 import { useStore } from '../../store.js';
+import GenomicCompileModal from './GenomicCompileModal.jsx';
 
 const CAMERA_VIEWS = [
   { id: 'full', label: '🧍 Full Body', boneId: 'sternum' },
@@ -22,6 +23,7 @@ const BiomechanicsHUD = () => {
 
   const compiledGenome = useCosmicClockStore(state => state.compiledGenome);
   const setCompiledGenome = useCosmicClockStore(state => state.setCompiledGenome);
+  const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
 
   const handleCompileGenome = () => {
     const blueprint = compileAnatomyToGenome(assembledBones, postureParams, {});
@@ -32,6 +34,7 @@ const BiomechanicsHUD = () => {
     useStore.getState().showMessage(
       `🧬 Demiurge Blueprint Compiled: ${blueprint.morphotypeClass} (${blueprint.integrityScore}% Integrity | ${blueprint.codonSignature})`
     );
+    setIsCompileModalOpen(true);
   };
 
   return (
@@ -96,6 +99,11 @@ const BiomechanicsHUD = () => {
           </span>
         </div>
       )}
+
+      <GenomicCompileModal
+        isOpen={isCompileModalOpen}
+        onClose={() => setIsCompileModalOpen(false)}
+      />
     </div>
   );
 };

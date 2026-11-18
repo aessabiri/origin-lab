@@ -125,6 +125,17 @@ export function computeSystemicHomeostasis(state = {}) {
     Boolean
   ).length;
 
+  const hbRaw = state.proteinPurityScores?.hemoglobin;
+  const hemoglobinEfficiency =
+    hbRaw !== undefined
+      ? Number((0.7 + 0.3 * (Math.max(0, Math.min(100, hbRaw)) / 100)).toFixed(2))
+      : 1.0;
+
+  const boneMineralNorm = Math.max(0, Math.min(100, state.boneMineralDensityScore ?? 100)) / 100;
+  const skeletalLoadCapacityG = Number((0.4 + boneRatio * 1.6 * boneMineralNorm).toFixed(2));
+  const gravityG = state.targetPlanet?.gravityG ?? 1.0;
+  const gravitySafe = skeletalLoadCapacityG >= gravityG;
+
   const pathologyPenalty = state.activePathology ? 28 : 0;
   const baseScore = Math.round(activeOrganCount * 16 + boneRatio * 20);
   const homeostasisScore = Math.max(0, Math.min(100, baseScore - pathologyPenalty));
@@ -133,7 +144,7 @@ export function computeSystemicHomeostasis(state = {}) {
   const cardioPulmonaryFactor =
     (hasHeart ? 0.5 : 0.1) + (hasLungsLiver ? 0.5 : 0.1);
   const systemicO2DeliveryMlMin = Math.round(
-    1000 * cardioPulmonaryFactor * (state.activePathology ? 0.68 : 1.0)
+    1000 * cardioPulmonaryFactor * hemoglobinEfficiency * (state.activePathology ? 0.68 : 1.0)
   );
 
   // Coupled metabolic ATP synthesis rate
@@ -154,6 +165,9 @@ export function computeSystemicHomeostasis(state = {}) {
     systemicO2DeliveryMlMin,
     systemicAtpFluxMmolMin,
     activeOrganCount,
+    hemoglobinEfficiency,
+    skeletalLoadCapacityG,
+    gravitySafe,
     statusLabel
   };
 }

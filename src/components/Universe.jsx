@@ -10,8 +10,6 @@ import UniverseSimulationView from '../universe-simulation/UniverseSimulationVie
  * - Epoch 3: Galaxy Formation (Spiral Density Waves & Relativistic Star Shifting)
  * - Epoch 4: Solar System & Protoplanetary Accretion Disk
  * - Epoch 5: Habitable Earth (Magma cooling, Rayleigh atmospheric scattering, oceans, LUCA deployment)
- *
- * (Legacy universe view archived at src/components/legacy-universe/Universe.legacy.jsx)
  */
 const Universe = () => {
   return <UniverseSimulationView />;

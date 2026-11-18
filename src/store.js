@@ -1,5 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { broadcastSimulationMode } from './store/modeSyncRegistry.js';
+
+const DEFAULT_TARGET_PLANET = {
+  name: 'Earth (Sol-III)',
+  habitabilityScore: 88,
+  gravityG: 1.0,
+  atmosphere: 'N₂/O₂ Temperate',
+};
 
 export const useStore = create(
   persist(
@@ -25,10 +33,17 @@ export const useStore = create(
         reducedMotion: false,
       },
       
-      // --- Global UI State ---
-      currentView: 'particle', // 'menu', 'hub', 'particle', 'chemistry', 'biology', 'universe'
+      // --- Global UI & USV Demiurge Ark Starship State ---
+      currentView: 'particle', // 'universe' | 'particle' | 'chemistry' | 'biology' | 'anatomy' | 'planetary'
       isCodexVisible: false,
+      simulationMode: 'campaign', // 'campaign' (The Demiurge Voyage A -> Human Birth) | 'science_sandbox' (Post-Game Full Research)
       isSandboxMode: false,
+      campaignCompleted: false,
+      humanBirthCertificate: null,
+      targetPlanet: { ...DEFAULT_TARGET_PLANET },
+      isDeckMapOpen: false,
+      isBirthModalOpen: false,
+      activeTransitDeck: null,
       isNavCollapsed: false,
       introComplete: true, // Bypass intro screen
       message: '',
@@ -36,7 +51,23 @@ export const useStore = create(
       // --- Actions ---
       setIsNavCollapsed: (isNavCollapsed) => set({ isNavCollapsed }),
       toggleNav: () => set((state) => ({ isNavCollapsed: !state.isNavCollapsed })),
-      setIsSandboxMode: (isSandboxMode) => set({ isSandboxMode }),
+      setIsDeckMapOpen: (isDeckMapOpen) => set({ isDeckMapOpen: Boolean(isDeckMapOpen) }),
+      setIsBirthModalOpen: (isBirthModalOpen) => set({ isBirthModalOpen: Boolean(isBirthModalOpen) }),
+      setTargetPlanet: (targetPlanet) =>
+        set((state) => ({
+          targetPlanet: { ...state.targetPlanet, ...(targetPlanet || {}) },
+        })),
+      setSimulationMode: (mode) => {
+        const normalized = mode === 'science_sandbox' ? 'science_sandbox' : 'campaign';
+        set({
+          simulationMode: normalized,
+          isSandboxMode: normalized === 'science_sandbox',
+        });
+        broadcastSimulationMode(normalized);
+      },
+      setIsSandboxMode: (isSandboxMode) => {
+        get().setSimulationMode(isSandboxMode ? 'science_sandbox' : 'campaign');
+      },
       setDiscoveredOrganelles: (discoveredOrganelles) => set({ discoveredOrganelles }),
       
       setIntroComplete: (introComplete) => set({ introComplete }),
@@ -48,7 +79,41 @@ export const useStore = create(
       })),
       
       setIsCodexVisible: (isCodexVisible) => set({ isCodexVisible }),
-      setCurrentView: (currentView) => set({ currentView }),
+      setCurrentView: (currentView) =>
+        set((state) => ({
+          currentView,
+          activeTransitDeck: currentView !== state.currentView ? currentView : state.activeTransitDeck,
+        })),
+
+      completeCampaignHumanBirth: (payload = {}) => {
+        const state = get();
+        const certificate = {
+          id: 'DEMIURGE-SAPIENS-001',
+          vessel: 'USV Demiurge Ark',
+          planetName: payload.planetName || state.targetPlanet?.name || 'Earth (Sol-III)',
+          gravityG: payload.gravityG ?? state.targetPlanet?.gravityG ?? 1.0,
+          boneCount: payload.boneCount ?? 206,
+          organCount: payload.organCount ?? 5,
+          eq: payload.eq ?? 7.5,
+          homeostasisScore: payload.homeostasisScore ?? 100,
+          o2DeliveryMlMin: payload.o2DeliveryMlMin ?? 1000,
+          eegFrequencyHz: payload.eegFrequencyHz ?? 42.5,
+          heartRateBpm: payload.heartRateBpm ?? 72,
+          awakenedAt: new Date().toISOString(),
+          ...payload,
+        };
+        set((s) => ({
+          campaignCompleted: true,
+          humanBirthCertificate: certificate,
+          isBirthModalOpen: true,
+          universeMilestones: { ...s.universeMilestones, lifePlanted: true },
+        }));
+        get().setSimulationMode('science_sandbox');
+        get().showMessage(
+          `🌟 HUMAN BIRTH ACHIEVED on ${certificate.planetName}! Sovereign Science Sandbox permanently unlocked across all 6 decks.`
+        );
+        return certificate;
+      },
 
       openExclusive: (setter, state) => {
         const isOpen = get()[state];
@@ -66,6 +131,14 @@ export const useStore = create(
         set({
           discoveredOrganelles: [],
           introComplete: false,
+          simulationMode: 'campaign',
+          isSandboxMode: false,
+          campaignCompleted: false,
+          humanBirthCertificate: null,
+          targetPlanet: { ...DEFAULT_TARGET_PLANET },
+          isDeckMapOpen: false,
+          isBirthModalOpen: false,
+          activeTransitDeck: null,
           universeMilestones: {
             galaxyFormed: false,
             starsIgnited: false,
@@ -74,6 +147,7 @@ export const useStore = create(
             lifePlanted: false,
           },
         });
+        broadcastSimulationMode('campaign');
         get().showMessage('Universe reset!');
       },
     }),
@@ -84,6 +158,11 @@ export const useStore = create(
         introComplete: state.introComplete,
         globalSettings: state.globalSettings,
         universeMilestones: state.universeMilestones,
+        simulationMode: state.simulationMode,
+        isSandboxMode: state.isSandboxMode,
+        campaignCompleted: state.campaignCompleted,
+        humanBirthCertificate: state.humanBirthCertificate,
+        targetPlanet: state.targetPlanet,
       }),
     }
   )

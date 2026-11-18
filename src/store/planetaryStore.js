@@ -548,6 +548,83 @@ export const usePlanetaryStore = create(
       })),
 
       setEra: (newEra) => set({ era: newEra }),
+
+      unlockClade: (cladeId, customEventMsg) =>
+        set((state) => {
+          const idx = state.cladogram.findIndex((n) => n.id === cladeId);
+          if (idx === -1) return state;
+
+          const node = state.cladogram[idx];
+          if (node.unlocked) return state;
+
+          const newCladogram = state.cladogram.map((n, i) =>
+            i === idx ? { ...n, unlocked: true } : n
+          );
+          const activeNodes = newCladogram.filter((n) => n.unlocked && !n.extinct);
+          const maxEQ = activeNodes.reduce((max, n) => Math.max(max, n.eq || 0), 0);
+          const maxCognitive = activeNodes.reduce(
+            (max, n) => Math.max(max, n.cognitiveScore || 0),
+            0
+          );
+
+          const nextSpecies = state.species.some((s) => s.name === node.name)
+            ? state.species
+            : [
+                ...state.species,
+                {
+                  name: node.name,
+                  traits: {
+                    phototroph: node.trophicRole.includes('Photo'),
+                    chemotroph: node.trophicRole.includes('Chemo'),
+                    fitness: Math.min(100, Math.round(75 + (node.cognitiveScore || 0) * 0.25)),
+                  },
+                  originTimestamp: Date.now(),
+                },
+              ];
+
+          let nextEra = state.era;
+          if (cladeId === 'hominini') {
+            nextEra = 'ANTHROPOCENE';
+            try { useProgressionStore.getState().completeMilestone('anthropocene'); } catch (_) {}
+          } else if (cladeId === 'cambrian' || cladeId === 'chordata' || cladeId === 'tetrapoda') {
+            if (nextEra === 'HADEAN' || nextEra === 'ARCHEAN' || nextEra === 'PROTEROZOIC') {
+              nextEra = 'PHANEROZOIC';
+            }
+            if (cladeId === 'cambrian') {
+              try { useProgressionStore.getState().completeMilestone('cambrian_explosion'); } catch (_) {}
+            }
+            if (cladeId === 'tetrapoda') {
+              try { useProgressionStore.getState().completeMilestone('terrestrial_invasion'); } catch (_) {}
+            }
+          }
+
+          return {
+            era: nextEra,
+            cladogram: newCladogram,
+            species: nextSpecies,
+            events: [
+              ...state.events,
+              {
+                type: customEventMsg || `Evo-Devo Unlock: ${node.name}`,
+                timestamp: Date.now(),
+              },
+            ],
+            ecoMetrics: {
+              ...state.ecoMetrics,
+              biodiversityIndex: activeNodes.length,
+              cephalizationIndex: Number(maxEQ.toFixed(2)),
+              cognitiveComplexity: Math.round(maxCognitive),
+              fossilRecord: [
+                ...(state.ecoMetrics.fossilRecord || []),
+                {
+                  name: node.name,
+                  timestamp: Date.now(),
+                  impact: node.innovation,
+                },
+              ],
+            },
+          };
+        }),
       
       resetPlanet: () => set({
         temperature: 288,

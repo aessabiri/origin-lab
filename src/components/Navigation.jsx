@@ -6,97 +6,66 @@ import {
   Globe2,
   Bone,
   Sparkles,
-  Target,
   BarChart3,
   GraduationCap,
-  BookOpen,
   Unlock,
   Lock,
-  RotateCcw
+  RotateCcw,
+  Rocket
 } from 'lucide-react';
 import { useStore } from '../store';
-import { useInventory } from '../store/inventory';
 import { usePlanetaryStore } from '../store/planetaryStore';
 import { useAnatomyStore } from '../anatomy-lab/store';
+import { STARSHIP_DECKS } from '../constants/starshipDecks';
 import { resetAllOriginStores } from '../utils/storeReset.js';
 
-const LAB_ITEMS = [
-  {
-    id: 'universe',
-    stage: '01',
-    label: 'Cosmos',
-    badge: '✨',
+const DECK_ICONS = {
+  universe: {
     Icon: Sparkles,
-    desc: '3D Epochs & Stellar',
-    color: '#c084fc',
     gradient: 'from-purple-500/25 to-fuchsia-600/10',
     borderActive: 'border-purple-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(192,132,252,0.35)]'
+    shadowGlow: 'shadow-[0_0_18px_rgba(192,132,252,0.35)]',
   },
-  {
-    id: 'particle',
-    stage: '02',
-    label: 'Physics',
-    badge: '⚛️',
+  particle: {
     Icon: Atom,
-    desc: 'Quarks & 3D Orbitals',
-    color: '#38bdf8',
     gradient: 'from-cyan-500/25 to-sky-600/10',
     borderActive: 'border-cyan-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(56,189,248,0.35)]'
+    shadowGlow: 'shadow-[0_0_18px_rgba(56,189,248,0.35)]',
   },
-  {
-    id: 'chemistry',
-    stage: '03',
-    label: 'Chemistry',
-    badge: '⚗️',
+  chemistry: {
     Icon: FlaskConical,
-    desc: '3D VSEPR & Bonds',
-    color: '#34d399',
     gradient: 'from-emerald-500/25 to-teal-600/10',
     borderActive: 'border-emerald-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(52,211,153,0.35)]'
+    shadowGlow: 'shadow-[0_0_18px_rgba(52,211,153,0.35)]',
   },
-  {
-    id: 'biology',
-    stage: '04',
-    label: 'Biology',
-    badge: '🧫',
+  biology: {
     Icon: Dna,
-    desc: '3D Cell & Folding',
-    color: '#2dd4bf',
     gradient: 'from-teal-500/25 to-emerald-600/10',
     borderActive: 'border-teal-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(45,212,191,0.35)]'
+    shadowGlow: 'shadow-[0_0_18px_rgba(45,212,191,0.35)]',
   },
-  {
-    id: 'anatomy',
-    stage: '05',
-    label: 'Anatomy',
-    badge: '🦴',
+  anatomy: {
     Icon: Bone,
-    desc: '206-Bone Demiurge',
-    color: '#f43f5e',
     gradient: 'from-rose-500/25 to-pink-600/10',
     borderActive: 'border-rose-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(244,63,94,0.35)]'
+    shadowGlow: 'shadow-[0_0_18px_rgba(244,63,94,0.35)]',
   },
-  {
-    id: 'planetary',
-    stage: '06',
-    label: 'Earth 3D',
-    badge: '🌍',
+  planetary: {
     Icon: Globe2,
-    desc: 'GLSL Biosphere',
-    color: '#60a5fa',
     gradient: 'from-blue-500/25 to-indigo-600/10',
     borderActive: 'border-blue-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(96,165,250,0.35)]'
-  }
-];
+    shadowGlow: 'shadow-[0_0_18px_rgba(96,165,250,0.35)]',
+  },
+};
+
+const LAB_ITEMS = STARSHIP_DECKS.map((deck) => ({
+  ...deck,
+  ...(DECK_ICONS[deck.id] || DECK_ICONS.universe),
+  label: deck.shortLabel,
+  desc: deck.name,
+}));
 
 const UTILITY_ITEMS = [
-  { id: 'goals', label: 'Goals', Icon: Target, color: '#818cf8' },
   { id: 'progress', label: 'Progress', Icon: BarChart3, color: '#fbbf24' },
   { id: 'tutorials', label: 'Academy', Icon: GraduationCap, color: '#f59e0b' }
 ];
@@ -106,14 +75,14 @@ const Navigation = ({ currentView: propView, onViewChange }) => {
     currentView: storeView,
     setCurrentView: storeSetView,
     setIntroComplete,
-    isSandboxMode,
-    setIsSandboxMode,
-    isCodexVisible,
-    setIsCodexVisible,
+    simulationMode,
+    setSimulationMode,
+    setIsDeckMapOpen,
     isNavCollapsed,
     setIsNavCollapsed,
     toggleNav
   } = useStore();
+  const isSandboxMode = simulationMode === 'science_sandbox';
 
   const activeView = propView || storeView;
   const handleSelectView = (id) => {
@@ -121,7 +90,6 @@ const Navigation = ({ currentView: propView, onViewChange }) => {
     if (storeSetView) storeSetView(id);
   };
 
-  const { compounds, discoveredItems } = useInventory();
   const assembledBones = useAnatomyStore((s) => s.assembledBones?.length || 0);
   const era = usePlanetaryStore((s) => s.era);
   const [isHoverPeek, setIsHoverPeek] = useState(false);
@@ -183,14 +151,24 @@ const Navigation = ({ currentView: propView, onViewChange }) => {
           isNavOpen ? 'w-20 translate-x-0' : 'w-0 -translate-x-full overflow-hidden border-r-0'
         }`}
       >
-        {/* Collapse Rail Trigger */}
-        <button
-          onClick={() => setIsNavCollapsed(true)}
-          className="mb-2 px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-[9px] font-mono text-slate-400 hover:text-cyan-300 transition-all cursor-pointer"
-          title="Collapse Dock (Ctrl+B)"
-        >
-          ◀ DOCK
-        </button>
+        {/* Collapse Rail & Starship Cutaway Trigger */}
+        <div className="flex flex-col items-center gap-1 w-full px-2 mb-2">
+          <button
+            onClick={() => setIsNavCollapsed(true)}
+            className="w-full py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-[9px] font-mono text-slate-400 hover:text-cyan-300 transition-all cursor-pointer"
+            title="Collapse Dock (Ctrl+B)"
+          >
+            ◀ DOCK
+          </button>
+          <button
+            onClick={() => setIsDeckMapOpen(true)}
+            className="w-full py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 text-[9px] font-mono font-bold text-cyan-300 flex items-center justify-center gap-1 transition-all cursor-pointer"
+            title="Open USV Demiurge Ark Starship Cutaway Schematic"
+          >
+            <Rocket className="w-3 h-3" />
+            <span>DECKS</span>
+          </button>
+        </div>
 
         {/* Primary 3D Simulation Modules */}
         <div className="flex-1 flex flex-col items-center gap-1.5 w-full px-2 overflow-y-auto custom-scrollbar">
@@ -244,26 +222,7 @@ const Navigation = ({ currentView: propView, onViewChange }) => {
 
           <div className="w-10 h-[1px] bg-white/10 my-1" />
 
-          {/* Codex Quick Launcher */}
-          <button
-            onClick={() => setIsCodexVisible(!isCodexVisible)}
-            className={`relative w-16 py-2 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 group shrink-0 border cursor-pointer ${
-              isCodexVisible
-                ? 'bg-amber-500/20 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.4)] text-amber-300'
-                : 'bg-[#090e1a]/70 hover:bg-[#111a2e] border-white/[0.06] hover:border-amber-500/40 text-slate-400 hover:text-amber-300'
-            }`}
-            title="Universal Codex & Lineage Tree"
-          >
-            <BookOpen className="w-4 h-4" />
-            <span className="text-[8px] font-bold uppercase tracking-wider mt-1">Codex</span>
-            {discoveredItems?.length > 0 && (
-              <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-mono text-[8px] font-black shadow-md">
-                {discoveredItems.length}
-              </span>
-            )}
-          </button>
-
-          {/* Secondary Utilities (Goals, Progress, Academy) */}
+          {/* Secondary Utilities (Progress, Academy) */}
           {UTILITY_ITEMS.map((item) => {
             const isActive = activeView === item.id;
             const UtilIcon = item.Icon;
@@ -290,13 +249,17 @@ const Navigation = ({ currentView: propView, onViewChange }) => {
         {/* BOTTOM SYSTEM CONTROLS */}
         <div className="flex flex-col items-center gap-1.5 mt-2 w-full px-2 pt-2 border-t border-white/10">
           <button
-            onClick={() => setIsSandboxMode(!isSandboxMode)}
+            onClick={() => setSimulationMode(isSandboxMode ? 'campaign' : 'science_sandbox')}
             className={`relative w-12 h-8 rounded-xl flex items-center justify-center transition-all border cursor-pointer ${
               isSandboxMode
-                ? 'text-amber-400 bg-amber-500/20 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
-                : 'text-slate-500 bg-white/5 border-transparent hover:text-amber-300 hover:border-amber-500/30'
+                ? 'text-cyan-300 bg-cyan-500/20 border-cyan-400/50 shadow-[0_0_15px_rgba(34,211,238,0.28)]'
+                : 'text-amber-300 bg-amber-500/15 border-amber-400/40 hover:border-amber-300'
             }`}
-            title={isSandboxMode ? 'Sandbox Mode: UNLOCKED' : 'Survival / Progressive Mode'}
+            title={
+              isSandboxMode
+                ? 'Sovereign Science Sandbox: ALL 6 DECKS UNLOCKED (Click to switch to Campaign)'
+                : 'Campaign Mode: The Demiurge Voyage (A → Human Birth)'
+            }
           >
             {isSandboxMode ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
           </button>
