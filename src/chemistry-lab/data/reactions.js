@@ -352,6 +352,48 @@ const MANUAL_REACTIONS = [
     outputs: { 'arginine': 1, 'water': 2 },
     visual: 'dissolve',
     heat: 20
+  },
+
+  // --- SEMICONDUCTOR & METALLURGY PIPELINE (Chemistry -> Engineering Bench) ---
+  // 1. Silica Oxidation: Si + 2 O -> SiO2
+  {
+    inputs: { 'silicon': 1, 'oxygen': 2 },
+    conditions: { tempMin: 200 },
+    outputs: { 'silicon-dioxide': 1 },
+    visual: 'solidify',
+    heat: 45
+  },
+  // 2. Carbothermic Silica Reduction (Czochralski Feedstock): SiO2 + 2 C -> Ultrapure Si + 2 CO
+  {
+    inputs: { 'silicon-dioxide': 1, 'carbon': 2 },
+    conditions: { tempMin: 400 },
+    outputs: { 'ultrapure-silicon': 1, 'carbon-monoxide': 2 },
+    visual: 'fume',
+    heat: -40
+  },
+  // 3. N-Type Phosphorus Doping: 2 Ultrapure Si + P -> 2 N-Doped Silicon
+  {
+    inputs: { 'ultrapure-silicon': 2, 'phosphorus': 1 },
+    conditions: { tempMin: 300 },
+    outputs: { 'n-doped-silicon': 2 },
+    visual: 'solidify',
+    heat: 15
+  },
+  // 4. P-Type Boron Doping: 2 Ultrapure Si + B -> 2 P-Doped Silicon
+  {
+    inputs: { 'ultrapure-silicon': 2, 'boron': 1 },
+    conditions: { tempMin: 300 },
+    outputs: { 'p-doped-silicon': 2 },
+    visual: 'solidify',
+    heat: 15
+  },
+  // 5. Copper Electro-Refining: 2 Cu + H2SO4 -> 2 Refined Copper + H2O
+  {
+    inputs: { 'copper': 2, 'sulfuric-acid': 1 },
+    conditions: { tempMin: 80 },
+    outputs: { 'refined-copper': 2, 'water': 1 },
+    visual: 'bubble',
+    heat: 25
   }
 ];
 

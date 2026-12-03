@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateFoldedStructure } from '../components/ProteinFolder';
+import { generateFoldedStructure } from '../utils/codonFoldingPhysics';
 import { getUniversalItemInfo } from '../../utils/codexData';
 import { vi } from 'vitest';
 

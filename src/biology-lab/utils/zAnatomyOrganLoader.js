@@ -143,6 +143,9 @@ function shouldIncludeMeshInFocusedOrganView(systemId, meshName = '', boxCenterY
   }
 
   if (systemId === 'visceral_system') {
+    if (/\bkidney\.(l|r)\b/i.test(n)) {
+      return false; // Excluded CC-BY-NC upstream mesh; replaced by procedural commercial-clean renal pair
+    }
     if (
       n.includes('omentum') ||
       n.includes('mesocolon') ||
@@ -238,6 +241,15 @@ export async function loadZAnatomyOrganModel(systemId) {
         combinedBox.expandByObject(lb);
       });
     }
+  }
+
+  // Replace excluded CC-BY-NC Kidney.l / Kidney.r meshes with procedural commercial-clean renal pair
+  if (systemId === 'visceral_system') {
+    const procKidneys = buildRealisticKidneyOrganModel();
+    procKidneys.scale.setScalar(0.11);
+    procKidneys.position.set(0, 1.04, -0.055);
+    organGroup.add(procKidneys);
+    combinedBox.expandByObject(procKidneys);
   }
 
   if (organGroup.children.length > 0 && !combinedBox.isEmpty()) {
@@ -562,12 +574,145 @@ export function buildRealisticSkinOrganModel() {
 }
 
 /**
+ * Builds a commercial-clean (Origin Lab MIT) procedural paired 3D Human Kidney Model
+ * (Left & Right Renal Cortex with bean-shaped hilum indentation, 8 Medullary Pyramids,
+ * Renal Pelvis/Calyces & descending Ureters, plus Renal Artery & Renal Vein vascular pedicles).
+ * Replaces upstream CC-BY-NC Kidney.l / Kidney.r GLB meshes at runtime.
+ */
+export function buildRealisticKidneyOrganModel() {
+  const root = new THREE.Group();
+  root.name = 'ProceduralRenalSystem';
+
+  const cortexMat = new THREE.MeshPhysicalMaterial({
+    color: 0x9f1239,
+    emissive: 0x4c0519,
+    emissiveIntensity: 0.25,
+    roughness: 0.26,
+    clearcoat: 0.65,
+    side: THREE.DoubleSide,
+  });
+  const medullaMat = new THREE.MeshPhysicalMaterial({
+    color: 0xbe123c,
+    emissive: 0x3b0714,
+    emissiveIntensity: 0.2,
+    roughness: 0.34,
+  });
+  const pelvisMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfde68a,
+    emissive: 0x78350f,
+    emissiveIntensity: 0.2,
+    roughness: 0.32,
+  });
+  const arteryMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdc2626,
+    emissive: 0x7f1d1d,
+    emissiveIntensity: 0.3,
+    roughness: 0.25,
+  });
+  const veinMat = new THREE.MeshPhysicalMaterial({
+    color: 0x2563eb,
+    emissive: 0x1e3a8a,
+    emissiveIntensity: 0.3,
+    roughness: 0.25,
+  });
+
+  const sides = [
+    { label: 'Left', sign: -1, yOffset: 0.08 },
+    { label: 'Right', sign: 1, yOffset: -0.04 }, // Right kidney sits slightly inferior due to liver
+  ];
+
+  sides.forEach(({ label, sign, yOffset }) => {
+    const kidneyGroup = new THREE.Group();
+    kidneyGroup.name = `Procedural Kidney (${label})`;
+    kidneyGroup.position.set(sign * 0.52, yOffset, 0);
+
+    // 1. Bean-contoured Renal Cortex (upper pole + lower pole + lateral convex body)
+    const upperPole = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 18), cortexMat);
+    upperPole.scale.set(0.82, 1.05, 0.68);
+    upperPole.position.set(sign * 0.06, 0.24, 0);
+    upperPole.name = `${label} Renal Cortex (Superior Pole)`;
+    kidneyGroup.add(upperPole);
+
+    const lowerPole = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), cortexMat);
+    lowerPole.scale.set(0.84, 1.02, 0.68);
+    lowerPole.position.set(sign * 0.08, -0.24, 0);
+    lowerPole.name = `${label} Renal Cortex (Inferior Pole)`;
+    kidneyGroup.add(lowerPole);
+
+    const lateralBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.34, 12, 20), cortexMat);
+    lateralBody.scale.set(0.85, 1.0, 0.72);
+    lateralBody.position.set(sign * 0.16, 0, 0);
+    lateralBody.name = `${label} Renal Cortex (Lateral Margin)`;
+    kidneyGroup.add(lateralBody);
+
+    // 2. Medullary Pyramids (4 per kidney = 8 total)
+    [-0.2, -0.07, 0.07, 0.2].forEach((py, idx) => {
+      const pyramid = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.16, 10), medullaMat);
+      pyramid.position.set(sign * 0.09, py, 0.03);
+      pyramid.rotation.z = sign * (Math.PI / 2 + py * 1.1);
+      pyramid.name = `${label} Medullary Pyramid ${idx + 1}`;
+      kidneyGroup.add(pyramid);
+    });
+
+    // 3. Renal Pelvis & Descending Ureter
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), pelvisMat);
+    pelvis.scale.set(0.95, 1.15, 0.7);
+    pelvis.position.set(-sign * 0.12, -0.02, 0);
+    pelvis.name = `${label} Renal Pelvis`;
+    kidneyGroup.add(pelvis);
+
+    const ureterCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-sign * 0.14, -0.06, 0),
+      new THREE.Vector3(-sign * 0.2, -0.35, 0.02),
+      new THREE.Vector3(-sign * 0.24, -0.78, 0.05),
+    ]);
+    const ureter = new THREE.Mesh(new THREE.TubeGeometry(ureterCurve, 16, 0.028, 10, false), pelvisMat);
+    ureter.name = `${label} Ureter`;
+    kidneyGroup.add(ureter);
+
+    // 4. Renal Artery & Renal Vein at Hilum
+    const arteryCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-sign * 0.52, 0.05, -0.02),
+      new THREE.Vector3(-sign * 0.28, 0.04, -0.01),
+      new THREE.Vector3(-sign * 0.08, 0.04, 0),
+    ]);
+    const artery = new THREE.Mesh(new THREE.TubeGeometry(arteryCurve, 12, 0.036, 10, false), arteryMat);
+    artery.name = `${label} Renal Artery`;
+    kidneyGroup.add(artery);
+
+    const veinCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-sign * 0.52, -0.02, 0.05),
+      new THREE.Vector3(-sign * 0.28, -0.01, 0.04),
+      new THREE.Vector3(-sign * 0.08, -0.01, 0.03),
+    ]);
+    const vein = new THREE.Mesh(new THREE.TubeGeometry(veinCurve, 12, 0.042, 10, false), veinMat);
+    vein.name = `${label} Renal Vein`;
+    kidneyGroup.add(vein);
+
+    root.add(kidneyGroup);
+  });
+
+  // Tag all meshes for part-by-part visceral assembly & commercial-clean audit
+  root.traverse((child) => {
+    if (child.isMesh) {
+      child.userData.subPartId = 'visc_gi_renal';
+      child.userData.license = 'MIT-Procedural';
+    }
+  });
+
+  return root;
+}
+
+/**
  * Loads, isolates, centers, and normalizes a single specific organ (e.g. 'femur', 'heart', 'liver', 'lungs', 'intestines', 'kidneys', 'skin')
  * from the Z-Anatomy GLB so the bioreactor displays ONLY that organ rather than the whole system.
  */
 export async function loadFocusedSingleOrgan(organKey) {
   if (organKey === 'skin') {
     return buildRealisticSkinOrganModel();
+  }
+  if (organKey === 'kidneys') {
+    return buildRealisticKidneyOrganModel();
   }
   const cfg = SINGLE_ORGAN_FILTERS[organKey];
   if (!cfg) return loadZAnatomyOrganModel('cardiovascular_system');

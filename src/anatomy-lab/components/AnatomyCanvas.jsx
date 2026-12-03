@@ -16,7 +16,13 @@ import {
   createSynapticParticleCloud
 } from '../utils/anatomicalLayers.js';
 import { useAnatomyStore } from '../store.js';
+import { useBioStore } from '../../biology-lab/store.js';
 import { ALL_206_BONES } from '../data/humanSkeletalDatabase.js';
+import {
+  WEIGHT_BEARING_SUBGROUPS,
+  computeGravitationalBoneStress,
+} from '../data/skeletalSubAssemblies.js';
+import { buildRealisticKidneyOrganModel } from '../../biology-lab/utils/zAnatomyOrganLoader.js';
 
 const AnatomyCanvas = () => {
   const containerRef = useRef(null);
@@ -67,6 +73,16 @@ const AnatomyCanvas = () => {
   const setSelectedStructure = useAnatomyStore(state => state.setSelectedStructure);
   const xrayMeshKeys = useAnatomyStore(state => state.xrayMeshKeys) || [];
   const peeledMeshKeys = useAnatomyStore(state => state.peeledMeshKeys) || [];
+  const testGravityG = useAnatomyStore(state => state.testGravityG) ?? 1.0;
+  const boneMineralDensityScore = useBioStore(state => state.boneMineralDensityScore) ?? 100;
+  const collagenPurity = useBioStore(state => state.proteinPurityScores?.collagen_i) ?? 100;
+  const stressRef = useRef({ isOverloaded: false });
+  stressRef.current = computeGravitationalBoneStress({
+    gravityG: testGravityG,
+    assembledBones,
+    boneMineralDensityScore,
+    collagenPurity,
+  });
   const layerVisibility = useAnatomyStore(state => state.layerVisibility);
   const vitalSigns = useAnatomyStore(state => state.vitalSigns);
   const meshLodRatio = useAnatomyStore(state => state.meshLodRatio) || 1.0;
@@ -111,7 +127,24 @@ const AnatomyCanvas = () => {
       } else if (isSelected) {
         mesh.material = materials.boneSelected;
       } else if (isAssembled) {
-        mesh.material = materials.corticalBone;
+        if (
+          stressRef.current?.isOverloaded &&
+          matchedBone &&
+          WEIGHT_BEARING_SUBGROUPS.has(matchedBone.subgroup)
+        ) {
+          if (!materials.boneOverload) {
+            materials.boneOverload = new THREE.MeshStandardMaterial({
+              color: 0xf97316,
+              emissive: 0xdc2626,
+              emissiveIntensity: 0.65,
+              roughness: 0.35,
+              metalness: 0.1,
+            });
+          }
+          mesh.material = materials.boneOverload;
+        } else {
+          mesh.material = materials.corticalBone;
+        }
       } else {
         mesh.material = materials.ghostBone;
       }
@@ -450,7 +483,7 @@ const AnatomyCanvas = () => {
           gltfObj.scene.traverse((child) => {
             if (child.userData?.za_name) child.name = child.userData.za_name;
             if (child.isMesh) {
-              if (isExcludedGenitalMesh(child.name)) {
+              if (isExcludedGenitalMesh(child.name) || /\bkidney\.(l|r)\b/i.test(child.name || '')) {
                 child.visible = false;
                 return;
               }
@@ -515,6 +548,19 @@ const AnatomyCanvas = () => {
         if (!isMounted) return;
 
         ingestHDSystem(visceralGltf, layerOrgans, 'Visceral Organs (Splanchnology)');
+        // Mount Origin Lab's MIT procedural 3D renal pair (replacing excluded CC-BY-NC Kidney.l / Kidney.r)
+        const proceduralKidneys = buildRealisticKidneyOrganModel();
+        proceduralKidneys.scale.setScalar(0.11);
+        proceduralKidneys.position.set(0, 1.04, -0.055);
+        proceduralKidneys.traverse((child) => {
+          if (child.isMesh) {
+            child.userData.baseMaterial = child.material;
+            child.userData.system = 'Visceral Organs (Procedural Renal Pair)';
+            child.userData.meshKey = `proc_kidney_${child.name}_${child.uuid.slice(0, 6)}`;
+            allInteractiveMeshesRef.current.push(child);
+          }
+        });
+        layerOrgans.add(proceduralKidneys);
         ingestHDSystem(lymphaticGltf, layerOrgans, 'Lymphatic & Immune Organs');
 
         if (cardiovascularGltf && cardiovascularGltf.scene) {
@@ -670,7 +716,7 @@ const AnatomyCanvas = () => {
   // 3. Update Mesh Visual States (Assembled vs Ghost vs Selected vs X-Ray vs Peeled)
   useEffect(() => {
     applyMeshVisualStates();
-  }, [assembledBones, selectedBoneId, selectedStructure, xrayMeshKeys, peeledMeshKeys, applyMeshVisualStates]);
+  }, [assembledBones, selectedBoneId, selectedStructure, xrayMeshKeys, peeledMeshKeys, testGravityG, boneMineralDensityScore, collagenPurity, applyMeshVisualStates]);
 
   // 4. Hardware GPU Mesh LOD Decimation (HD 100% / Med 65% / Eco 35%)
   useEffect(() => {

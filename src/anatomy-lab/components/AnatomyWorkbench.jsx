@@ -8,6 +8,7 @@ import {
 import { useBioStore } from '../../biology-lab/store.js';
 import { useStore } from '../../store.js';
 import { ALL_206_BONES, BONE_SUBGROUPS, TOTAL_BONE_COUNT } from '../data/humanSkeletalDatabase.js';
+import { SKELETAL_SUB_ASSEMBLIES } from '../data/skeletalSubAssemblies.js';
 
 const LAYERS = [
   { id: 'skeleton', label: 'Skeleton', icon: '🦴', count: '206 Bones' },
@@ -21,6 +22,7 @@ const LAYERS = [
 const AnatomyWorkbench = () => {
   const assembledBones = useAnatomyStore(state => state.assembledBones);
   const assembleBone = useAnatomyStore(state => state.assembleBone);
+  const assembleSubAssembly = useAnatomyStore(state => state.assembleSubAssembly);
   const assembleAllBones = useAnatomyStore(state => state.assembleAllBones);
   const resetSkeleton = useAnatomyStore(state => state.resetSkeleton);
   const selectedBoneId = useAnatomyStore(state => state.selectedBoneId);
@@ -47,6 +49,7 @@ const AnatomyWorkbench = () => {
   const proteinPurityScores = useBioStore(state => state.proteinPurityScores);
   const boneMineralDensityScore = useBioStore(state => state.boneMineralDensityScore);
   const targetPlanet = useStore(state => state.targetPlanet);
+  const isSandboxMode = useStore(state => state.isSandboxMode);
   const setIsBirthModalOpen = useStore(state => state.setIsBirthModalOpen);
 
   const systemicHomeostasis = useMemo(
@@ -62,6 +65,7 @@ const AnatomyWorkbench = () => {
     [bioprintedTissues, assembledBones, activePathology, proteinPurityScores, boneMineralDensityScore, targetPlanet]
   );
 
+  const [viewMode, setViewMode] = useState('subassemblies'); // 'subassemblies' | 'bones'
   const [activeSubgroup, setActiveSubgroup] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -117,19 +121,24 @@ const AnatomyWorkbench = () => {
 
         {/* Action Controls */}
         <div className="flex gap-2">
-          <button
-            onClick={assembleAllBones}
-            className="flex-1 py-1.5 px-2.5 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95 flex items-center justify-center gap-1.5"
-          >
-            <span>⚡</span>
-            <span>Assemble All</span>
-          </button>
+          {isSandboxMode && (
+            <button
+              onClick={assembleAllBones}
+              className="flex-1 py-1.5 px-2.5 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+              title="Sandbox Shortcut: Assemble all 206 bones immediately"
+            >
+              <span>⚡</span>
+              <span>Assemble All</span>
+            </button>
+          )}
           <button
             onClick={resetSkeleton}
-            className="py-1.5 px-3 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 rounded-xl text-[10px] font-bold uppercase transition-all active:scale-95"
+            className={`py-1.5 px-3 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 rounded-xl text-[10px] font-bold uppercase transition-all active:scale-95 cursor-pointer ${
+              isSandboxMode ? '' : 'flex-1'
+            }`}
             title="Reset Assembly"
           >
-            ↺ Reset
+            ↺ Reset Skeleton
           </button>
         </div>
       </div>
@@ -308,83 +317,158 @@ const AnatomyWorkbench = () => {
         </div>
       )}
 
-      {/* 4. SEARCH & SUBGROUP FILTER CHIPS */}
+      {/* 4. VIEW SWITCHER (8 FUNCTIONAL SUB-ASSEMBLIES vs 206 BONES) */}
       <div className="p-2.5 border-b border-slate-800 bg-[#050914] space-y-2">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search 206 bones (e.g. Femur, Atlas, Rib)..."
-          className="w-full bg-[#0a1020] border border-slate-800 focus:border-cyan-500/50 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none transition-all font-mono"
-        />
-
-        <div className="flex gap-1 overflow-x-auto pb-1 custom-scrollbar text-[9px]">
+        <div className="grid grid-cols-2 gap-1 bg-[#090f1e] p-1 rounded-xl border border-slate-800">
           <button
-            onClick={() => setActiveSubgroup('all')}
-            className={`px-2 py-0.5 rounded-lg font-bold shrink-0 border transition-all ${
-              activeSubgroup === 'all'
-                ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                : 'border-slate-800 text-slate-400 hover:text-white'
+            type="button"
+            onClick={() => setViewMode('subassemblies')}
+            className={`py-1 px-2 rounded-lg text-[9.5px] font-mono font-bold transition-all cursor-pointer ${
+              viewMode === 'subassemblies'
+                ? 'bg-cyan-500/20 border border-cyan-400/50 text-cyan-200'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
-            All (206)
+            🧩 8 Sub-Assemblies
           </button>
-          {Object.values(BONE_SUBGROUPS).map((group) => (
-            <button
-              key={group.id}
-              onClick={() => setActiveSubgroup(group.id)}
-              className={`px-2 py-0.5 rounded-lg font-bold shrink-0 border transition-all ${
-                activeSubgroup === group.id
-                  ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                  : 'border-slate-800 text-slate-400 hover:text-white'
-              }`}
-            >
-              {group.name.split(' ')[0]} ({group.count})
-            </button>
-          ))}
+          <button
+            type="button"
+            onClick={() => setViewMode('bones')}
+            className={`py-1 px-2 rounded-lg text-[9.5px] font-mono font-bold transition-all cursor-pointer ${
+              viewMode === 'bones'
+                ? 'bg-cyan-500/20 border border-cyan-400/50 text-cyan-200'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            🦴 206 Bones
+          </button>
         </div>
+
+        {viewMode === 'bones' && (
+          <>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search 206 bones (e.g. Femur, Atlas, Rib)..."
+              className="w-full bg-[#0a1020] border border-slate-800 focus:border-cyan-500/50 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none transition-all font-mono"
+            />
+
+            <div className="flex gap-1 overflow-x-auto pb-1 custom-scrollbar text-[9px]">
+              <button
+                onClick={() => setActiveSubgroup('all')}
+                className={`px-2 py-0.5 rounded-lg font-bold shrink-0 border transition-all ${
+                  activeSubgroup === 'all'
+                    ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                    : 'border-slate-800 text-slate-400 hover:text-white'
+                }`}
+              >
+                All (206)
+              </button>
+              {Object.values(BONE_SUBGROUPS).map((group) => (
+                <button
+                  key={group.id}
+                  onClick={() => setActiveSubgroup(group.id)}
+                  className={`px-2 py-0.5 rounded-lg font-bold shrink-0 border transition-all ${
+                    activeSubgroup === group.id
+                      ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                      : 'border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {group.name.split(' ')[0]} ({group.count})
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
-      {/* 5. SCROLLABLE BONE PALETTE */}
+      {/* 5. SCROLLABLE SUB-ASSEMBLIES OR 206-BONE PALETTE */}
       <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5 custom-scrollbar">
-        {filteredBones.map((bone) => {
-          const isPlaced = assembledBones.includes(bone.id);
-          const isSelected = selectedBoneId === bone.id;
-
-          return (
-            <div
-              key={bone.id}
-              onClick={() => setSelectedBoneId(bone.id)}
-              className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between text-xs ${
-                isSelected
-                  ? 'border-cyan-400 bg-cyan-500/15 shadow-[0_0_12px_rgba(6,182,212,0.15)]'
-                  : isPlaced
-                  ? 'border-slate-800 bg-[#090f1e]/60 hover:border-slate-700'
-                  : 'border-cyan-500/20 bg-[#060c18] hover:border-cyan-500/40'
-              }`}
-            >
-              <div className="flex items-center gap-2 overflow-hidden">
-                <span className={`w-2 h-2 rounded-full shrink-0 ${isPlaced ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-cyan-400/50'}`} />
-                <div className="truncate">
-                  <div className="font-bold text-slate-200 truncate">{bone.name}</div>
-                  <div className="text-[9px] text-slate-500 italic truncate font-serif">{bone.latinName}</div>
+        {viewMode === 'subassemblies' ? (
+          SKELETAL_SUB_ASSEMBLIES.map((unit) => {
+            const assembledCount = unit.boneIds.filter((id) => assembledBones.includes(id)).length;
+            const isComplete = assembledCount >= unit.count;
+            return (
+              <div
+                key={unit.id}
+                onClick={() => unit.boneIds[0] && setSelectedBoneId(unit.boneIds[0])}
+                className={`p-2.5 rounded-xl border transition-all cursor-pointer space-y-1.5 ${
+                  isComplete
+                    ? 'border-emerald-500/35 bg-emerald-950/15'
+                    : 'border-cyan-500/25 bg-[#060c18] hover:border-cyan-400/50'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-base shrink-0">{unit.icon}</span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-100 truncate">{unit.shortName}</div>
+                      <div className="text-[9px] font-mono text-cyan-300">
+                        {assembledCount} / {unit.count} bones {unit.isWeightBearing ? '• Load-Bearing' : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isComplete}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      assembleSubAssembly(unit.id);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-[9px] font-mono font-bold uppercase border shrink-0 transition-all ${
+                      isComplete
+                        ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 cursor-default'
+                        : 'border-cyan-400/60 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 cursor-pointer active:scale-95'
+                    }`}
+                  >
+                    {isComplete ? '✓ Complete' : 'Snap Unit'}
+                  </button>
                 </div>
+                <p className="text-[9px] text-slate-400 leading-snug">{unit.biomechanicalRole}</p>
               </div>
+            );
+          })
+        ) : (
+          filteredBones.map((bone) => {
+            const isPlaced = assembledBones.includes(bone.id);
+            const isSelected = selectedBoneId === bone.id;
 
-              {!isPlaced && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    assembleBone(bone.id);
-                  }}
-                  className="px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-400/50 text-cyan-200 rounded-lg text-[9px] font-bold shrink-0 transition-all active:scale-95"
-                >
-                  Snap
-                </button>
-              )}
-            </div>
-          );
-        })}
+            return (
+              <div
+                key={bone.id}
+                onClick={() => setSelectedBoneId(bone.id)}
+                className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between text-xs ${
+                  isSelected
+                    ? 'border-cyan-400 bg-cyan-500/15 shadow-[0_0_12px_rgba(6,182,212,0.15)]'
+                    : isPlaced
+                    ? 'border-slate-800 bg-[#090f1e]/60 hover:border-slate-700'
+                    : 'border-cyan-500/20 bg-[#060c18] hover:border-cyan-500/40'
+                }`}
+              >
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${isPlaced ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-cyan-400/50'}`} />
+                  <div className="truncate">
+                    <div className="font-bold text-slate-200 truncate">{bone.name}</div>
+                    <div className="text-[9px] text-slate-500 italic truncate font-serif">{bone.latinName}</div>
+                  </div>
+                </div>
+
+                {!isPlaced && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      assembleBone(bone.id);
+                    }}
+                    className="px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-400/50 text-cyan-200 rounded-lg text-[9px] font-bold shrink-0 transition-all active:scale-95"
+                  >
+                    Snap
+                  </button>
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
 
       {/* 6. VITAL SIGNS, MULTI-ORGAN HOMEOSTASIS & CLINICAL REGENERATIVE REPAIR (UPGRADES #4 & #5) */}

@@ -146,13 +146,13 @@ const CreditsModal = () => {
           ))}
         </div>
 
-        <div className="rounded-2xl bg-amber-950/25 border border-amber-400/30 p-3.5 flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-          <p className="text-[11px] font-sans text-amber-100/90 leading-relaxed">
-            <strong className="font-mono text-amber-200 uppercase text-[10px] tracking-wider">
-              Open-Source Educational Audit:
+        <div className="rounded-2xl bg-emerald-950/25 border border-emerald-400/30 p-3.5 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+          <p className="text-[11px] font-sans text-emerald-100/90 leading-relaxed">
+            <strong className="font-mono text-emerald-200 uppercase text-[10px] tracking-wider">
+              Commercial-Clean Runtime IP Audit:
             </strong>{' '}
-            All AlphaFold DB structures are CC-BY-4.0. Upstream Z-Anatomy renal meshes (<code>Kidney.l</code>, <code>Kidney.r</code> in <code>visceral.glb</code>) carry a CC-BY-NC 4.0 attribution and are used strictly in Origin Lab&apos;s free open-source educational build; see <code>CREDITS.md</code> for the complete GLB node audit.
+            All AlphaFold DB structures are <code>CC-BY-4.0</code>, Cryo-EM meshes are <code>CC0 1.0</code>, and upstream <code>CC-BY-NC</code> kidney nodes (<code>Kidney.l</code>, <code>Kidney.r</code>) are excluded at runtime and replaced by Origin Lab&apos;s MIT-licensed procedural 3D renal pair — <strong>0 runtime CC-BY-NC meshes</strong>. See <code>CREDITS.md</code>.
           </p>
         </div>
       </div>

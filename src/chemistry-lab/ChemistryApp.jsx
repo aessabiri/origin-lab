@@ -20,6 +20,7 @@ const ChemistryApp = () => {
   const activeBioOrder = useChemistryStore((state) => state.activeBioOrder);
   const setActiveBioOrder = useChemistryStore((state) => state.setActiveBioOrder);
   const autoSynthesizeBioOrder = useChemistryStore((state) => state.autoSynthesizeBioOrder);
+  const isSandboxMode = useStore((state) => state.isSandboxMode);
 
   // Layout State (Step 4: Keep 3D VSEPR collapsed by default so the reaction bench is clean)
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -31,7 +32,10 @@ const ChemistryApp = () => {
       audioSystem.resume();
     };
     window.addEventListener('click', handleInteraction);
-    return () => window.removeEventListener('click', handleInteraction);
+    return () => {
+      window.removeEventListener('click', handleInteraction);
+      audioSystem.stopAllLoops();
+    };
   }, []);
 
   useEffect(() => {
@@ -116,12 +120,18 @@ const ChemistryApp = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => autoSynthesizeBioOrder(activeBioOrder)}
-                    className="flex-1 py-1.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase tracking-wider cursor-pointer"
-                  >
-                    ⚡ Auto-Synthesize Bio-Order
-                  </button>
+                  {isSandboxMode ? (
+                    <button
+                      onClick={() => autoSynthesizeBioOrder(activeBioOrder)}
+                      className="flex-1 py-1.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase tracking-wider cursor-pointer"
+                    >
+                      ⚡ Auto-Synthesize Bio-Order
+                    </button>
+                  ) : (
+                    <span className="flex-1 py-1.5 px-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 font-mono text-[10px]">
+                      ⚗️ Combine reagents in glassware at {activeBioOrder.tempC}°C
+                    </span>
+                  )}
                   <button
                     onClick={() => useStore.getState().setCurrentView('biology')}
                     className="py-1.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400 text-cyan-200 font-mono text-[10px] font-bold uppercase cursor-pointer"

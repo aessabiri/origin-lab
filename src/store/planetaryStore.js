@@ -1,6 +1,34 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useProgressionStore } from './progressionStore.js';
+import { useCosmicClockStore } from './cosmicClockStore.js';
+
+/**
+ * Pure helper computing genome-driven extinction resilience during catastrophic planetary events.
+ * CRITICAL: Returns exact `baseMultiplier` whenever `compiledGenome` is absent so baseline
+ * geological extinction physics (and existing unit tests) remain 100% deterministic.
+ */
+export function computeGenomicExtinctionResilience(type, baseMultiplier, compiledGenome) {
+  if (!compiledGenome || type === 'GEOENGINEERING' || baseMultiplier >= 1.0) {
+    return baseMultiplier;
+  }
+
+  const integrity = Math.max(0, Math.min(100, compiledGenome.integrityScore ?? 75)) / 100;
+  const fitness = compiledGenome.environmentalFitness || {};
+
+  let traitScore = integrity;
+  if (type === 'SOLAR_SUPERFLARE') {
+    traitScore = Math.max(integrity, (fitness.radiationTolerance ?? integrity * 100) / 100);
+  } else if (type === 'GLACIATION' || type === 'SUPERVOLCANO') {
+    traitScore = Math.max(integrity, (fitness.thermalRange ?? integrity * 100) / 100);
+  } else if (type === 'ASTEROID_IMPACT') {
+    traitScore = Math.max(integrity, (fitness.structuralStrength ?? integrity * 100) / 100);
+  }
+
+  const normalizedTrait = Math.max(0.15, Math.min(1.0, traitScore));
+  const cushion = (1 - baseMultiplier) * 0.35 * normalizedTrait;
+  return Number(Math.min(0.92, baseMultiplier + cushion).toFixed(3));
+}
 
 export const INITIAL_CLADOGRAM = [
   {
@@ -418,7 +446,7 @@ export const usePlanetaryStore = create(
       }),
 
       // --- Interactive Catastrophic Events ---
-      triggerCatastrophicEvent: (type) => set(state => {
+      triggerCatastrophicEvent: (type, options = {}) => set(state => {
         if (state.catastropheCooldowns[type] > 0) return state;
 
         let tempDelta = 0;
@@ -496,11 +524,21 @@ export const usePlanetaryStore = create(
             return state;
         }
 
+        const genome =
+          options.compiledGenome !== undefined
+            ? options.compiledGenome
+            : useCosmicClockStore.getState()?.compiledGenome;
+        const effectiveMultiplier = computeGenomicExtinctionResilience(
+          type,
+          biomassMultiplier,
+          genome
+        );
+
         const newTemp = Math.max(220, Math.min(380, state.temperature + tempDelta));
         const newCO2 = Math.max(0.005, state.atmosphere.co2 + co2Delta);
         const newO2 = Math.max(0.01, state.atmosphere.oxygen + o2Delta);
         const newPH = Math.max(5.5, Math.min(9.0, state.ph + phDelta));
-        const newBiomass = Math.max(0.1, state.ecoMetrics.globalBiomass * biomassMultiplier);
+        const newBiomass = Math.max(0.1, state.ecoMetrics.globalBiomass * effectiveMultiplier);
 
         const newFossil = [
           ...(state.ecoMetrics.fossilRecord || []),

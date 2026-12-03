@@ -26,6 +26,13 @@ import {
   loadAlphaFoldStructures,
   buildAlphaFoldProteinGroup,
 } from '../../utils/alphaFoldRenderer';
+import {
+  CODON_TABLE_RNA,
+  REFERENCE_MRNA_TEMPLATES,
+  CLINICAL_MUTATION_PRESETS,
+  cycleMutationCodon,
+  evaluateCodonMutationImpact,
+} from '../../utils/codonFoldingPhysics';
 import ChamberTelemetryScreen from './ChamberTelemetryScreen';
 import ReactorControlPanel, {
   RotaryDial,
@@ -123,7 +130,6 @@ const ProteinSynthesisStudio = ({
   demiurgeSurvivalMode = false,
   onComplete,
   onNextStage,
-  onOpenCustomSequencer,
 }) => {
   const mountRef = useRef(null);
   const modelGroupRef = useRef(null);
@@ -139,11 +145,23 @@ const ProteinSynthesisStudio = ({
   const [foldByMol, setFoldByMol] = useState({});
   const [regrowingByMol, setRegrowingByMol] = useState({});
   const [synthesisState, setSynthesisState] = useState(null);
+  const [codonsByMol, setCodonsByMol] = useState({});
 
   const [chaperoneDial, setChaperoneDial] = useState(75);
   const [ribosomeDial, setRibosomeDial] = useState(22);
   const [tempC, setTempC] = useState(37.0);
   const [phLevel, setPhLevel] = useState(7.4);
+
+  const codonTemplate = REFERENCE_MRNA_TEMPLATES[molecule.id] || null;
+  const activeCodons = useMemo(
+    () => codonsByMol[molecule.id] || codonTemplate?.codons || [],
+    [codonsByMol, molecule.id, codonTemplate]
+  );
+  const mutationEval = useMemo(
+    () => evaluateCodonMutationImpact(molecule.id, activeCodons),
+    [molecule.id, activeCodons]
+  );
+  const mutationPresets = CLINICAL_MUTATION_PRESETS[molecule.id] || [];
 
   useEffect(() => {
     loadAlphaFoldStructures().then((data) => setAfStructures(data));
@@ -189,18 +207,41 @@ const ProteinSynthesisStudio = ({
   const isChapOptimal = chaperoneDial >= 45 && chaperoneDial <= 90;
   const optimalCount = [isTempOptimal, isPhOptimal, isChapOptimal].filter(Boolean).length;
   const purityPct = Math.max(
-    45,
+    35,
     Math.min(
       100,
       Math.round(
         100 -
           Math.abs(tempC - 37.0) * 5.5 -
           Math.abs(phLevel - 7.4) * 24 -
-          (chaperoneDial < 45 ? (45 - chaperoneDial) * 0.45 : chaperoneDial > 90 ? (chaperoneDial - 90) * 0.5 : 0)
+          (chaperoneDial < 45 ? (45 - chaperoneDial) * 0.45 : chaperoneDial > 90 ? (chaperoneDial - 90) * 0.5 : 0) -
+          (mutationEval?.purityPenalty || 0)
       )
     )
   );
-  const purityGrade = purityPct >= 88 ? 'S' : purityPct >= 72 ? 'A' : 'B';
+  const purityGrade = purityPct >= 88 ? 'S' : purityPct >= 72 ? 'A' : purityPct >= 55 ? 'B' : 'C';
+
+  const handleApplyCodons = (nextCodons) => {
+    setCodonsByMol((prev) => ({ ...prev, [molecule.id]: nextCodons }));
+    if (effectivelyBuilt) {
+      const nextEval = evaluateCodonMutationImpact(molecule.id, nextCodons);
+      const nextPurity = Math.max(
+        35,
+        Math.min(
+          100,
+          Math.round(
+            100 -
+              Math.abs(tempC - 37.0) * 5.5 -
+              Math.abs(phLevel - 7.4) * 24 -
+              (chaperoneDial < 45 ? (45 - chaperoneDial) * 0.45 : chaperoneDial > 90 ? (chaperoneDial - 90) * 0.5 : 0) -
+              (nextEval?.purityPenalty || 0)
+          )
+        )
+      );
+      useBioStore.getState().setProteinPurityScore?.(molecule.id, nextPurity);
+    }
+    cosmicAudio.playPulse(540);
+  };
 
   // 1. Persistent 60 FPS WebGL Viewport
   useEffect(() => {
@@ -605,6 +646,81 @@ const ProteinSynthesisStudio = ({
             />
           </div>
           <RamachandranPlot molId={molecule.id} purityPct={purityPct} foldPct={foldPct} />
+
+          {/* Interactive mRNA Codon Point-Mutator Panel (Sprint C1) */}
+          {codonTemplate && (
+            <div className="p-2 rounded-xl bg-[#070d1a] border border-purple-500/25 space-y-1.5 shrink-0">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[8px] font-mono font-black text-purple-300 uppercase tracking-wider truncate">
+                  🧬 {codonTemplate.geneSymbol} mRNA Point-Mutator
+                </span>
+                <span
+                  className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+                    mutationEval.severity === 'pathogenic'
+                      ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
+                      : mutationEval.severity === 'mild'
+                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                      : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                  }`}
+                >
+                  {mutationEval.deltaGShift > 0 ? `+${mutationEval.deltaGShift} kcal/mol` : 'Native ΔG'}
+                </span>
+              </div>
+
+              {/* Clickable 8-codon strip */}
+              <div className="grid grid-cols-4 gap-1">
+                {activeCodons.map((codon, idx) => {
+                  const isChanged = codon !== codonTemplate.codons[idx];
+                  const aa = CODON_TABLE_RNA[codon]?.abbr || '?';
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        const updated = [...activeCodons];
+                        updated[idx] = cycleMutationCodon(codon);
+                        handleApplyCodons(updated);
+                      }}
+                      title={`Click to point-mutate codon #${idx + 1} (WT: ${codonTemplate.codons[idx]})`}
+                      className={`px-1 py-0.5 rounded border font-mono text-[8.5px] flex items-center justify-between cursor-pointer transition-colors ${
+                        isChanged
+                          ? 'bg-rose-500/25 border-rose-400/60 text-rose-200'
+                          : 'bg-[#0b1325] border-slate-700/80 text-slate-300 hover:border-purple-400/50'
+                      }`}
+                    >
+                      <span className="font-bold">{codon}</span>
+                      <span className="text-[7.5px] opacity-80">{aa}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Clinical Preset Switcher */}
+              {mutationPresets.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {mutationPresets.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => handleApplyCodons([...preset.codons])}
+                      title={preset.note}
+                      className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold border cursor-pointer ${
+                        preset.id === 'wt'
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20'
+                          : 'bg-rose-500/15 border-rose-500/40 text-rose-300 hover:bg-rose-500/25'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="text-[8.5px] font-mono text-slate-300 truncate" title={mutationEval.clinicalLabel}>
+                {mutationEval.clinicalLabel}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -679,16 +795,6 @@ const ProteinSynthesisStudio = ({
                 className="px-2.5 py-1 rounded bg-[#0f172a] hover:bg-slate-800 border border-slate-600 text-slate-300 font-mono font-bold text-[9px] uppercase cursor-pointer"
               >
                 ↻ Refold
-              </button>
-            )}
-            {onOpenCustomSequencer && (
-              <button
-                type="button"
-                onClick={onOpenCustomSequencer}
-                title="Open Custom 64-Codon DNA & Biophysics Protein Folder"
-                className="px-2.5 py-1 rounded bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/50 text-purple-200 font-mono font-bold text-[9px] uppercase cursor-pointer"
-              >
-                🧪 64-Codon DNA
               </button>
             )}
             {onNextStage && (

@@ -106,31 +106,11 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
           );
         })}
 
-        {/* Direct Codon & Folding Studio Sub-Tab */}
-        <button
-          onClick={() => setMode('folding')}
-          title="3D Codon Sequencer & Protein Folding Studio"
-          className={`flex-1 md:flex-none md:w-full md:mt-auto py-1.5 px-1 rounded-xl border transition-all duration-150 flex flex-col items-center gap-0.5 cursor-pointer ${
-            currentMode === 'folding'
-              ? 'bg-purple-950/70 border-purple-400/70 shadow-[0_0_14px_rgba(168,85,247,0.25)]'
-              : 'bg-[#0b1220]/60 border-slate-800/80 hover:border-purple-400/40'
-          }`}
-        >
-          <span className="text-base leading-none">🧪</span>
-          <span
-            className={`text-[8px] font-mono font-bold uppercase tracking-tight leading-none ${
-              currentMode === 'folding' ? 'text-purple-200' : 'text-slate-400'
-            }`}
-          >
-            Codons
-          </span>
-        </button>
-
         {/* Bio Goals & Sub-Recipes Sub-Tab */}
         <button
           onClick={() => setMode('goals')}
           title="Bio Lab Guide, Desired Organ Outcomes & Physics/Chemistry Sub-Recipes"
-          className={`flex-1 md:flex-none md:w-full py-1.5 px-1 rounded-xl border transition-all duration-150 flex flex-col items-center gap-0.5 cursor-pointer ${
+          className={`flex-1 md:flex-none md:w-full md:mt-auto py-1.5 px-1 rounded-xl border transition-all duration-150 flex flex-col items-center gap-0.5 cursor-pointer ${
             currentMode === 'goals'
               ? 'bg-emerald-950/70 border-emerald-400/70 shadow-[0_0_14px_rgba(16,185,129,0.25)]'
               : 'bg-[#0b1220]/60 border-slate-800/80 hover:border-emerald-400/40'

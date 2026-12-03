@@ -1,5 +1,6 @@
 // Procedural Sound System for Chemistry Lab
 // Uses Web Audio API to synthesize sounds without external assets.
+import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 
 const SOUNDS = {
     BUBBLE: 'bubble',
@@ -17,6 +18,36 @@ class AudioSystem {
         this.isMuted = false;
         this.initialized = false;
         this.sharedNoiseBuffer = null;
+
+        cosmicAudio.onMuteChange((muted) => {
+            if (muted) {
+                this.stopAllLoops();
+            }
+        });
+    }
+
+    setMuted(muted) {
+        this.isMuted = Boolean(muted);
+        if (this.isMuted) {
+            this.stopAllLoops();
+        }
+    }
+
+    stopAllLoops() {
+        Array.from(this.activeLoops.keys()).forEach((key) => {
+            const loop = this.activeLoops.get(key);
+            if (loop) {
+                loop.forEach((node) => {
+                    try {
+                        if (node.stop) node.stop();
+                        node.disconnect();
+                    } catch {
+                        // Ignore already-stopped nodes
+                    }
+                });
+            }
+            this.activeLoops.delete(key);
+        });
     }
 
     init() {
@@ -38,7 +69,7 @@ class AudioSystem {
     playOneShot(soundId) {
         this.init();
         this.resume();
-        if (this.isMuted || !this.ctx) return;
+        if (this.isMuted || cosmicAudio.isMuted || !this.ctx) return;
 
         switch (soundId) {
             case SOUNDS.BREAK:
@@ -60,7 +91,7 @@ class AudioSystem {
         this.init();
         this.resume();
         const key = `${vesselId}-${soundId}`;
-        if (this.isMuted || !this.ctx || this.activeLoops.has(key)) return;
+        if (this.isMuted || cosmicAudio.isMuted || !this.ctx || this.activeLoops.has(key)) return;
 
         let nodes = [];
         switch (soundId) {

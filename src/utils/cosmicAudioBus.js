@@ -4,6 +4,29 @@ class CosmicAudioBus {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.muteListeners = new Set();
+  }
+
+  get isMuted() {
+    return this.muted;
+  }
+
+  onMuteChange(listener) {
+    if (typeof listener !== 'function') return () => {};
+    this.muteListeners.add(listener);
+    return () => this.muteListeners.delete(listener);
+  }
+
+  setMuted(value) {
+    this.muted = Boolean(value);
+    this.muteListeners.forEach((fn) => {
+      try {
+        fn(this.muted);
+      } catch {
+        // Ignore listener errors
+      }
+    });
+    return this.muted;
   }
 
   initContext() {
@@ -25,8 +48,7 @@ class CosmicAudioBus {
   }
 
   toggleMute() {
-    this.muted = !this.muted;
-    return this.muted;
+    return this.setMuted(!this.muted);
   }
 
   playChime(freq = 528, duration = 0.22, type = 'sine') {

@@ -59,7 +59,12 @@ const CosmicCommandBar = ({
   const elements = useInventory((state) => state.elements);
   const compounds = useInventory((state) => state.compounds);
   const discoveredCount = useInventory((state) => state.discoveredItems?.length || 0);
-  const completedStages = useProgressionStore((state) => state.completedStages?.length || 0);
+  const completedMilestonesCount = useProgressionStore(
+    (state) => state.completedMilestones?.length || 0
+  );
+  const totalMilestonesCount = useProgressionStore(
+    (state) => state.getMilestones?.()?.length || 17
+  );
 
   const foldedProteins = useBioStore((s) => s.foldedProteins) || [];
   const assembledOrganelles = useBioStore((s) => s.assembledOrganelles) || [];
@@ -330,14 +335,16 @@ const CosmicCommandBar = ({
           </button>
         )}
 
-        <button
-          onClick={handleQuickSeed}
-          title="Charge Universal Ledger with Elements & Prebiotic Molecules for Testing"
-          className="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500/15 to-cyan-500/15 hover:from-amber-500/30 hover:to-cyan-500/30 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer active:scale-95"
-        >
-          <Sparkles className="w-3 h-3 text-amber-400" />
-          <span className="hidden lg:inline">Seed</span>
-        </button>
+        {simulationMode === 'science_sandbox' && (
+          <button
+            onClick={handleQuickSeed}
+            title="Charge Universal Ledger with Elements & Prebiotic Molecules (Science Sandbox)"
+            className="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500/15 to-cyan-500/15 hover:from-amber-500/30 hover:to-cyan-500/30 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer active:scale-95"
+          >
+            <Sparkles className="w-3 h-3 text-amber-400" />
+            <span className="hidden lg:inline">Seed</span>
+          </button>
+        )}
 
         {/* Time Capsule Export / Import & Acoustic Bus */}
         <div className="hidden sm:flex items-center gap-0.5 bg-[#090f1d] border border-white/[0.08] rounded-lg p-0.5">
@@ -382,8 +389,10 @@ const CosmicCommandBar = ({
           }`}
         >
           <Compass className="w-3 h-3 text-cyan-400" />
-          <span className="hidden md:inline">Missions</span>
-          <span className="text-[9px] text-cyan-400">({completedStages}/7)</span>
+          <span className="hidden md:inline">Log</span>
+          <span className="text-[9px] text-cyan-400">
+            ({completedMilestonesCount}/{totalMilestonesCount})
+          </span>
         </button>
 
         <button

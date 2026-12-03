@@ -4,6 +4,9 @@ export const QUEST_CATEGORIES = {
   PHYSICS: 'Physics',
   CHEMISTRY: 'Chemistry',
   BIOLOGY: 'Biology',
+  ANATOMY: 'Anatomy',
+  PLANETARY: 'Planetary',
+  ENGINEERING: 'Engineering',
   COSMIC: 'Cosmic'
 };
 
@@ -152,5 +155,41 @@ export const QUESTS = [
     category: QUEST_CATEGORIES.BIOLOGY,
     requirements: { 'LUCA_SURVIVAL': 1 },
     rewards: { xp: 10000, message: 'LUCA is stable! Evolution can begin.' }
+  },
+
+  // --- ENGINEERING & SEMICONDUCTOR SYNTHESIS ---
+  {
+    id: 'eng_ultrapure_si',
+    title: 'Arc-Furnace Silicon (9N)',
+    description: 'Reduce Silica (SiO₂) with Carbon at ≥ 400°C to produce Ultrapure Silicon.',
+    category: QUEST_CATEGORIES.ENGINEERING,
+    requirements: { 'ultrapure-silicon': 1 },
+    rewards: { xp: 1800, message: 'Semiconductor-grade silicon forged!' }
+  },
+  {
+    id: 'eng_n_doped_si',
+    title: 'N-Type Semiconductor Wafer',
+    description: 'Dope Ultrapure Silicon with Phosphorus at ≥ 300°C to create n-type silicon.',
+    category: QUEST_CATEGORIES.ENGINEERING,
+    requirements: { 'n-doped-silicon': 1 },
+    rewards: { xp: 2400, message: 'N-type semiconductor carrier lattice ready!' }
+  },
+  {
+    id: 'eng_half_adder_ic',
+    title: 'Starship Half-Adder IC',
+    description: 'Verify and emit a 1-bit Half-Adder IC in the Payload Expansion Bay.',
+    category: QUEST_CATEGORIES.ENGINEERING,
+    requirements: { 'silicon-logic-template.half_adder_ic': 1 },
+    rewards: { xp: 3500, message: 'First community module artifact verified!' }
+  },
+
+  // --- PLANETARY BIOSPHERE ---
+  {
+    id: 'plan_panspermia',
+    title: 'Panspermia Inoculation',
+    description: 'Deploy your certified LUCA organism into primordial oceans.',
+    category: QUEST_CATEGORIES.PLANETARY,
+    requirements: { 'LUCA': 1 },
+    rewards: { xp: 4000, message: 'Planetary biosphere evolution initiated!' }
   }
 ];

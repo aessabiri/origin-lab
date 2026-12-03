@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { ALL_206_BONES, TOTAL_BONE_COUNT } from './data/humanSkeletalDatabase.js';
+import { SKELETAL_SUB_ASSEMBLIES } from './data/skeletalSubAssemblies.js';
 import { useProgressionStore } from '../store/progressionStore.js';
 import { useInventory } from '../store/inventory.js';
 import { useStore } from '../store.js';
@@ -249,8 +250,64 @@ export const useAnatomyStore = create(
       consciousnessScore: 0,
       isAwakened: false,
       activePathology: null,
+      testGravityG: 1.0,
 
       // --- Actions ---
+      setTestGravityG: (g) =>
+        set({ testGravityG: Math.max(0.05, Math.min(5.0, Number(g) || 1.0)) }),
+
+      // Assemble a functional skeletal sub-assembly (one of the 8 units partitioning all 206 bones)
+      assembleSubAssembly: (subAssemblyId) => {
+        const unit = SKELETAL_SUB_ASSEMBLIES.find((u) => u.id === subAssemblyId);
+        if (!unit) return false;
+
+        const { assembledBones } = get();
+        const mergedSet = new Set(assembledBones);
+        let added = 0;
+        unit.boneIds.forEach((id) => {
+          if (!mergedSet.has(id)) {
+            mergedSet.add(id);
+            added += 1;
+          }
+        });
+        if (added === 0) return false;
+
+        const nextAssembled = Array.from(mergedSet);
+        const integrityPercent = Math.round((nextAssembled.length / TOTAL_BONE_COUNT) * 100);
+        const isComplete = nextAssembled.length >= TOTAL_BONE_COUNT;
+
+        set((state) => ({
+          assembledBones: nextAssembled,
+          selectedBoneId: unit.boneIds[0] || state.selectedBoneId,
+          consciousnessScore: integrityPercent,
+          ...(isComplete
+            ? {
+                isAwakened: true,
+                layerVisibility: {
+                  skeleton: true,
+                  ligaments: true,
+                  muscles: true,
+                  organs: true,
+                  circulation: true,
+                  nerves: true,
+                },
+              }
+            : {}),
+        }));
+
+        if (isComplete) {
+          useProgressionStore.getState().completeMilestone('complete_human_osteogenesis');
+          useProgressionStore.getState().completeMilestone('cosmic_ouroboros');
+          useStore
+            .getState()
+            .showMessage('🏆 All 206 Human Bones Assembled via 8 Functional Sub-Assemblies!');
+        } else {
+          useStore
+            .getState()
+            .showMessage(`🦴 Assembled ${unit.name} (+${added} bones | ${nextAssembled.length}/${TOTAL_BONE_COUNT})`);
+        }
+        return true;
+      },
 
       // Assemble an individual bone by ID
       assembleBone: (boneId) => {

@@ -19,7 +19,6 @@ const PlanetaryView = lazy(() => import('./components/PlanetaryView.jsx'));
 const Universe = lazy(() => import('./components/Universe.jsx'));
 const AnatomyLab = lazy(() => import('./anatomy-lab/AnatomyLab.jsx'));
 const Tutorials = lazy(() => import('./components/Tutorials.jsx'));
-const GameProgress = lazy(() => import('./components/GameProgress.jsx'));
 const Goals = lazy(() => import('./components/Goals.jsx'));
 
 const LabLoadingFallback = () => (
@@ -67,8 +66,7 @@ const App = () => {
 
         <div className="flex-1 overflow-hidden relative">
           <Suspense fallback={<LabLoadingFallback />}>
-            {currentView === 'progress' && <GameProgress />}
-            {currentView === 'goals' && <Goals />}
+            {(currentView === 'goals' || currentView === 'progress') && <Goals />}
             {(currentView === 'particle' || currentView === 'physics') && <ParticleLab />}
             {currentView === 'chemistry' && <ChemistryApp />}
             {currentView === 'biology' && <BiologyApp />}
@@ -80,24 +78,6 @@ const App = () => {
               <CommunityModuleHost moduleId={currentView.slice(7)} />
             )}
           </Suspense>
-
-          {/* Prominent Starship Cockpit Quick-Return Button inside all Lab Views */}
-          {!isCosmicView && (
-            <button
-              type="button"
-              onClick={() => setCurrentView('universe')}
-              title="Return to 3D Starship Cockpit (Cosmos View)"
-              className="fixed top-14 right-4 z-50 group flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#071122]/90 hover:bg-cyan-500/20 border border-cyan-400/60 shadow-[0_0_22px_rgba(34,211,238,0.3)] backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
-            >
-              <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300">
-                <span className="absolute inset-0 rounded-full border border-cyan-400/40 animate-ping opacity-40" />
-                <span className="text-sm leading-none">🛸</span>
-              </span>
-              <span className="font-display text-[10px] font-bold tracking-[0.14em] uppercase text-cyan-200 group-hover:text-white">
-                Cockpit
-              </span>
-            </button>
-          )}
         </div>
       </div>
 

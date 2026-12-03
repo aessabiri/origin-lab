@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useChemistryStore } from '../store';
+import { useInventory } from '../../store/inventory.js';
+import { useStore } from '../../store.js';
 import { EQUIPMENT } from '../data/equipment';
 import { REACTIONS } from '../data/reactions';
 import ResourceExchange from '../../components/ResourceExchange.jsx';
@@ -12,6 +14,7 @@ const CATEGORIES = [
   { id: 'molecular', label: 'Molecules' },
   { id: 'acid-base', label: 'Acids/Bases' },
   { id: 'bio', label: 'Biomolecules' },
+  { id: 'semiconductor', label: 'Semiconductors' },
 ];
 
 const FEATURED_BIO_PRODUCTS = [
@@ -26,7 +29,11 @@ const FEATURED_BIO_PRODUCTS = [
   'nucleotide-a',
   'lipid',
   'water',
-  'ammonia'
+  'ammonia',
+  'ultrapure-silicon',
+  'n-doped-silicon',
+  'p-doped-silicon',
+  'refined-copper',
 ];
 
 const ChemistrySidebar = () => {
@@ -36,6 +43,11 @@ const ChemistrySidebar = () => {
   const [showGlobalImport, setShowGlobalImport] = useState(false);
 
   const localInventory = useChemistryStore(state => state.localInventory);
+  const gameMode = useChemistryStore(state => state.gameMode);
+  const isGlobalSandbox = useStore(state => state.isSandboxMode);
+  const isSandbox = gameMode === 'sandbox' || isGlobalSandbox;
+  const globalElements = useInventory(state => state.elements);
+  const globalCompounds = useInventory(state => state.compounds);
   const addToLocalInventory = useChemistryStore(state => state.addToLocalInventory);
   const setInspectedChemical = useChemistryStore(state => state.setInspectedChemical);
   const seedPrimordialFeedstock = useChemistryStore(state => state.seedPrimordialFeedstock);
@@ -51,9 +63,21 @@ const ChemistrySidebar = () => {
     e.dataTransfer.effectAllowed = 'copy';
   };
 
-  // Filtered reagents in local pantry
+  // Merge local pantry with live Universal Ledger (elements & compounds > 0)
+  const mergedReagents = useMemo(() => {
+    const merged = { ...(localInventory || {}) };
+    Object.entries(globalElements || {}).forEach(([id, count]) => {
+      if (count > 0) merged[id] = Math.max(merged[id] || 0, count);
+    });
+    Object.entries(globalCompounds || {}).forEach(([id, count]) => {
+      if (count > 0) merged[id] = Math.max(merged[id] || 0, count);
+    });
+    return merged;
+  }, [localInventory, globalElements, globalCompounds]);
+
+  // Filtered reagents in bench (local + live global inventory)
   const filteredReagents = useMemo(() => {
-    const entries = Object.entries(localInventory || {});
+    const entries = Object.entries(mergedReagents);
     return entries.filter(([id]) => {
       const chem = MATTER_DEFINITIONS[id] || { name: id, category: '' };
       const matchesSearch = chem.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -67,10 +91,11 @@ const ChemistrySidebar = () => {
       if (selectedCategory === 'molecular') return ['Molecule', 'Compound', 'Gas', 'Solution'].includes(chem.category);
       if (selectedCategory === 'acid-base') return ['Acid', 'Base'].includes(chem.category) || id.includes('acid') || id.includes('hydroxide');
       if (selectedCategory === 'bio') return ['Biochemistry', 'Amino Acid', 'Protein', 'Sugar', 'Lipid'].some(c => (chem.category || '').includes(c));
+      if (selectedCategory === 'semiconductor') return chem.category === 'Semiconductor' || ['silicon', 'silicon-dioxide', 'boron', 'phosphorus', 'copper'].includes(id);
 
       return true;
     });
-  }, [localInventory, searchQuery, selectedCategory]);
+  }, [mergedReagents, searchQuery, selectedCategory]);
 
   // Upgrade #6: Featured Biochemical & Prebiotic Recipe Codex
   const codexReactions = useMemo(() => {
@@ -91,13 +116,15 @@ const ChemistrySidebar = () => {
             <span className="text-[9px] font-mono text-emerald-400 block truncate">Pantry, Vessels & Codex</span>
           </div>
         </div>
-        <button
-          onClick={seedPrimordialFeedstock}
-          className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-300 font-mono text-[9.5px] font-bold uppercase shrink-0 cursor-pointer"
-          title="Load Primordial Bio-Feedstock (H₂O, NH₃, CH₄, CO₂, Glucose, H₃PO₄, Fe, etc.)"
-        >
-          ⚡ Load Bio-Feedstock
-        </button>
+        {isSandbox && (
+          <button
+            onClick={seedPrimordialFeedstock}
+            className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-300 font-mono text-[9.5px] font-bold uppercase shrink-0 cursor-pointer"
+            title="Sandbox Shortcut: Load Primordial Bio-Feedstock (H₂O, NH₃, CH₄, CO₂, Glucose, H₃PO₄, Fe, etc.)"
+          >
+            ⚡ Load Bio-Feedstock
+          </button>
+        )}
       </div>
 
       {/* Main Tab Navigation (Reagents | Apparatus | Recipes) */}
@@ -235,15 +262,19 @@ const ChemistrySidebar = () => {
                 <div className="flex flex-col items-center justify-center py-10 px-4 text-center text-slate-500 gap-2.5">
                   <span className="text-2xl opacity-40">🧪</span>
                   <span className="text-xs font-mono font-bold text-slate-400">No Reagents in Bench</span>
-                  <p className="text-[11px] text-slate-500 max-w-[200px]">
-                    Click below to load primordial chemical & biological feedstock into your bench:
+                  <p className="text-[11px] text-slate-500 max-w-[210px]">
+                    {isSandbox
+                      ? 'Click below to load primordial chemical & biological feedstock into your bench:'
+                      : 'Forge elements in the Particle Lab or Stellar Nursery, or open the Global Import Ledger above.'}
                   </p>
-                  <button
-                    onClick={seedPrimordialFeedstock}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase cursor-pointer"
-                  >
-                    ⚡ Load Bio-Feedstock Now
-                  </button>
+                  {isSandbox && (
+                    <button
+                      onClick={seedPrimordialFeedstock}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase cursor-pointer"
+                    >
+                      ⚡ Load Bio-Feedstock Now
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
@@ -348,11 +379,13 @@ const ChemistrySidebar = () => {
                         pressureAtm: rxn.conditions?.pressureMin || 2,
                         vesselType: 'beaker_std'
                       });
-                      autoSynthesizeBioOrder();
+                      if (isSandbox) {
+                        autoSynthesizeBioOrder();
+                      }
                     }}
                     className="w-full py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-mono text-[9.5px] font-bold uppercase cursor-pointer"
                   >
-                    ⚡ Synthesize in Vessel
+                    {isSandbox ? '⚡ Synthesize in Vessel' : '🎯 Pin Target Recipe'}
                   </button>
                 </div>
               );

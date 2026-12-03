@@ -1,0 +1,208 @@
+import React from 'react';
+import { Zap } from 'lucide-react';
+import { useInventory } from '../../store/inventory.js';
+import { useStore } from '../../store.js';
+import { useParticleStore } from '../store.js';
+import { useProgressionStore } from '../../store/progressionStore.js';
+import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
+
+export const ALPHA_COLLIDER_CHANNELS = [
+  {
+    id: 'triple_alpha',
+    name: 'Triple-Alpha (Hoyle)',
+    equation: '3 ⁴He → ¹²C + γ',
+    energyMeV: '7.27 MeV',
+    inputs: [{ category: 'elements', type: 'helium', amount: 3 }],
+    outputs: [{ category: 'elements', type: 'carbon', amount: 1 }],
+  },
+  {
+    id: 'carbon_alpha',
+    name: 'Alpha Capture → Oxygen',
+    equation: '¹²C + ⁴He → ¹⁶O',
+    energyMeV: '7.16 MeV',
+    inputs: [
+      { category: 'elements', type: 'carbon', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 1 },
+    ],
+    outputs: [{ category: 'elements', type: 'oxygen', amount: 1 }],
+  },
+  {
+    id: 'spallation_boron',
+    name: 'Cosmic-Ray Spallation',
+    equation: '¹²C → ¹¹B + ¹H',
+    energyMeV: 'p-Dopant',
+    inputs: [{ category: 'elements', type: 'carbon', amount: 1 }],
+    outputs: [
+      { category: 'elements', type: 'boron', amount: 1 },
+      { category: 'elements', type: 'hydrogen', amount: 1 },
+    ],
+  },
+  {
+    id: 'oxygen_neon_mg',
+    name: 'Neon/Magnesium Ladder',
+    equation: '¹⁶O + 2 ⁴He → ²⁴Mg',
+    energyMeV: '13.93 MeV',
+    inputs: [
+      { category: 'elements', type: 'oxygen', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 2 },
+    ],
+    outputs: [{ category: 'elements', type: 'magnesium', amount: 1 }],
+  },
+  {
+    id: 'silicon_forge',
+    name: 'Silicon Burning Gate',
+    equation: '²⁴Mg + ⁴He → ²⁸Si',
+    energyMeV: '9.98 MeV',
+    inputs: [
+      { category: 'elements', type: 'magnesium', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 1 },
+    ],
+    outputs: [{ category: 'elements', type: 'silicon', amount: 1 }],
+  },
+  {
+    id: 'phosphorus_proton',
+    name: 'Proton Capture → P',
+    equation: '²⁸Si + ¹H → ³¹P',
+    energyMeV: 'n-Dopant',
+    inputs: [
+      { category: 'elements', type: 'silicon', amount: 1 },
+      { category: 'elements', type: 'hydrogen', amount: 1 },
+    ],
+    outputs: [{ category: 'elements', type: 'phosphorus', amount: 1 }],
+  },
+  {
+    id: 'calcium_shell',
+    name: 'Supernova Calcium Shell',
+    equation: '²⁸Si + 3 ⁴He → ⁴⁰Ca',
+    energyMeV: '20.6 MeV',
+    inputs: [
+      { category: 'elements', type: 'silicon', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 3 },
+    ],
+    outputs: [{ category: 'elements', type: 'calcium', amount: 1 }],
+  },
+  {
+    id: 'iron_peak',
+    name: 'Iron-56 Nuclear Peak',
+    equation: '⁴⁰Ca + 4 ⁴He → ⁵⁶Fe',
+    energyMeV: '32.4 MeV',
+    inputs: [
+      { category: 'elements', type: 'calcium', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 4 },
+    ],
+    outputs: [{ category: 'elements', type: 'iron', amount: 1 }],
+  },
+  {
+    id: 'copper_sprocess',
+    name: 's-Process Copper',
+    equation: '⁵⁶Fe + 2 ⁴He → ⁶³Cu',
+    energyMeV: 'Conductors',
+    inputs: [
+      { category: 'elements', type: 'iron', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 2 },
+    ],
+    outputs: [{ category: 'elements', type: 'copper', amount: 1 }],
+  },
+];
+
+export function executeColliderChannel(channelId) {
+  const channel = ALPHA_COLLIDER_CHANNELS.find((c) => c.id === channelId);
+  if (!channel) return false;
+
+  const isSandbox = useStore.getState().isSandboxMode;
+  const inv = useInventory.getState();
+
+  if (isSandbox) {
+    channel.outputs.forEach((o) => inv.addResource(o.category, o.type, o.amount));
+  } else {
+    const ok = inv.executeTransaction(channel.inputs, channel.outputs);
+    if (!ok) {
+      useStore.getState().showMessage(`⚠️ Insufficient nuclei for ${channel.equation}`);
+      return false;
+    }
+  }
+
+  const primaryOut = channel.outputs[0]?.type;
+  if (primaryOut) {
+    const pStore = useParticleStore.getState();
+    const cx = typeof window !== 'undefined' ? window.innerWidth * 0.42 : 320;
+    const cy = typeof window !== 'undefined' ? window.innerHeight * 0.48 : 260;
+    pStore.setParticles((prev) => [
+      ...prev,
+      {
+        id: `${primaryOut}-col-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: primaryOut,
+        x: cx + (Math.random() - 0.5) * 90,
+        y: cy + (Math.random() - 0.5) * 90,
+        scale: 1,
+      },
+    ]);
+  }
+
+  try {
+    cosmicAudio.playPulse(660);
+    useProgressionStore.getState().checkProgress(useInventory.getState().discoveredItems);
+  } catch {
+    // Headless-safe
+  }
+
+  useStore.getState().showMessage(`⚡ Collider Fused: ${channel.equation} (${channel.energyMeV})`);
+  return true;
+}
+
+const AlphaColliderPanel = () => {
+  const elements = useInventory((s) => s.elements);
+  const isSandboxMode = useStore((s) => s.isSandboxMode);
+
+  return (
+    <div className="argon-panel rounded-2xl p-3.5 flex flex-col gap-2.5 text-white w-80 max-h-[420px] pointer-events-auto border border-amber-500/35 shadow-2xl">
+      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+        <div className="flex items-center gap-2">
+          <Zap className="w-4 h-4 text-amber-400" />
+          <div>
+            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-white">
+              Alpha-Ladder Heavy-Ion Collider
+            </h3>
+            <p className="text-[9px] font-mono text-slate-400">
+              Stellar Nucleosynthesis • He → C → Si → Fe → Cu
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
+        {ALPHA_COLLIDER_CHANNELS.map((ch) => {
+          const canRun =
+            isSandboxMode ||
+            ch.inputs.every((inp) => (elements?.[inp.type] || 0) >= inp.amount);
+          return (
+            <div
+              key={ch.id}
+              className="p-2 rounded-xl bg-[#070c18] border border-white/10 flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold text-slate-100 truncate">{ch.name}</div>
+                <div className="text-[9px] font-mono text-cyan-300">{ch.equation}</div>
+                <div className="text-[8px] font-mono text-slate-500">{ch.energyMeV}</div>
+              </div>
+              <button
+                type="button"
+                disabled={!canRun}
+                onClick={() => executeColliderChannel(ch.id)}
+                className={`px-2.5 py-1.5 rounded-lg font-mono text-[9.5px] font-black uppercase shrink-0 transition-all cursor-pointer ${
+                  canRun
+                    ? 'bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 active:scale-95'
+                    : 'bg-slate-900 border border-slate-800 text-slate-600 cursor-not-allowed'
+                }`}
+              >
+                Fuse
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default AlphaColliderPanel;

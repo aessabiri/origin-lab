@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { useBioStore } from './store';
-import ProteinFolder from './components/ProteinFolder';
 import BioModeSelector from './components/BioModeSelector';
 import BioGoalsView from './components/BioGoalsView';
 import TopDownOrganogenesisLab from './components/TopDownOrganogenesisLab';
@@ -30,11 +28,7 @@ const BiologyApp = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 relative w-full h-full overflow-hidden flex flex-col min-w-0 min-h-0">
-        {viewMode === 'folding' ? (
-          <div className="w-full h-full relative overflow-hidden">
-            <ProteinFolder />
-          </div>
-        ) : viewMode === 'goals' ? (
+        {viewMode === 'goals' ? (
           <div className="w-full h-full flex flex-col overflow-hidden">
             <BioGoalsView onGoToStop={handleSelectStop} />
           </div>

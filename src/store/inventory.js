@@ -144,6 +144,13 @@ export const useInventory = create(
         'nucleotide-a': 0,
         rna: 0,
         dna: 0,
+        'silicon-dioxide': 0,
+        'carbon-monoxide': 0,
+        'sulfuric-acid': 0,
+        'ultrapure-silicon': 0,
+        'n-doped-silicon': 0,
+        'p-doped-silicon': 0,
+        'refined-copper': 0,
       },
 
       // --- Community Module Artifacts (Strictly Namespaced: "<moduleId>.<artifact>") ---
@@ -308,6 +315,8 @@ export const useInventory = create(
           phenylalanine: 0, lipid: 0,
           glycerol: 0, 'fatty-acid': 0, adenine: 0, ribose: 0, 'nucleotide-a': 0,
           rna: 0, dna: 0,
+          'silicon-dioxide': 0, 'carbon-monoxide': 0, 'sulfuric-acid': 0,
+          'ultrapure-silicon': 0, 'n-doped-silicon': 0, 'p-doped-silicon': 0, 'refined-copper': 0,
         },
         artifacts: {},
         artifactMetadata: {},

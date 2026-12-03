@@ -390,11 +390,16 @@ export const useChemistryStore = create(
       addToVessel: (vesselId, chemicalId, amount) => {
         const state = get();
         
-        // --- Local Inventory Check ---
-        const available = state.localInventory[chemicalId] || 0;
+        // --- Local + Live Global Universal Ledger Check ---
+        const localAvailable = state.localInventory[chemicalId] || 0;
+        const globalInv = useInventory.getState();
+        const globalAvailable =
+          (globalInv.elements?.[chemicalId] || 0) +
+          (globalInv.compounds?.[chemicalId] || 0);
+        const available = localAvailable + globalAvailable;
         
         if (state.gameMode !== 'sandbox' && !useStore.getState().isSandboxMode && available < 1) { // Check existence, not quantity
-             get().setMessage(`Not unlocked in Local Store! Import first.`);
+             get().setMessage(`Not unlocked in Local Store or Universal Ledger! Forge or import first.`);
              return;
         }
 

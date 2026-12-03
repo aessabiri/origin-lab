@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useAnatomyStore } from '../store.js';
+import { useBioStore } from '../../biology-lab/store.js';
 import { compileAnatomyToGenome } from '../utils/blueprintCompiler.js';
+import { GRAVITY_PRESETS, computeGravitationalBoneStress } from '../data/skeletalSubAssemblies.js';
 import { useCosmicClockStore } from '../../store/cosmicClockStore.js';
 import { useInventory } from '../../store/inventory.js';
 import { useStore } from '../../store.js';
@@ -20,6 +22,21 @@ const BiomechanicsHUD = () => {
   const meshLodRatio = useAnatomyStore(state => state.meshLodRatio) || 1.0;
   const setMeshLodRatio = useAnatomyStore(state => state.setMeshLodRatio);
   const setSelectedBoneId = useAnatomyStore(state => state.setSelectedBoneId);
+  const testGravityG = useAnatomyStore(state => state.testGravityG) ?? 1.0;
+  const setTestGravityG = useAnatomyStore(state => state.setTestGravityG);
+  const boneMineralDensityScore = useBioStore(state => state.boneMineralDensityScore) ?? 100;
+  const collagenPurity = useBioStore(state => state.proteinPurityScores?.collagen_i) ?? 100;
+
+  const gravityStress = useMemo(
+    () =>
+      computeGravitationalBoneStress({
+        gravityG: testGravityG,
+        assembledBones,
+        boneMineralDensityScore,
+        collagenPurity,
+      }),
+    [testGravityG, assembledBones, boneMineralDensityScore, collagenPurity]
+  );
 
   const compiledGenome = useCosmicClockStore(state => state.compiledGenome);
   const setCompiledGenome = useCosmicClockStore(state => state.setCompiledGenome);
@@ -86,6 +103,44 @@ const BiomechanicsHUD = () => {
           <span>🧬</span>
           <span>Compile DNA Seed</span>
         </button>
+      </div>
+
+      {/* Multi-Gravity Skeletal Stress Test Bar (Sprint C3) */}
+      <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <div className="flex items-center gap-1 bg-[#070c18]/90 backdrop-blur-xl border border-amber-500/25 rounded-2xl p-1 shadow-xl">
+          <span className="px-2 text-[9px] font-bold uppercase text-amber-300">Gravity Test:</span>
+          {GRAVITY_PRESETS.map((preset) => {
+            const active = Math.abs(testGravityG - preset.gravityG) < 0.05;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setTestGravityG(preset.gravityG)}
+                title={preset.note}
+                className={`px-2 py-1 rounded-xl text-[9.5px] font-bold transition-all cursor-pointer ${
+                  active
+                    ? preset.gravityG > gravityStress.skeletalLoadCapacityG
+                      ? 'bg-rose-500/30 border border-rose-400/70 text-rose-200'
+                      : 'bg-amber-500/25 border border-amber-400/60 text-amber-200'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          className={`px-3 py-1.5 rounded-xl border text-[9.5px] font-bold shadow-lg ${
+            gravityStress.isOverloaded
+              ? 'bg-rose-950/90 border-rose-400/70 text-rose-200 animate-pulse'
+              : 'bg-[#070c18]/90 border-cyan-500/25 text-cyan-200'
+          }`}
+        >
+          Load: {testGravityG.toFixed(2)}G / Cap: {gravityStress.skeletalLoadCapacityG.toFixed(2)}G •{' '}
+          <span>{gravityStress.statusLabel}</span>
+        </div>
       </div>
 
       {compiledGenome && (

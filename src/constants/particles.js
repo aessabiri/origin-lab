@@ -241,6 +241,12 @@ export const PARTICLE_TYPES = {
   PLUTONIUM: 'plutonium',
   AMERICIUM: 'americium',
   OGANESSON: 'oganesson',
+
+  // Semiconductor & Refined Metallurgy Compounds
+  ULTRAPURE_SILICON: 'ultrapure-silicon',
+  N_DOPED_SILICON: 'n-doped-silicon',
+  P_DOPED_SILICON: 'p-doped-silicon',
+  REFINED_COPPER: 'refined-copper',
   };
 
   export const PARTICLE_COLORS = {  [PARTICLE_TYPES.UP_QUARK]: '#22d3ee',
@@ -468,6 +474,10 @@ export const PARTICLE_TYPES = {
   [PARTICLE_TYPES.PLUTONIUM]: '#ec4899',
   [PARTICLE_TYPES.AMERICIUM]: '#c084fc',
   [PARTICLE_TYPES.OGANESSON]: '#a855f7',
+  [PARTICLE_TYPES.ULTRAPURE_SILICON]: '#38bdf8',
+  [PARTICLE_TYPES.N_DOPED_SILICON]: '#22d3ee',
+  [PARTICLE_TYPES.P_DOPED_SILICON]: '#f472b6',
+  [PARTICLE_TYPES.REFINED_COPPER]: '#ea580c',
 };
 
 export const PARTICLE_NAMES = {
@@ -688,6 +698,10 @@ export const PARTICLE_NAMES = {
   [PARTICLE_TYPES.PLUTONIUM]: 'Plutonium',
   [PARTICLE_TYPES.AMERICIUM]: 'Americium',
   [PARTICLE_TYPES.OGANESSON]: 'Oganesson',
+  [PARTICLE_TYPES.ULTRAPURE_SILICON]: 'Ultrapure Silicon',
+  [PARTICLE_TYPES.N_DOPED_SILICON]: 'N-Doped Silicon',
+  [PARTICLE_TYPES.P_DOPED_SILICON]: 'P-Doped Silicon',
+  [PARTICLE_TYPES.REFINED_COPPER]: 'Refined Copper',
 };
 
 export const ELEMENTARY_IDS = [
@@ -938,6 +952,65 @@ export const PARTICLE_INFO = {
   [PARTICLE_TYPES.PLUTONIUM]: { size: 80, name: 'Plutonium', symbol: 'Pu', category: 'Atom', atomicNumber: 94, mass: '244.00 u', charge: '0 e', composition: '94 Protons, 150 Neutrons, 94 Electrons', description: 'Fissile synthetic actinide synthesized in nuclear reactors; powers deep-space radioisotope thermoelectric generators (RTGs).', state: 'solid', iconType: 'bar' },
   [PARTICLE_TYPES.AMERICIUM]: { size: 80, name: 'Americium', symbol: 'Am', category: 'Atom', atomicNumber: 95, mass: '243.00 u', charge: '0 e', composition: '95 Protons, 148 Neutrons, 95 Electrons', description: 'Transuranic actinide element used safely in ionizing residential smoke detectors.', state: 'solid', iconType: 'bar' },
   [PARTICLE_TYPES.OGANESSON]: { size: 80, name: 'Oganesson', symbol: 'Og', category: 'Atom', atomicNumber: 118, mass: '294.00 u', charge: '0 e', composition: '118 Protons, 176 Neutrons, 118 Electrons', description: 'Superheavy synthetic transactinide element completing Period 7 and Group 18 of the Periodic Table.', state: 'solid', iconType: 'cylinder' },
+
+  // Semiconductor & Refined Metallurgy Materials
+  [PARTICLE_TYPES.ULTRAPURE_SILICON]: {
+    size: 80,
+    name: 'Ultrapure Silicon',
+    formula: 'Si (9N)',
+    state: 'solid',
+    density: 2.33,
+    meltingPoint: 1414,
+    boilingPoint: 3265,
+    ph: 7.0,
+    iconType: 'crystal',
+    category: 'Semiconductor',
+    source: 'Chemistry',
+    isChemical: true,
+    description: '99.9999999% electronic-grade monocrystalline silicon wafer feedstock refined from silica.'
+  },
+  [PARTICLE_TYPES.N_DOPED_SILICON]: {
+    size: 80,
+    name: 'N-Doped Silicon',
+    formula: 'Si:P',
+    state: 'solid',
+    density: 2.33,
+    meltingPoint: 1414,
+    ph: 7.0,
+    iconType: 'crystal',
+    category: 'Semiconductor',
+    source: 'Chemistry',
+    isChemical: true,
+    description: 'Phosphorus-doped donor silicon carrying excess conduction-band electrons for NMOS logic.'
+  },
+  [PARTICLE_TYPES.P_DOPED_SILICON]: {
+    size: 80,
+    name: 'P-Doped Silicon',
+    formula: 'Si:B',
+    state: 'solid',
+    density: 2.33,
+    meltingPoint: 1414,
+    ph: 7.0,
+    iconType: 'crystal',
+    category: 'Semiconductor',
+    source: 'Chemistry',
+    isChemical: true,
+    description: 'Boron-doped acceptor silicon carrying positive electron holes for CMOS P-N junctions.'
+  },
+  [PARTICLE_TYPES.REFINED_COPPER]: {
+    size: 80,
+    name: 'Refined Copper',
+    formula: 'Cu (4N)',
+    state: 'solid',
+    density: 8.96,
+    meltingPoint: 1085,
+    ph: 7.0,
+    iconType: 'bar',
+    category: 'Semiconductor',
+    source: 'Chemistry',
+    isChemical: true,
+    description: 'Electro-refined 99.99% oxygen-free copper interconnect metal for low-resistance microcircuit traces.'
+  },
 };
 
 export const CODEX_PARTICLES_BY_CATEGORY = [

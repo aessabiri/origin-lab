@@ -67,7 +67,7 @@ const LAB_ITEMS = STARSHIP_DECKS.map((deck) => ({
 }));
 
 const UTILITY_ITEMS = [
-  { id: 'progress', label: 'Progress', Icon: BarChart3, color: '#fbbf24' },
+  { id: 'goals', label: 'Log', Icon: BarChart3, color: '#fbbf24' },
   { id: 'tutorials', label: 'Academy', Icon: GraduationCap, color: '#f59e0b' }
 ];
 

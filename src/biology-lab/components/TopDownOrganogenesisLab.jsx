@@ -266,7 +266,6 @@ const TopDownOrganogenesisLab = ({
                 );
             }}
             onNextStage={() => setActiveStage('organelle')}
-            onOpenCustomSequencer={onNavigateMode ? () => onNavigateMode('folding') : undefined}
           />
         ) : activeStage === 'organelle' ? (
           <StageBioreactorStudio
