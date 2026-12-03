@@ -6,6 +6,7 @@ import { useInventory } from '../store/inventory.js';
 import { useProgressionStore } from '../store/progressionStore.js';
 import { usePlanetaryStore } from '../store/planetaryStore.js';
 import { useAnatomyStore } from '../anatomy-lab/store.js';
+import { useModuleSaveStore } from '../core/bridge/moduleSaveStore';
 
 export const resetAllOriginStores = () => {
   try { useInventory.getState().resetUniverse?.(); } catch (e) {}
@@ -16,6 +17,7 @@ export const resetAllOriginStores = () => {
   try { useProgressionStore.getState().resetProgression?.(); } catch (e) {}
   try { usePlanetaryStore.getState().resetPlanet?.(); } catch (e) {}
   try { useAnatomyStore.getState().resetSkeleton?.(); } catch (e) {}
+  try { useModuleSaveStore.getState().resetAllModuleSaves?.(); } catch (e) {}
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('originlab_organ_progress_v1');

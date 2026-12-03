@@ -43,6 +43,7 @@ export const useStore = create(
       targetPlanet: { ...DEFAULT_TARGET_PLANET },
       isDeckMapOpen: false,
       isBirthModalOpen: false,
+      isCreditsModalOpen: false,
       activeTransitDeck: null,
       isNavCollapsed: false,
       introComplete: true, // Bypass intro screen
@@ -53,6 +54,7 @@ export const useStore = create(
       toggleNav: () => set((state) => ({ isNavCollapsed: !state.isNavCollapsed })),
       setIsDeckMapOpen: (isDeckMapOpen) => set({ isDeckMapOpen: Boolean(isDeckMapOpen) }),
       setIsBirthModalOpen: (isBirthModalOpen) => set({ isBirthModalOpen: Boolean(isBirthModalOpen) }),
+      setIsCreditsModalOpen: (isCreditsModalOpen) => set({ isCreditsModalOpen: Boolean(isCreditsModalOpen) }),
       setTargetPlanet: (targetPlanet) =>
         set((state) => ({
           targetPlanet: { ...state.targetPlanet, ...(targetPlanet || {}) },
@@ -138,6 +140,7 @@ export const useStore = create(
           targetPlanet: { ...DEFAULT_TARGET_PLANET },
           isDeckMapOpen: false,
           isBirthModalOpen: false,
+          isCreditsModalOpen: false,
           activeTransitDeck: null,
           universeMilestones: {
             galaxyFormed: false,

@@ -11,7 +11,8 @@ import {
   Unlock,
   Lock,
   RotateCcw,
-  Rocket
+  Rocket,
+  Scale
 } from 'lucide-react';
 import { useStore } from '../store';
 import { usePlanetaryStore } from '../store/planetaryStore';
@@ -266,6 +267,14 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
             }
           >
             {isSandboxMode ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+          </button>
+
+          <button
+            onClick={() => useStore.getState().setIsCreditsModalOpen(true)}
+            className="w-12 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-cyan-300 bg-white/5 hover:bg-cyan-500/15 border border-transparent hover:border-cyan-400/35 transition-all cursor-pointer"
+            title="Scientific Credits & Open-Source Licenses"
+          >
+            <Scale className="w-3.5 h-3.5" />
           </button>
 
           <button

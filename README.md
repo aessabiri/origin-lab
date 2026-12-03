@@ -1,61 +1,65 @@
-# 🌌 Origin Lab — The Cosmic Architect & 206-Bone Demiurge Sandbox
+# 🌌 Origin Lab — Reclaiming Deep Science Through From-Scratch 3D Simulation
 
-**Origin Lab** is an interactive, multi-scale scientific simulation game. You act as the **Cosmic Architect (Demiurge)**: engineering human macro-anatomy in 3D, compiling it into a synthetic genetic seed, and deploying it into primordial Earth while a **living universe evolves in the background**.
+> **The Antidote to AI Cognitive Debt:** In an era of instant AI answers, learners get polished outputs without ever building the mental models required to recreate or debug the underlying systems. **Origin Lab** is an open-core, multi-scale 3D scientific game and **modular simulation hub** where knowledge is earned by building reality from first principles—from quarks and Arrhenius chemistry to 3D protein folding, a 206-bone human rig, planetary evolution, and community-engineered disciplines.
 
 ---
 
-## 🧭 The 6 Core Pillars
+## 🧭 Architecture: 6 Core Pillars + Open Modular Payload Hub
 
 ```mermaid
 flowchart LR
-    U["🌌 Living Background Universe\n(Big Bang ➔ Supernovae ➔ Earth)"] -.->|Element Nucleosynthesis\nH, C, N, O, Ca, P, Fe| L["🧪 Labs (Physics, Chem, Bio)"]
-    A["🦴 3D Anatomy Constructor\n(206-Bone Human Scaffold)"] -->|Genomic Compilation| S["🌱 Primordial Seed (LUCA)\n(Encoded Morphogenetic Blueprint)"]
-    S -->|Panspermia Inoculation| E["🌍 Planetary Evolution\n(Hadean ➔ Anthropocene)"]
-    E -->|Unfolds Blueprint| C["👁️ Sentience Awakens\n(Self-Aware Observer)"]
-    C -->|Cosmic Ouroboros| U
+    U["🌌 Living Background Universe\n(3D Starship Cockpit • 6 GLSL Epochs)"] -.->|Nucleosynthesis\nH, C, N, O, Si, Cu, Ca, P, Fe| L["🧪 Core Labs\n(Particle • Chemistry • Biology)"]
+    L -->|5-Stop Organogenesis| A["🦴 206-Bone Anatomy Lab\n(Macro-Architect & Genome Compiler)"]
+    A -->|Panspermia Seed| E["🌍 Planetary Evolution\n(Hadean ➔ Anthropocene)"]
+    L -.->|ModuleBridgeProps SDK| M["🧩 Community Payload Hub\n(src/modules/ • Electronics, Networking, Quantum)"]
+    M -.->|Verified Artifacts| U
 ```
 
 ---
 
-### 🌌 1. [Cosmos View & 3D Starship Cockpit (`USV Demiurge Ark`)](file:///home/tsylop/protocol/origin-lab/src/universe-simulation/UniverseSimulationView.jsx)
-* **Pure 3D Captain's Bridge ([CockpitSceneBuilder.js](file:///home/tsylop/protocol/origin-lab/src/universe-simulation/CockpitSceneBuilder.js)):** In Cosmos View, 2D top bars and navigation drawers disappear (`Navigation.jsx` / `CosmicCommandBar.jsx` hidden), placing you inside a panoramic glass cockpit (85%+ unobstructed canopy view, slim wide A-pillars, translucent smoked-glass MFD screens, 6 floating 3D holograms, 3D warp throttle lever, and 10 physical raycasted 3D buttons launching full-screen labs with camera dolly-in).
-* **6 Overhauled GLSL Epochs:**
-  1. **Big Bang Meta-Void (`BIG_BANG`):** Non-Euclidean hyper-lattice void & Black Horizon sphere opening a raymarched **Mandelbulb Quantum Nexus**; user-pulsed symmetry breaking detonates `36,000` relativistic jet/expansion particles, blackbody fireball core, and Fresnel spacetime shockwaves before boarding the Starship Cockpit.
-  2. **Quark-Gluon Plasma (`PLASMA`):** Domain-warped QCD filaments & BAO caustics, `32,000` toroidal MHD vortex particles, Baryogenesis core, and `12` volumetric QCD Hadronization confinement bubbles (`RGB` quarks).
-  3. **Stellar Dawn (`STELLAR_DAWN`):** `3,000` JWST diffraction-spiked stars and **7 Hero Pop III Blue Hypergiants** with swirling H/He accretion disks, crossed collimated Herbig-Haro plasma jets, and smooth Fresnel Strömgren reionization shells.
-  4. **Galaxy Accretion (`GALAXY_FORMATION`):** Differential 4-arm spiral galaxy around an AGN Supermassive Black Hole shadow, photon ring, Doppler accretion disk, and quasar jets (`GalaxyWorker.ts`).
-  5. **Solar System & Supernovae (`SOLAR_SYSTEM`):** Planetary orbital dynamics unlocking **Calcium, Phosphorus, and Iron**.
-  6. **Habitable Earth (`EARTH`):** Magma ocean cooling, volatile outgassing, and Panspermia inoculation target.
+### 🌌 1. Cosmos View & 3D Starship Cockpit (`USV Demiurge Ark`)
+* **Panoramic 3D Captain's Bridge ([CockpitSceneBuilder.js](src/universe-simulation/CockpitSceneBuilder.js)):** 85%+ unobstructed canopy view, translucent smoked-glass MFD wings, 6 floating 3D holograms, 3D warp throttle lever, 10 physical raycasted 3D buttons, and an unobtrusive top-right Guided Objective + Payload Hub pill for 1-tap navigation on desktop & mobile.
+* **6 Custom GLSL Cosmic Epochs:** `BIG_BANG` (Meta-Void & Mandelbulb Nexus with GPU-safe 36k relativistic detonation) → `PLASMA` (QCD filaments & 12 Hadron confinement bubbles) → `STELLAR_DAWN` (JWST Pop III hypergiants & Herbig-Haro jets) → `GALAXY_FORMATION` (AGN SMBH + Web Worker 4-arm spiral) → `SOLAR_SYSTEM` (Supernova nucleosynthesis) → `EARTH`.
 
-### ⚛️ 2. [Particle Lab](file:///home/tsylop/protocol/origin-lab/src/particle-lab/ParticleLab.jsx) (Subatomic Physics)
-* HTML5 Canvas engine with Coulomb forces, strong nuclear binding, and radioactive decay cascades.
-* Fuse Quarks $\to$ Nucleons $\to$ Complete Periodic Table (118 elements).
-* Assemble foundational organic molecules: Nucleotides, Amino Acids, and DNA/RNA backbones.
+### ⚛️ 2. Particle Lab (`src/particle-lab/`)
+* HTML5 Canvas subatomic physics with Coulomb forces, strong nuclear binding, and decay cascades.
+* Fuse Quarks $\to$ Nucleons $\to$ Complete 118-element Periodic Table and foundational organic monomers.
 
-### ⚗️ 3. [Chemistry Lab](file:///home/tsylop/protocol/origin-lab/src/chemistry-lab/ChemistryApp.jsx) (Thermodynamics & Kinetics)
-* Tick-based Arrhenius chemical kinetics with $\Delta H$, $\Delta G$, and dynamic pH titrations.
-* Modular glassware: Autoclaves, Condensers, Distillation Columns, and Bunsen burners.
-* Synthesize prebiotic compounds: Strecker glycine, Formose sugars, and lipid micelles.
+### ⚗️ 3. Chemistry Lab (`src/chemistry-lab/`)
+* Tick-based Arrhenius kinetics ($\Delta H$, $\Delta G$, dynamic pH titrations) and modular glassware (Autoclaves, Condensers, Distillation Columns, Miller-Urey Spark Chamber).
+* Synthesize prebiotic compounds (Strecker glycine, Formose sugars, phospholipids) and refine industrial feedstocks (Silicon, Copper) for community engineering modules.
 
-### 🧫 4. [Biology Lab & 5-Stop Bio-Assembly](file:///home/tsylop/protocol/origin-lab/src/biology-lab/BiologyApp.jsx)
-* **5-Stop Unified Assembly:** Proteins & B-DNA (`InstancedMesh`) → Cryo-EM Organelles → Living Cell (`StageBioreactorStudio.jsx`) → Tissue & ECM (`BoneOssificationStudio.jsx`) → Human Organs (`OrganIncubatorChamber.jsx`), with GLSL Molecular Impostors (`molecularImpostorEngine.js`).
-* **64-Codon Genetic Studio & 3D Protein Folding:** $5' \to 3'$ DNA transcription $\to$ mRNA translation $\to$ real-time WebGL secondary ribbons, Ramachandran $(\phi,\psi)$ fold purity, and $\Delta G$ thermodynamic telemetry (`ProteinSynthesisStudio.jsx`).
+### 🧫 4. Biology Lab & 5-Stop Bio-Assembly (`src/biology-lab/`)
+* **5-Stop Unified Organogenesis:** Proteins & B-DNA (`InstancedMesh`) → Cryo-EM Organelles (RCSB PDB) → Living Cell → Tissue & ECM → Human Organs, rendered with GLSL molecular impostors.
+* **64-Codon Genetic Studio & AlphaFold DB 3D Folding:** $5' \to 3'$ transcription $\to$ translation $\to$ real-time WebGL secondary ribbons, Ramachandran $(\phi,\psi)$ fold purity, and $\Delta G$ telemetry.
 
-### 🦴 5. [206-Bone Anatomy Lab](file:///home/tsylop/protocol/origin-lab/src/anatomy-lab/AnatomyLab.jsx) (The Macro-Architect)
-* **Full Granular Human Assembly:** Pick up and snap all **206 individual human bones** (80 Axial, 126 Appendicular) with Latin nomenclature and landmark coordinates.
-* **Bio → Anatomy Drag-and-Snap:** Drop Stop-5 fabricated organs into anatomical zones, inspect 4 clinical layers, calibrate closed-chain posture kinematics, and compile the certified LUCA blueprint (`GenomicCompileModal.jsx`).
+### 🦴 5. 206-Bone Anatomy Lab (`src/anatomy-lab/`)
+* Granular assembly of all **206 human bones** (80 Axial, 126 Appendicular) with clinical LUMC CT osteology, Bio → Anatomy organ drag-and-snap, 4 clinical layers, closed-chain posture kinematics, and LUCA Genomic Seed compilation.
 
-### 🌍 6. [Planetary Evolution & Human Awakening](file:///home/tsylop/protocol/origin-lab/src/components/PlanetaryView.jsx)
-* Deploy your engineered **Panspermia Seed (LUCA)** into Earth's primordial oceans, explore the **Cambrian Morphogenesis Lab**, and guide evolution through extinctions until `DEMIURGE-SAPIENS-001` awakens (`HumanBirthAwakeningModal.jsx`).
+### 🌍 6. Planetary Evolution & Human Awakening (`src/components/PlanetaryView.jsx`)
+* Inoculate primordial oceans with your engineered LUCA seed, navigate mass extinctions and the Cambrian Morphogenesis Lab, and awaken `DEMIURGE-SAPIENS-001` to permanently unlock Sovereign Science Sandbox mode.
 
 ---
 
-## 🛠️ Tech Stack & Performance
+## 🧩 Open-Core Community Module Hub (`src/core/bridge/` & `src/modules/`)
 
-* **Core:** React 18 + Vite (`npm run build` in `5.67s`, `vendor-three` slimmed `-51.9%` to `546.23 kB` / `139.38 kB` gzip via R3F/Drei elimination).
-* **3D & Shaders:** Raw Three.js + WebGL custom GLSL shaders + depth-cleared `CockpitRig` bridge pass.
-* **State Management:** Zustand (`useStore`, `useInventory`, `useCosmicClockStore`, `usePlanetaryStore`, `useProgressionStore`, `modeSyncRegistry.js`).
-* **Automated Tests:** Vitest (`43` test suites, `220` unit & integration tests, `100%` green) + headless Chromium WebGL verification (`0` shader/console errors).
+Origin Lab is designed as a **compile-time modular scientific platform** (Monorepo PR architecture). Contributors can build self-contained, playable discipline workbenches—such as an **Electronics & Starship CPU Lab** (Silicon + Copper $\to$ Transistors $\to$ Logic Gates $\to$ ALU), **3D Networking / Cisco CLI Vault**, or **Quantum Cryptography (BB84)**—that plug directly into the shared Universal Ledger and Cosmic Clock without touching core engine code:
+
+* **Typed Core Bridge SDK (`src/core/bridge/`):** Exposes `OriginModuleManifest` (`manifest.ts`) and sandboxed `ModuleBridgeProps` (`bridge.ledger`, `bridge.clock`, `bridge.mode`, `bridge.audio`, `bridge.save`) with strict `<moduleId>.*` artifact namespacing and automatic unmount subscription disposal.
+* **Payload Expansion Bay (`StarshipDeckMapModal.jsx` & `CommunityModuleHost.jsx`):** Community modules mount dynamically at `module:<id>` behind isolated ErrorBoundaries while keeping the 6 core Starship Hull Decks and 10 physical 3D Cockpit buttons untouched.
+* **Resilient `.origin.json` Saves (`src/utils/timeCapsule.js`):** Namespaced `modules` envelope with schema migrations and graceful unknown-module fallback.
+* **Reference Starter Template (`src/modules/_template/`):** Includes a live, playable **Silicon Logic Bench (1-Bit Half-Adder)** proving the full Bridge contract end-to-end.
+
+👉 Read [`docs/COMMUNITY_HUB_ARCHITECTURE.md`](docs/COMMUNITY_HUB_ARCHITECTURE.md) and [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) to build your own module.
+
+---
+
+## 🛠️ Tech Stack & Engineering Discipline
+
+* **Core:** React 18 + Vite + Tailwind CSS + Zustand (Swiss-OLED dark HUD).
+* **3D & Shaders:** **Raw Three.js only** + custom GLSL shaders + Web Workers (`GalaxyWorker.ts`) + Draco-compressed cryo-EM/medical GLBs (`vendor-three` slimmed to ~`139 kB` gzip).
+* **Automated Verification:** Vitest (`44` test suites, `227` unit, integration & module-contract tests, `100%` green) + GitHub Actions CI (`.github/workflows/ci.yml`).
+* **Open Science & IP Hygiene:** Verified attributions for EMBL-EBI AlphaFold DB (`CC-BY-4.0`), RCSB PDB (`CC0 1.0`), LUMC AnatomyTOOL, BodyParts3D, and Z-Anatomy (`CC-BY-SA 4.0`) in [`CREDITS.md`](CREDITS.md) and the in-app Credits modal.
 
 ---
 
@@ -63,12 +67,13 @@ flowchart LR
 
 | Document | Focus |
 | :--- | :--- |
-| [STARSHIP_3D_COCKPIT_PLAN.md](file:///home/tsylop/protocol/origin-lab/STARSHIP_3D_COCKPIT_PLAN.md) | 3D Starship Cockpit spec, 6-epoch overhaul, hand-off & DevOps backlog |
-| [ROADMAP.md](file:///home/tsylop/protocol/origin-lab/ROADMAP.md) | Phases 1–8 engineering & DevOps roadmap |
-| [3droadmap.md](file:///home/tsylop/protocol/origin-lab/3droadmap.md) | WebGL pipelines, depth-cleared cockpit pass & `InstancedMesh` architecture |
-| [CODE_QUALITY.md](file:///home/tsylop/protocol/origin-lab/CODE_QUALITY.md) | VRAM disposal, fill-rate guards, JSDOM safety & build invariants |
-| [gemini.md](file:///home/tsylop/protocol/origin-lab/gemini.md) | AI Lead Architect context, store topology & 6-pillar summary |
-| [outdated ideas/README.md](file:///home/tsylop/protocol/origin-lab/outdated%20ideas/README.md) | Archive of superseded proposals, sprint plans & early drafts |
+| [docs/COMMUNITY_HUB_ARCHITECTURE.md](docs/COMMUNITY_HUB_ARCHITECTURE.md) | Modular hub vision, `OriginModuleManifest`, `ModuleBridgeProps` SDK & guardrails |
+| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | 5-step contributor & Community Module Builder guide |
+| [CREDITS.md](CREDITS.md) | Scientific datasets, 3D anatomy attributions & open-source license audit |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Phases 1–8 engineering, Cockpit, Modular Hub & DevOps roadmap |
+| [docs/STARSHIP_3D_COCKPIT_PLAN.md](docs/STARSHIP_3D_COCKPIT_PLAN.md) | 3D Starship Cockpit spec & 6-epoch GLSL overhaul |
+| [docs/CODE_QUALITY.md](docs/CODE_QUALITY.md) | VRAM disposal, fill-rate guards, Raw Three.js invariant & build budgets |
+| [docs/README.md](docs/README.md) | Full documentation index (including lab guides & `docs/archive/`) |
 
 ---
 
@@ -81,7 +86,7 @@ npm install
 # 2. Start development server
 npm run dev
 
-# 3. Run automated test suite
+# 3. Run automated test & module contract suite
 npm test -- --run
 
 # 4. Build production bundle

@@ -5,6 +5,8 @@ import { useAnatomyStore } from '../anatomy-lab/store';
 import { useBioStore } from '../biology-lab/store';
 import { useProgressionStore } from '../store/progressionStore';
 import { useStore } from '../store';
+import { useModuleSaveStore } from '../core/bridge/moduleSaveStore';
+import { getRegisteredManifestMap } from '../core/bridge/moduleRegistry';
 
 export const TIME_CAPSULE_VERSION = '2.0.0-argon';
 
@@ -40,6 +42,7 @@ export function createTimeCapsuleSnapshot(label = 'Origin Lab Argon Snapshot') {
     inventory: {
       elements: inventoryState.elements,
       compounds: inventoryState.compounds,
+      artifacts: inventoryState.artifacts || {},
       discoveredItems: inventoryState.discoveredItems,
       transactionHistory: (inventoryState.transactionHistory || []).slice(-100)
     },
@@ -86,7 +89,8 @@ export function createTimeCapsuleSnapshot(label = 'Origin Lab Argon Snapshot') {
     progression: {
       completedStages: progressionState.completedStages,
       unlockedStages: progressionState.unlockedStages
-    }
+    },
+    modules: useModuleSaveStore.getState().getSerializedModules()
   };
 }
 
@@ -130,6 +134,7 @@ export function restoreTimeCapsuleSnapshot(payload) {
     useInventory.setState((state) => ({
       elements: { ...state.elements, ...(data.inventory.elements || {}) },
       compounds: { ...state.compounds, ...(data.inventory.compounds || {}) },
+      artifacts: { ...(state.artifacts || {}), ...(data.inventory.artifacts || {}) },
       discoveredItems: Array.isArray(data.inventory.discoveredItems)
         ? data.inventory.discoveredItems
         : state.discoveredItems
@@ -220,6 +225,12 @@ export function restoreTimeCapsuleSnapshot(payload) {
       completedStages: data.progression.completedStages || state.completedStages,
       unlockedStages: data.progression.unlockedStages || state.unlockedStages
     }));
+  }
+
+  if (data.modules && typeof data.modules === 'object') {
+    useModuleSaveStore
+      .getState()
+      .hydrateSerializedModules(data.modules, getRegisteredManifestMap());
   }
 
   return data;

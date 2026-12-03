@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { X, Compass, Lock, Unlock, Sparkles, Navigation as NavIcon } from 'lucide-react';
+import { X, Compass, Lock, Unlock, Sparkles, Navigation as NavIcon, Puzzle, Scale } from 'lucide-react';
 import { useStore } from '../store.js';
 import { useCosmicClockStore, formatCosmicAge } from '../store/cosmicClockStore.js';
 import { useInventory } from '../store/inventory.js';
@@ -7,6 +7,7 @@ import { useBioStore } from '../biology-lab/store.js';
 import { useAnatomyStore, computeSystemicHomeostasis } from '../anatomy-lab/store.js';
 import { usePlanetaryStore } from '../store/planetaryStore.js';
 import { STARSHIP_DECKS, computeNextStarshipObjective } from '../constants/starshipDecks.js';
+import { getRegisteredModules, checkModulePrerequisites } from '../core/bridge/moduleRegistry';
 
 /**
  * Interactive USV Demiurge Ark Starship Cutaway Schematic Modal.
@@ -24,6 +25,9 @@ const StarshipDeckMapModal = () => {
   const campaignCompleted = useStore((s) => s.campaignCompleted);
   const targetPlanet = useStore((s) => s.targetPlanet);
   const setIsBirthModalOpen = useStore((s) => s.setIsBirthModalOpen);
+  const setIsCreditsModalOpen = useStore((s) => s.setIsCreditsModalOpen);
+
+  const registeredModules = useMemo(() => getRegisteredModules(), []);
 
   const cosmicAgeYears = useCosmicClockStore((s) => s.cosmicAgeYears);
   const compiledGenome = useCosmicClockStore((s) => s.compiledGenome);
@@ -197,6 +201,19 @@ const StarshipDeckMapModal = () => {
 
             <button
               type="button"
+              onClick={() => {
+                setIsDeckMapOpen(false);
+                setIsCreditsModalOpen(true);
+              }}
+              className="px-3 py-2 rounded-xl bg-white/5 hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/40 text-[10px] font-bold uppercase text-slate-300 hover:text-cyan-200 flex items-center gap-1.5 cursor-pointer transition-all"
+              title="Scientific Credits & Open-Source Licenses"
+            >
+              <Scale className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Credits</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsDeckMapOpen(false)}
               className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
               aria-label="Close Starship Map"
@@ -357,6 +374,86 @@ const StarshipDeckMapModal = () => {
               </button>
             );
           })}
+        </div>
+
+        {/* Payload Expansion Bay: Community & SDK Modules */}
+        <div className="rounded-2xl bg-[#060c19] border border-cyan-500/25 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Puzzle className="w-4 h-4 text-cyan-400" />
+              <div>
+                <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-cyan-400">
+                  PAYLOAD EXPANSION BAY // OPEN MODULE HUB (src/modules/)
+                </div>
+                <div className="text-xs font-bold text-white">
+                  Community &amp; Discipline Extension Workbenches
+                </div>
+              </div>
+            </div>
+            <span className="text-[9px] px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-bold uppercase">
+              SDK Contract v1.0 • Monorepo PR Architecture
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {registeredModules.map((mod) => {
+              const prereq = checkModulePrerequisites(mod, {
+                inventoryState: { elements, compounds },
+                simulationMode,
+              });
+              const isModuleActive = currentView === `module:${mod.id}`;
+              return (
+                <div
+                  key={mod.id}
+                  className={`p-3.5 rounded-xl border flex flex-col gap-2 ${
+                    isModuleActive
+                      ? 'bg-[#0b162a] border-cyan-400'
+                      : 'bg-[#080f1e] border-white/10'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base">{mod.badge}</span>
+                      <div>
+                        <div className="text-[9px] uppercase font-bold tracking-wider" style={{ color: mod.color }}>
+                          {mod.discipline} {mod.isTemplate ? '• SDK TEMPLATE' : `• v${mod.version}`}
+                        </div>
+                        <div className="text-xs font-black text-white">{mod.name}</div>
+                      </div>
+                    </div>
+                    <span
+                      className={`text-[9px] px-2 py-0.5 rounded-full border font-bold uppercase ${
+                        prereq.unlocked
+                          ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                          : 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+                      }`}
+                    >
+                      {prereq.unlocked ? 'Ready' : 'Needs Feedstock'}
+                    </span>
+                  </div>
+
+                  <p className="text-[10.5px] font-sans text-slate-400 leading-snug">
+                    {mod.description}
+                  </p>
+
+                  <div className="mt-auto pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                    <span className="text-[9px] text-slate-400 truncate">
+                      {prereq.unlocked
+                        ? `Outputs: ${mod.outputs.artifacts.join(', ')}`
+                        : `Requires: ${prereq.missingResources.map((r) => `${r.required} ${r.type}`).join(', ')}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleTransit(`module:${mod.id}`)}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-all"
+                    >
+                      Launch Workbench →
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Bottom Guided Next-Action Pill Footer */}

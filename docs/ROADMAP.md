@@ -75,10 +75,16 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 ---
 
 ## 🟢 Phase 7: Cosmos-Only Interactive 3D Starship Cockpit & 6-Epoch Visual/GPU Overhaul (2026-11-19)
-*Status: Completed & Verified ✅ (43/43 test files, 220/220 tests passing, Vite build in 5.67s, Chromium WebGL 0 errors — See [STARSHIP_3D_COCKPIT_PLAN.md](file:///home/tsylop/protocol/origin-lab/STARSHIP_3D_COCKPIT_PLAN.md))*
+*Status: Completed & Verified ✅ (43/43 test files, 220/220 tests passing, Vite build in 5.67s, Chromium WebGL 0 errors — See [STARSHIP_3D_COCKPIT_PLAN.md](./STARSHIP_3D_COCKPIT_PLAN.md))*
 - [x] **Pre-Spacetime Meta-Void, GPU Freeze Fix & Big Bang Redo (`BigBangStage.ts`, `BigBangShaders.ts`):** Eliminated 100% GPU / ≤1 FPS explosion spike by capping `gl_PointSize` (`clamp(..., 1.5, 8.5)`), hiding the raymarched `multiverseSphere` (`48x48` single-sided `FrontSide`/`BackSide`) and `voidSkybox` upon detonation, and optimizing the Mandelbulb/void FBM shaders; replaced `250k` sprites with `36k` relativistic jet/expansion particles, a blackbody `fireballCore`, 4-ray diffraction `singularityFlare`, and smooth Fresnel `metricWaves` leading to `onArkEmergenceReady` at `4.2s`.
 - [x] **Epochs 1–3 Visual & Physics Overhaul (`PlasmaStage.ts`, `PlasmaShaders.ts`, `StellarDawnStage.ts`, `GalaxyStage.ts`):** Rebuilt Quark-Gluon Plasma with domain-warped QCD filaments, BAO interference caustics, `32k` toroidal MHD vortex particles, a central Baryogenesis annihilation core, and `12` volumetric QCD Hadronization confinement triads (`RGB` quarks inside Fresnel bubbles); upgraded Stellar Dawn with JWST 4-point diffraction stars (`3k`), swirling H/He protostellar accretion disks, crossed collimated Gaussian Herbig-Haro plasma jets, and smooth Fresnel Strömgren reionization shells; built AGN SMBH + Doppler disk + 4-arm spiral galaxy.
 - [x] **High-Visibility Panoramic Glass Starship Cockpit (`CockpitSceneBuilder.js`, `SimulationManager.ts`, `UniverseSimulationView.jsx`):** Depth-cleared 3D Captain's Bridge featuring slim wide A-pillars (`±1.44`, width `0.072`), raised canopy arch (`y = 0.9`), lowered slim trays & translucent smoked-glass MFD panels (`opacity: 0.72`) inspired by *Elite Dangerous* / *Star Citizen* for 85%+ sky visibility, peripheral diegetic horizon/pitch ticks + hex shielding on canopy quartz glass, 6 floating 3D holograms, and 10 physical raycasted 3D buttons (5 lab launchers with console dolly + 5 Bridge astrogation controls).
+
+## 🟢 Phase 7.5: Open-Core Community Module Hub (Phase 1 SDK), IP Hygiene & Repo Polish (2026-12-03)
+*Status: Completed ✅ (See [COMMUNITY_HUB_ARCHITECTURE.md](./COMMUNITY_HUB_ARCHITECTURE.md) & [CREDITS.md](../CREDITS.md))*
+- [x] **Typed Core Bridge SDK (`src/core/bridge/`):** `OriginModuleManifest`, sandboxed `createModuleBridge()` with strict `<moduleId>.*` artifact isolation, dual-mode `hasUnlocked` / `consumeStock`, and automatic unmount listener disposal.
+- [x] **Payload Expansion Bay & Reference Template (`src/modules/_template/`):** `CommunityModuleHost.jsx`, Payload Bay panel in `StarshipDeckMapModal.jsx`, `Silicon Logic Bench` 1-bit Half-Adder starter module, and resilient `modules` save namespace in `timeCapsule.js` (`2.0.0-argon`).
+- [x] **IP Attribution & Repo Hygiene:** Added `CREDITS.md` + in-app `CreditsModal.jsx`, pruned unused 11 MB `public/big_bang.mp4` + `build_log.txt`, organized docs into `docs/`, and added GitHub Actions CI (`.github/workflows/ci.yml`).
 
 ## 🔵 Phase 8: Next DevOps & Production Engineering Roadmap
 *Status: Planned 📋*
@@ -89,4 +95,4 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 
 ---
 
-> **Archived Documentation:** Historical pre-cockpit sprint plans, proposals, and early vision drafts have been moved to [`outdated ideas/`](file:///home/tsylop/protocol/origin-lab/outdated%20ideas/README.md).
+> **Archived Documentation:** Historical pre-cockpit sprint plans, proposals, and early vision drafts have been moved to [`docs/archive/README.md`](./archive/README.md).

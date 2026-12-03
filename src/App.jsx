@@ -10,6 +10,8 @@ import StarshipTransitOverlay from './components/StarshipTransitOverlay.jsx';
 // Route-level code-splitting: Heavy 3D and simulation views + modals loaded on-demand
 const StarshipDeckMapModal = lazy(() => import('./components/StarshipDeckMapModal.jsx'));
 const HumanBirthAwakeningModal = lazy(() => import('./components/HumanBirthAwakeningModal.jsx'));
+const CreditsModal = lazy(() => import('./components/CreditsModal.jsx'));
+const CommunityModuleHost = lazy(() => import('./components/CommunityModuleHost.jsx'));
 const ParticleLab = lazy(() => import('./particle-lab/ParticleLab.jsx'));
 const ChemistryApp = lazy(() => import('./chemistry-lab/ChemistryApp.jsx'));
 const BiologyApp = lazy(() => import('./biology-lab/BiologyApp.jsx'));
@@ -74,6 +76,9 @@ const App = () => {
             {currentView === 'anatomy' && <AnatomyLab />}
             {(currentView === 'universe' || currentView === 'universe_v2') && <Universe />}
             {currentView === 'tutorials' && <Tutorials />}
+            {typeof currentView === 'string' && currentView.startsWith('module:') && (
+              <CommunityModuleHost moduleId={currentView.slice(7)} />
+            )}
           </Suspense>
 
           {/* Prominent Starship Cockpit Quick-Return Button inside all Lab Views */}
@@ -103,6 +108,7 @@ const App = () => {
       <Suspense fallback={null}>
         <StarshipDeckMapModal />
         <HumanBirthAwakeningModal />
+        <CreditsModal />
       </Suspense>
 
       {message && (

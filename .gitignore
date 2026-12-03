@@ -28,3 +28,13 @@ yarn-error.log*
 .vite/
 .vitest/
 results.json
+
+# Logs & Build Artifacts
+build_log.txt
+*.log
+
+# Private Strategy, Funding & Advisor Notes (Local Only — Never Commit)
+chat.pdf
+origin_lab_bielefeld_pitch_team_funding_strategy.md
+docs/private/
+

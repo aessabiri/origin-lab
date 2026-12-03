@@ -23,6 +23,9 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
 | **Anatomy Store** | `src/anatomy-lab/store.js` | 206 assembled bones, 4 layers, posture parameters, purity/density scores, and vitals. |
 | **Planetary Store** | `src/store/planetaryStore.js` | Earth geological epochs, ocean chemistry, and cladogram evolution. |
 | **Progression Store** | `src/store/progressionStore.js` | XP, levels, and cosmic milestones (e.g. `cosmic_ouroboros`). |
+| **Core Module Bridge** | `src/core/bridge/` | Sandboxed `ModuleBridgeProps` SDK, manifest validation, Payload Expansion Bay registry & `moduleSaveStore.ts`. |
+
+> **Documentation:** All engineering roadmaps, lab specs, and the Open Modular Hub architecture live in [`docs/`](./docs/README.md). Scientific dataset & 3D mesh attributions live in [`CREDITS.md`](./CREDITS.md).
 
 ---
 

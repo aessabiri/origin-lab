@@ -454,6 +454,49 @@ const UniverseSimulationView = () => {
         </div>
       )}
 
+      {/* Unobtrusive Top-Right Guided Objective & Payload Bay HUD Pill (First-10-Seconds / Mobile UX) */}
+      {currentEpoch !== Epoch.BIG_BANG && (
+        <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5 pointer-events-auto max-w-[calc(100vw-1.5rem)]">
+          <button
+            type="button"
+            onClick={() => {
+              if (nextObjective.isReadyForBirth || nextObjective.isCampaignComplete) {
+                setIsBirthModalOpen(true);
+              } else {
+                setCurrentView(nextObjective.deckId);
+              }
+            }}
+            title={nextObjective.detail}
+            className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-[#0a162e]/95 border border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.22)] backdrop-blur-xl flex items-center gap-1.5 text-[10px] font-mono font-bold text-cyan-100 cursor-pointer transition-all max-w-[230px] sm:max-w-[320px]"
+          >
+            <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[9px] shrink-0">
+              {nextObjective.isCampaignComplete ? '✓' : `${nextObjective.stepIndex}/10`}
+            </span>
+            <span className="truncate">{nextObjective.title}</span>
+            <span className="text-cyan-300 shrink-0">→</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => useStore.getState().setIsDeckMapOpen(true)}
+            title="Open Starship Decks & Community Expansion Modules"
+            className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400/50 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-slate-200 hover:text-white cursor-pointer transition-all shrink-0"
+          >
+            🚀 Decks
+          </button>
+
+          <button
+            type="button"
+            onClick={() => useStore.getState().setIsCreditsModalOpen(true)}
+            title="Scientific Credits & Open-Source Licenses"
+            aria-label="Scientific Credits and Open Licenses"
+            className="px-2 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400/50 backdrop-blur-xl text-[10px] font-mono font-bold text-slate-300 hover:text-cyan-200 cursor-pointer transition-all shrink-0"
+          >
+            ⚖️
+          </button>
+        </div>
+      )}
+
       {/* Icon-Centric Minimal Floating Badge when hovering a 3D Cockpit button or screen icon */}
       {currentEpoch !== Epoch.BIG_BANG && hoveredCockpitBtn && (
         <div className="absolute bottom-[32%] left-1/2 -translate-x-1/2 z-30 pointer-events-none px-4 py-1.5 rounded-full bg-[#040916]/85 border border-cyan-400/60 shadow-[0_0_24px_rgba(34,211,238,0.35)] flex items-center gap-2 text-cyan-100 text-xs font-bold tracking-wider uppercase whitespace-nowrap">

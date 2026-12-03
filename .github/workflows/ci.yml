@@ -1,0 +1,45 @@
+name: Origin Lab CI & Module Contract Gate
+
+on:
+  push:
+    branches: [argon, main]
+  pull_request:
+    branches: [argon, main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Vitest unit, integration & module contract suite
+        run: npm test -- --run
+
+      - name: Build production Vite bundle
+        run: npm run build
+
+      - name: Enforce 5 MB module asset budget
+        run: |
+          if [ -d "src/modules" ]; then
+            for dir in src/modules/*/assets; do
+              if [ -d "$dir" ]; then
+                size_kb=$(du -sk "$dir" | cut -f1)
+                echo "Checking module assets budget: $dir (${size_kb} KB)"
+                if [ "$size_kb" -gt 5120 ]; then
+                  echo "::error::Module asset directory $dir exceeds 5 MB (5120 KB) cap (${size_kb} KB)."
+                  exit 1
+                fi
+              fi
+            done
+          fi

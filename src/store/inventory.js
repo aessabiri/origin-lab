@@ -146,6 +146,10 @@ export const useInventory = create(
         dna: 0,
       },
 
+      // --- Community Module Artifacts (Strictly Namespaced: "<moduleId>.<artifact>") ---
+      artifacts: {},
+      artifactMetadata: {},
+
       // --- Universal Codex (Discovery Tracking) ---
       // Set of IDs of all things the player has ever seen/created.
       discoveredItems: [], 
@@ -212,7 +216,7 @@ export const useInventory = create(
 
       // Add a newly discovered or synthesized item
       addResource: (category, type, amount = 1) => set((state) => {
-        const target = state[category];
+        const target = state[category] ?? (category === 'artifacts' ? {} : undefined);
         
         // Also track in Codex
         let newDiscovered = state.discoveredItems;
@@ -235,6 +239,13 @@ export const useInventory = create(
           }
         };
       }),
+
+      setArtifactMetadata: (artifactId, metadata = {}) => set((state) => ({
+        artifactMetadata: {
+          ...(state.artifactMetadata || {}),
+          [artifactId]: metadata
+        }
+      })),
 
       // Consume a resource (returns true if successful, false if insufficient)
       // NOTE: As of Jan 2026, Resources are "Infinite" once unlocked.
@@ -298,6 +309,8 @@ export const useInventory = create(
           glycerol: 0, 'fatty-acid': 0, adenine: 0, ribose: 0, 'nucleotide-a': 0,
           rna: 0, dna: 0,
         },
+        artifacts: {},
+        artifactMetadata: {},
       }),
 
       // Reset for a new Universe
@@ -307,6 +320,8 @@ export const useInventory = create(
         quarks: { up: 0, down: 0, charm: 0, strange: 0, top: 0, bottom: 0 },
         elements: { hydrogen: 0, helium: 0, carbon: 0, nitrogen: 0, oxygen: 0, phosphorus: 0, sulfur: 0, iron: 0 },
         compounds: { water: 0, glucose: 0 },
+        artifacts: {},
+        artifactMetadata: {},
       }),
     }),
     {
