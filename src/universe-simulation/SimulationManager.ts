@@ -38,6 +38,7 @@ export class SimulationManager {
   private epoch: Epoch = Epoch.BIG_BANG;
   private container!: HTMLElement;
   private audio = new AudioManager();
+  private audioListener: THREE.AudioListener | null = null;
   private onUpdateCallback: ((time: number) => void) | null = null;
   private onArkReadyCallback: (() => void) | null = null;
   private cockpitRig!: CockpitRig;
@@ -64,10 +65,6 @@ export class SimulationManager {
 
       this.camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 5000);
       this.camera.position.set(0, 5, 10);
-
-      const listener = new THREE.AudioListener();
-      this.camera.add(listener);
-      this.audio.setListener(listener);
 
       this.sunLight = new THREE.DirectionalLight(0xffffff, 2.0);
       this.sunLight.position.copy(this.globalSunPosition);
@@ -125,6 +122,11 @@ export class SimulationManager {
   }
 
   public initAudio() {
+    if (!this.audioListener && this.camera) {
+      this.audioListener = new THREE.AudioListener();
+      this.camera.add(this.audioListener);
+      this.audio.setListener(this.audioListener);
+    }
     this.audio.init();
   }
 

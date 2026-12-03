@@ -131,7 +131,7 @@ async function runSmoke() {
       }
       if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
         const text = (msg.params.args || []).map((a) => a.value || a.description || '').join(' ');
-        if (/Shader Error|WebGLProgram|GL_INVALID/i.test(text)) {
+        if (/Shader Error|WebGLProgram|GL_INVALID|ReferenceError|TypeError|Uncaught/i.test(text)) {
           shaderErrors.push(text);
         }
       }
@@ -149,7 +149,25 @@ async function runSmoke() {
     await sendCdp('Page.navigate', { url: APP_URL });
 
     // Wait for React + Three.js Cosmos stage boot
-    await new Promise((r) => setTimeout(r, 2800));
+    await new Promise((r) => setTimeout(r, 2400));
+
+    // Exercise all 6 core labs to catch any lazy-chunk or split-module ReferenceError
+    const views = ['universe', 'particle', 'chemistry', 'biology', 'anatomy', 'planetary'];
+    const visited = [];
+    for (const view of views) {
+      await sendCdp('Runtime.evaluate', {
+        returnByValue: true,
+        expression: `(() => {
+          if (window.__ORIGIN_STORE__?.getState) {
+            window.__ORIGIN_STORE__.getState().setCurrentView(${JSON.stringify(view)});
+            return true;
+          }
+          return false;
+        })()`,
+      });
+      await new Promise((r) => setTimeout(r, 650));
+      visited.push(view);
+    }
 
     const evalRes = await sendCdp('Runtime.evaluate', {
       returnByValue: true,
@@ -163,6 +181,7 @@ async function runSmoke() {
           rootHtmlLength: root ? root.innerHTML.length : 0,
           canvases,
           hasWebGL,
+          visitedCount: ${visited.length},
         };
       })()`,
     });

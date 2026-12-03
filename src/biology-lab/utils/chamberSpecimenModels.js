@@ -1,4 +1,12 @@
 import * as THREE from "three";
+import { applyOrganSubPartMaterials } from "./zAnatomyOrganLoader.js";
+import {
+  createBDNADoubleHelix,
+  createHDNucleus,
+  createHDMitochondrion,
+  createHD80SRibosome,
+  createHDPlasmaMembrane,
+} from "./organelle3DFactory.js";
 
 /**
  * Helper: Creates a realistic 3-strand Collagen Triple Helix fiber bundle

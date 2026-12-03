@@ -170,3 +170,7 @@ export const useStore = create(
     }
   )
 );
+
+if (typeof window !== 'undefined') {
+  window.__ORIGIN_STORE__ = useStore;
+}

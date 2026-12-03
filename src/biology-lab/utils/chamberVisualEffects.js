@@ -4,14 +4,6 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { applyOrganSubPartMaterials } from './zAnatomyOrganLoader';
-import {
-  createBDNADoubleHelix,
-  createHDNucleus,
-  createHDMitochondrion,
-  createHD80SRibosome,
-  createHDPlasmaMembrane,
-} from './organelle3DFactory';
 
 /**
  * Recursively disposes uncached geometries and materials under a Three.js object.

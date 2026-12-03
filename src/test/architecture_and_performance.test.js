@@ -13,6 +13,8 @@ import {
 } from '../utils/glbAssetCache.js';
 import { cosmicAudio } from '../utils/cosmicAudioBus.js';
 import { AudioManager } from '../universe-simulation/AudioManager.ts';
+import { createSingleElement3DModel } from '../biology-lab/utils/chamberVisualEffects.js';
+import { create3DOrganForSystem } from '../biology-lab/utils/organelle3DFactory.js';
 
 describe('Architecture, Modularity & Performance Guardrails', () => {
   beforeEach(() => {
@@ -125,5 +127,17 @@ describe('Architecture, Modularity & Performance Guardrails', () => {
     expect(pkg.dependencies['@react-three/drei']).toBeUndefined();
     expect(pkg.dependencies['@react-three/postprocessing']).toBeUndefined();
     expect(pkg.dependencies.postprocessing).toBeUndefined();
+  });
+
+  it('instantiates split 3D specimen and procedural organ factories cleanly without missing imports', () => {
+    ['bdna_chromatin', 'mitochondrion', 'nucleus', 'ribosome_80s', 'plasma_membrane', 'collagen_i'].forEach((id) => {
+      const group = createSingleElement3DModel(id);
+      expect(group).toBeInstanceOf(THREE.Object3D);
+    });
+
+    ['cardiovascular_system', 'visceral_system', 'nervous_system', 'muscular_system', 'skeletal_system'].forEach((sys) => {
+      const organ = create3DOrganForSystem(sys);
+      expect(organ).toBeInstanceOf(THREE.Object3D);
+    });
   });
 });
