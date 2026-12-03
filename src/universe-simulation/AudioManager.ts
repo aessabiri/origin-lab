@@ -15,7 +15,7 @@ export class AudioManager {
     'PLASMA': "Quark-gluon plasma forms a hot, opaque soup. The universe is a brilliant, blinding furnace.",
     'STELLAR_DAWN': "Darkness breaks. Gravity pulls primordial gases into the first stars, ending the cosmic dark ages.",
     'GALAXY_FORMATION': "Vast structures collapse. Stars cluster into spiraling islands of light across the void.",
-    'SOLAR_SYSTEM': "A local nursery collapses. Our Sun ignites, forging a disk of dust into nine distinct worlds.",
+    'SOLAR_SYSTEM': "A local nursery collapses. Our Sun ignites, forging a protoplanetary disk into eight planets and icy belts.",
     'EARTH': "A terrestrial spark. Cooling crust and heavy bombardment prepare the stage for the first breath of life."
   };
 

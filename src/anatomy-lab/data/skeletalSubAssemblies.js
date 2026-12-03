@@ -115,7 +115,7 @@ export const GRAVITY_PRESETS = [
   { id: 'moon', label: '0.16G Moon', gravityG: 0.16, note: 'Micro-loading: gradual osteopenia risk' },
   { id: 'mars', label: '0.38G Mars', gravityG: 0.38, note: 'Reduced axial compression' },
   { id: 'earth', label: '1.0G Earth', gravityG: 1.0, note: 'Nominal Homo sapiens reference gravity' },
-  { id: 'high_g', label: '2.53G Super-Earth', gravityG: 2.53, note: 'High-G femoral/lumbar stress regime' },
+  { id: 'high_g', label: '2.53G Super-Earth', gravityG: 2.53, note: 'Chronic trabecular fatigue & +Gz hydrostatic load regime (G-LOC risk ~4–5G)' },
 ];
 
 /**
@@ -136,14 +136,15 @@ export function computeGravitationalBoneStress({
   const collagenFactor = Math.max(0.4, Math.min(1.1, (collagenPurity ?? 100) / 100));
   const structuralFactor = 0.45 + 0.55 * wbRatio;
 
-  // Healthy complete 100% BMD + 100% Collagen skeleton sustains up to ~2.15G continuously
+  // Healthy complete 100% BMD + 100% Collagen skeleton sustains up to ~2.15G chronic ambulatory
+  // trabecular loading (acute cortical bone ultimate yield is ~15-20G, while +Gz G-LOC occurs ~4-5G).
   const skeletalLoadCapacityG = Math.round(2.15 * bmdFactor * collagenFactor * structuralFactor * 100) / 100;
   const stressRatio = skeletalLoadCapacityG > 0 ? Math.round((gravityG / skeletalLoadCapacityG) * 100) / 100 : 9.99;
   const isOverloaded = gravityG > skeletalLoadCapacityG;
 
   let statusLabel = 'Nominal Load';
   if (isOverloaded) {
-    statusLabel = 'OVERLOAD — Trabecular Yield Risk';
+    statusLabel = 'OVERLOAD — Chronic Trabecular Fatigue & +Gz Hydrostatic Strain';
   } else if (gravityG < 0.25) {
     statusLabel = 'Hypogravity — Bone Resorption Drift';
   } else if (stressRatio >= 0.8) {

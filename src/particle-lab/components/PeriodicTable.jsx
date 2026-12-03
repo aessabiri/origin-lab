@@ -6,7 +6,8 @@ import {
   LANTHANIDE_SERIES,
   ACTINIDE_SERIES
 } from '../../constants/periodicTableLayout.js';
-import { PARTICLE_NAMES, PARTICLE_COLORS, PARTICLE_INFO } from '../../constants/particles.js';
+import { PARTICLE_NAMES, PARTICLE_COLORS, PARTICLE_INFO, PARTICLE_TYPES } from '../../constants/particles.js';
+import { ELEMENT_SYMBOLS, buildQuantumAtomDescriptor } from '../utils/atomicOrbitalGenerator.js';
 import ParticleIcon from './ParticleIcon.jsx';
 
 const ELEMENT_CATEGORIES = {
@@ -27,9 +28,9 @@ const getElementCategory = (atomicNumber) => {
   if ([2, 10, 18, 36, 54, 86, 118].includes(atomicNumber)) return 'noble';
   if ([3, 11, 19, 37, 55, 87].includes(atomicNumber)) return 'alkali';
   if ([4, 12, 20, 38, 56, 88].includes(atomicNumber)) return 'alkaline';
-  if ([9, 17, 35, 53, 85].includes(atomicNumber)) return 'halogen';
+  if ([9, 17, 35, 53, 85, 117].includes(atomicNumber)) return 'halogen';
   if ([5, 14, 32, 33, 51, 52].includes(atomicNumber)) return 'metalloid';
-  if ([13, 31, 49, 50, 81, 82, 83, 84].includes(atomicNumber)) return 'post_transition';
+  if ([13, 31, 49, 50, 81, 82, 83, 84, 113, 114, 115, 116].includes(atomicNumber)) return 'post_transition';
   if (atomicNumber >= 57 && atomicNumber <= 71) return 'lanthanide';
   if (atomicNumber >= 89 && atomicNumber <= 103) return 'actinide';
   if (atomicNumber >= 21 && atomicNumber <= 30) return 'transition';
@@ -59,6 +60,13 @@ const PeriodicTable = ({
     return Object.values(ATOMIC_NUMBER_TO_TYPE).filter(type => isSandboxMode || discoveredSet.has(type)).length;
   }, [isSandboxMode, discoveredSet]);
 
+  const inspectedType = hoveredParticle || PARTICLE_TYPES.CARBON;
+  const inspectedInfo = PARTICLE_INFO[inspectedType] || {};
+  const inspectedZ = inspectedInfo.atomicNumber || 6;
+  const inspectedDesc = useMemo(() => buildQuantumAtomDescriptor(inspectedZ), [inspectedZ]);
+  const inspectedCat = ELEMENT_CATEGORIES[getElementCategory(inspectedZ)] || ELEMENT_CATEGORIES.nonmetal;
+  const isInspectedVisible = isSandboxMode || discoveredSet.has(inspectedType);
+
   const renderCell = (atomicNumber, isPlaceholder = false, placeholderText = '') => {
     const type = ATOMIC_NUMBER_TO_TYPE[atomicNumber];
     const isDiscovered = isSandboxMode || (type ? discoveredSet.has(type) : false);
@@ -70,7 +78,7 @@ const PeriodicTable = ({
 
     if (isPlaceholder) {
       return (
-        <div key={`placeholder-${placeholderText}-${atomicNumber}`} className="w-14 h-15 rounded-xl bg-slate-900/40 text-slate-500 text-[10px] font-mono font-bold text-center flex items-center justify-center border border-slate-800">
+        <div key={`placeholder-${placeholderText}-${atomicNumber}`} className="w-[60px] h-[68px] rounded-xl bg-slate-900/40 text-slate-500 text-[10px] font-mono font-bold text-center flex items-center justify-center border border-slate-800">
           {placeholderText}
         </div>
       );
@@ -78,45 +86,56 @@ const PeriodicTable = ({
 
     if (!type) {
       return (
-        <div key={`phantom-${atomicNumber}`} className="w-14 h-15 rounded-xl border border-slate-800/40 bg-slate-950/20 flex flex-col items-center justify-center opacity-40">
+        <div key={`phantom-${atomicNumber}`} className="w-[60px] h-[68px] rounded-xl border border-slate-800/40 bg-slate-950/20 flex flex-col items-center justify-center opacity-40">
            <span className="font-mono text-[9px] text-slate-600 font-bold">{atomicNumber}</span>
         </div>
       );
     }
 
     const info = PARTICLE_INFO[type] || {};
+    const iupacSymbol = info.symbol || ELEMENT_SYMBOLS[atomicNumber] || '?';
 
     return (
       <div
         key={type}
+        data-element-z={atomicNumber}
         draggable={isDiscovered}
         onDragStart={(e) => isDiscovered && onDragStart(e, particle)}
         onClick={() => isDiscovered && onParticleClick(type)}
         onMouseEnter={() => setHoveredParticle(type)}
         onMouseLeave={() => setHoveredParticle(null)}
-        className={`relative w-14 h-15 rounded-xl flex flex-col items-center justify-between p-1.5 transition-all duration-200 select-none ${
+        title={isDiscovered ? `${PARTICLE_NAMES[type]} (${iupacSymbol}, Z=${atomicNumber})` : `Element Z=${atomicNumber} (Undiscovered)`}
+        className={`relative w-[60px] h-[68px] rounded-xl flex flex-col items-center justify-between px-1.5 py-1 transition-all duration-200 select-none ${
           !matchesFilter ? 'opacity-20 scale-95' : ''
         } ${
           isDiscovered 
             ? `${catStyle.color} cursor-grab active:cursor-grabbing hover:scale-110 hover:z-30 shadow-[0_4px_16px_rgba(0,0,0,0.5)] hover:shadow-cyan-500/40 border` 
-            : 'bg-slate-950/60 cursor-default opacity-30 border border-slate-800 text-slate-600'
+            : 'bg-slate-950/60 cursor-default opacity-35 border border-slate-800 text-slate-600'
         }`}
       >
-        {/* Top: Atomic Number & Mass */}
-        <div className="w-full flex justify-between items-center text-[8px] font-mono leading-none">
-          <span className="font-bold opacity-80">{atomicNumber}</span>
-          <span className="text-[7px] opacity-60 truncate">{info.mass?.split(' ')[0] || ''}</span>
+        {/* Top: Atomic Number & IUPAC Chemical Symbol */}
+        <div className="w-full flex justify-between items-baseline font-mono leading-none">
+          <span className="text-[8px] font-bold opacity-80">{atomicNumber}</span>
+          <span className="text-[11px] font-black tracking-tight text-white drop-shadow-md">
+            {isDiscovered ? iupacSymbol : '?'}
+          </span>
         </div>
 
-        {/* Center: Chemical Symbol */}
-        <div className="font-mono text-base font-black tracking-tight leading-none text-white drop-shadow-md">
-          {isDiscovered ? (info.symbol || PARTICLE_NAMES[type]?.substring(0, 2)) : '?'}
+        {/* Center: Live Bohr/Aufbau Element Icon */}
+        <div className="w-7 h-7 flex items-center justify-center shrink-0">
+          {isDiscovered ? (
+            <ParticleIcon type={type} color={PARTICLE_COLORS[type] || catStyle.hex} compact />
+          ) : (
+            <div className="w-5 h-5 rounded-full border border-dashed border-slate-700/80 flex items-center justify-center text-[8px] font-mono text-slate-600">
+              ?
+            </div>
+          )}
         </div>
 
         {/* Bottom: Name */}
         <div className="w-full overflow-hidden text-center">
-          <span className="text-[7px] font-bold uppercase tracking-tighter truncate block opacity-90">
-            {isDiscovered ? PARTICLE_NAMES[type] : 'Unidentified'}
+          <span className="text-[6.5px] font-bold uppercase tracking-tighter truncate block opacity-90 leading-none">
+            {isDiscovered ? PARTICLE_NAMES[type] : 'Locked'}
           </span>
         </div>
       </div>
@@ -197,27 +216,72 @@ const PeriodicTable = ({
         ))}
       </div>
 
+      {/* Quantum Element Inspector Strip */}
+      <div
+        data-testid="periodic-element-inspector"
+        className="flex flex-wrap items-center justify-between gap-4 px-4 py-2.5 rounded-2xl bg-slate-900/75 border border-cyan-500/25"
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-14 h-14 rounded-xl bg-[#070b14] border border-cyan-500/30 p-1 shrink-0 flex items-center justify-center">
+            {isInspectedVisible ? (
+              <ParticleIcon type={inspectedType} color={PARTICLE_COLORS[inspectedType] || inspectedCat.hex} />
+            ) : (
+              <span className="font-mono text-lg font-black text-slate-600">?</span>
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-mono text-lg font-black text-white">
+                {isInspectedVisible ? `${inspectedDesc.symbol} · ${PARTICLE_NAMES[inspectedType] || inspectedDesc.name}` : `Element Z=${inspectedZ} (Undiscovered)`}
+              </span>
+              <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${inspectedCat.color}`}>
+                Z={inspectedZ} · A≈{inspectedDesc.Z + inspectedDesc.N}
+              </span>
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-300 bg-slate-800/80 border border-slate-700">
+                {inspectedCat.name}
+              </span>
+            </div>
+            {isInspectedVisible && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[11px] font-mono text-slate-300 mt-1">
+                <span>
+                  <strong className="text-cyan-300">e⁻ Config:</strong> {inspectedDesc.fullConfig}
+                </span>
+                <span>
+                  <strong className="text-amber-300">B/A:</strong> {inspectedDesc.bindingMeV} MeV
+                </span>
+                <span>
+                  <strong className="text-emerald-300">Mass:</strong> {inspectedInfo.mass || `${inspectedDesc.massU} u`}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="text-[10px] font-mono text-slate-400 text-right">
+          Hover any tile to inspect • Click for 3D Quantum Orbital • Drag into Reaction Chamber
+        </div>
+      </div>
+
       {/* Main Periodic Table Grid */}
       <div className="overflow-x-auto pb-4 custom-scrollbar">
-        <div className="grid gap-1.5 w-fit mx-auto" style={{ gridTemplateColumns: 'repeat(18, minmax(56px, 1fr))' }}>
+        <div className="grid gap-1.5 w-fit mx-auto" style={{ gridTemplateColumns: 'repeat(18, minmax(60px, 1fr))' }}>
           {PERIODIC_TABLE_LAYOUT.flat().map((atomicNumber, i) => {
             if (atomicNumber > 0) return renderCell(atomicNumber);
             if (atomicNumber === -1) return renderCell(0, true, '57-71');
             if (atomicNumber === -2) return renderCell(0, true, '89-103');
-            return <div key={`spacer-${i}`} className="w-14 h-15" />;
+            return <div key={`spacer-${i}`} className="w-[60px] h-[68px]" />;
           })}
         </div>
 
         {/* Lanthanide & Actinide Sub-Series */}
         <div className="mt-4 pt-4 border-t border-slate-800/60 flex flex-col gap-2 w-fit mx-auto">
-          <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(18, minmax(56px, 1fr))' }}>
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(18, minmax(60px, 1fr))' }}>
             <div className="col-span-2 flex items-center justify-end pr-2 font-mono text-[9px] text-slate-500 font-bold uppercase tracking-tighter">
               Lanthanides:
             </div>
             {LANTHANIDE_SERIES.map((atomicNumber) => renderCell(atomicNumber))}
           </div>
 
-          <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(18, minmax(56px, 1fr))' }}>
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(18, minmax(60px, 1fr))' }}>
             <div className="col-span-2 flex items-center justify-end pr-2 font-mono text-[9px] text-slate-500 font-bold uppercase tracking-tighter">
               Actinides:
             </div>

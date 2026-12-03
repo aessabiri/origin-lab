@@ -247,6 +247,11 @@ export const PARTICLE_TYPES = {
   N_DOPED_SILICON: 'n-doped-silicon',
   P_DOPED_SILICON: 'p-doped-silicon',
   REFINED_COPPER: 'refined-copper',
+
+  // Standard Model Decay Neutrinos & Heavy Antiquarks
+  MUON_NEUTRINO: 'muon-neutrino',
+  TAU_NEUTRINO: 'tau-neutrino',
+  ANTI_BOTTOM_QUARK: 'anti-bottom-quark',
   };
 
   export const PARTICLE_COLORS = {  [PARTICLE_TYPES.UP_QUARK]: '#22d3ee',
@@ -478,6 +483,9 @@ export const PARTICLE_TYPES = {
   [PARTICLE_TYPES.N_DOPED_SILICON]: '#22d3ee',
   [PARTICLE_TYPES.P_DOPED_SILICON]: '#f472b6',
   [PARTICLE_TYPES.REFINED_COPPER]: '#ea580c',
+  [PARTICLE_TYPES.MUON_NEUTRINO]: '#94a3b8',
+  [PARTICLE_TYPES.TAU_NEUTRINO]: '#cbd5e1',
+  [PARTICLE_TYPES.ANTI_BOTTOM_QUARK]: '#60a5fa',
 };
 
 export const PARTICLE_NAMES = {
@@ -702,6 +710,9 @@ export const PARTICLE_NAMES = {
   [PARTICLE_TYPES.N_DOPED_SILICON]: 'N-Doped Silicon',
   [PARTICLE_TYPES.P_DOPED_SILICON]: 'P-Doped Silicon',
   [PARTICLE_TYPES.REFINED_COPPER]: 'Refined Copper',
+  [PARTICLE_TYPES.MUON_NEUTRINO]: 'μ-Neutrino',
+  [PARTICLE_TYPES.TAU_NEUTRINO]: 'τ-Neutrino',
+  [PARTICLE_TYPES.ANTI_BOTTOM_QUARK]: 'Anti-Bottom',
 };
 
 export const ELEMENTARY_IDS = [
@@ -951,7 +962,10 @@ export const PARTICLE_INFO = {
   [PARTICLE_TYPES.FRANCIUM]: { size: 80, name: 'Francium', symbol: 'Fr', category: 'Atom', atomicNumber: 87, mass: '223.00 u', charge: '0 e', composition: '87 Protons, 136 Neutrons, 87 Electrons', description: 'The second-rarest natural element on Earth; intensely radioactive alkali metal with half-life of 22 minutes.', state: 'solid', iconType: 'bar' },
   [PARTICLE_TYPES.PLUTONIUM]: { size: 80, name: 'Plutonium', symbol: 'Pu', category: 'Atom', atomicNumber: 94, mass: '244.00 u', charge: '0 e', composition: '94 Protons, 150 Neutrons, 94 Electrons', description: 'Fissile synthetic actinide synthesized in nuclear reactors; powers deep-space radioisotope thermoelectric generators (RTGs).', state: 'solid', iconType: 'bar' },
   [PARTICLE_TYPES.AMERICIUM]: { size: 80, name: 'Americium', symbol: 'Am', category: 'Atom', atomicNumber: 95, mass: '243.00 u', charge: '0 e', composition: '95 Protons, 148 Neutrons, 95 Electrons', description: 'Transuranic actinide element used safely in ionizing residential smoke detectors.', state: 'solid', iconType: 'bar' },
-  [PARTICLE_TYPES.OGANESSON]: { size: 80, name: 'Oganesson', symbol: 'Og', category: 'Atom', atomicNumber: 118, mass: '294.00 u', charge: '0 e', composition: '118 Protons, 176 Neutrons, 118 Electrons', description: 'Superheavy synthetic transactinide element completing Period 7 and Group 18 of the Periodic Table.', state: 'solid', iconType: 'cylinder' },
+  [PARTICLE_TYPES.OGANESSON]: { size: 80, name: 'Oganesson', symbol: 'Og', category: 'Atom', atomicNumber: 118, mass: '294.00 u', charge: '0 e', composition: '118 Protons, 176 Neutrons, 118 Electrons', description: 'Superheavy Group 18 element (Z=118); strong relativistic spin-orbit coupling blurs 7p shell closure, making Og a predicted polarizable semiconducting solid (T_b ≈ 350 K) rather than an inert gas.', state: 'solid', iconType: 'cylinder' },
+  [PARTICLE_TYPES.MUON_NEUTRINO]: { size: 60, name: 'Muon Neutrino', symbol: 'ν_μ', category: 'Lepton (Fermion)', mass: '< 0.17 MeV/c²', charge: '0 e', spin: '1/2', description: 'Second-generation neutral lepton conserving muon lepton number in weak decays.' },
+  [PARTICLE_TYPES.TAU_NEUTRINO]: { size: 60, name: 'Tau Neutrino', symbol: 'ν_τ', category: 'Lepton (Fermion)', mass: '< 18.2 MeV/c²', charge: '0 e', spin: '1/2', description: 'Third-generation neutral lepton conserving tau lepton number in weak decays.' },
+  [PARTICLE_TYPES.ANTI_BOTTOM_QUARK]: { size: 35, name: 'Anti-Bottom Quark', symbol: 'b̄', category: 'Antiquark (Fermion)', mass: '4.18 GeV/c²', charge: '+1/3 e', spin: '1/2', description: 'Antimatter counterpart of the bottom quark; produced in dominant Higgs H⁰ → bb̄ decays.' },
 
   // Semiconductor & Refined Metallurgy Materials
   [PARTICLE_TYPES.ULTRAPURE_SILICON]: {
@@ -1012,6 +1026,112 @@ export const PARTICLE_INFO = {
     description: 'Electro-refined 99.99% oxygen-free copper interconnect metal for low-resistance microcircuit traces.'
   },
 };
+
+// Complete 118-element IUPAC registry: guarantees exact chemical symbols for Z=1..118
+// and populates all 56 lanthanide/actinide/transactinide elements previously unmapped.
+const COMPLETE_118_IUPAC_ELEMENTS = [
+  [1, 'H', 'Hydrogen', '1.008', '#38bdf8'], [2, 'He', 'Helium', '4.0026', '#f59e0b'],
+  [3, 'Li', 'Lithium', '6.94', '#d946ef'], [4, 'Be', 'Beryllium', '9.012', '#84cc16'],
+  [5, 'B', 'Boron', '10.81', '#10b981'], [6, 'C', 'Carbon', '12.011', '#38bdf8'],
+  [7, 'N', 'Nitrogen', '14.007', '#6366f1'], [8, 'O', 'Oxygen', '15.999', '#3b82f6'],
+  [9, 'F', 'Fluorine', '18.998', '#a3e635'], [10, 'Ne', 'Neon', '20.180', '#fb923c'],
+  [11, 'Na', 'Sodium', '22.990', '#a855f7'], [12, 'Mg', 'Magnesium', '24.305', '#94a3b8'],
+  [13, 'Al', 'Aluminium', '26.982', '#94a3b8'], [14, 'Si', 'Silicon', '28.085', '#34d399'],
+  [15, 'P', 'Phosphorus', '30.974', '#ef4444'], [16, 'S', 'Sulfur', '32.06', '#eab308'],
+  [17, 'Cl', 'Chlorine', '35.45', '#84cc16'], [18, 'Ar', 'Argon', '39.948', '#22d3ee'],
+  [19, 'K', 'Potassium', '39.098', '#a78bfa'], [20, 'Ca', 'Calcium', '40.078', '#cbd5e1'],
+  [21, 'Sc', 'Scandium', '44.956', '#22d3ee'], [22, 'Ti', 'Titanium', '47.867', '#94a3b8'],
+  [23, 'V', 'Vanadium', '50.942', '#a1a1aa'], [24, 'Cr', 'Chromium', '51.996', '#60a5fa'],
+  [25, 'Mn', 'Manganese', '54.938', '#ec4899'], [26, 'Fe', 'Iron', '55.845', '#f97316'],
+  [27, 'Co', 'Cobalt', '58.933', '#3b82f6'], [28, 'Ni', 'Nickel', '58.693', '#22c55e'],
+  [29, 'Cu', 'Copper', '63.546', '#ea580c'], [30, 'Zn', 'Zinc', '65.38', '#38bdf8'],
+  [31, 'Ga', 'Gallium', '69.723', '#e879f9'], [32, 'Ge', 'Germanium', '72.63', '#a8a29e'],
+  [33, 'As', 'Arsenic', '74.922', '#a855f7'], [34, 'Se', 'Selenium', '78.971', '#f59e0b'],
+  [35, 'Br', 'Bromine', '79.904', '#ef4444'], [36, 'Kr', 'Krypton', '83.798', '#a855f7'],
+  [37, 'Rb', 'Rubidium', '85.468', '#f43f5e'], [38, 'Sr', 'Strontium', '87.62', '#f59e0b'],
+  [39, 'Y', 'Yttrium', '88.906', '#6366f1'], [40, 'Zr', 'Zirconium', '91.224', '#818cf8'],
+  [41, 'Nb', 'Niobium', '92.906', '#60a5fa'], [42, 'Mo', 'Molybdenum', '95.95', '#38bdf8'],
+  [43, 'Tc', 'Technetium', '98.00', '#2dd4bf'], [44, 'Ru', 'Ruthenium', '101.07', '#34d399'],
+  [45, 'Rh', 'Rhodium', '102.91', '#94a3b8'], [46, 'Pd', 'Palladium', '106.42', '#cbd5e1'],
+  [47, 'Ag', 'Silver', '107.87', '#e2e8f0'], [48, 'Cd', 'Cadmium', '112.41', '#fbbf24'],
+  [49, 'In', 'Indium', '114.82', '#2dd4bf'], [50, 'Sn', 'Tin', '118.71', '#cbd5e1'],
+  [51, 'Sb', 'Antimony', '121.76', '#34d399'], [52, 'Te', 'Tellurium', '127.60', '#10b981'],
+  [53, 'I', 'Iodine', '126.90', '#a855f7'], [54, 'Xe', 'Xenon', '131.29', '#c084fc'],
+  [55, 'Cs', 'Caesium', '132.91', '#fb7185'], [56, 'Ba', 'Barium', '137.33', '#fbbf24'],
+  [57, 'La', 'Lanthanum', '138.91', '#c084fc'], [58, 'Ce', 'Cerium', '140.12', '#a78bfa'],
+  [59, 'Pr', 'Praseodymium', '140.91', '#a78bfa'], [60, 'Nd', 'Neodymium', '144.24', '#8b5cf6'],
+  [61, 'Pm', 'Promethium', '145.00', '#a78bfa'], [62, 'Sm', 'Samarium', '150.36', '#a78bfa'],
+  [63, 'Eu', 'Europium', '151.96', '#c084fc'], [64, 'Gd', 'Gadolinium', '157.25', '#a78bfa'],
+  [65, 'Tb', 'Terbium', '158.93', '#a78bfa'], [66, 'Dy', 'Dysprosium', '162.50', '#8b5cf6'],
+  [67, 'Ho', 'Holmium', '164.93', '#a78bfa'], [68, 'Er', 'Erbium', '167.26', '#c084fc'],
+  [69, 'Tm', 'Thulium', '168.93', '#a78bfa'], [70, 'Yb', 'Ytterbium', '173.05', '#a78bfa'],
+  [71, 'Lu', 'Lutetium', '174.97', '#8b5cf6'], [72, 'Hf', 'Hafnium', '178.49', '#60a5fa'],
+  [73, 'Ta', 'Tantalum', '180.95', '#818cf8'], [74, 'W', 'Tungsten', '183.84', '#94a3b8'],
+  [75, 'Re', 'Rhenium', '186.21', '#60a5fa'], [76, 'Os', 'Osmium', '190.23', '#38bdf8'],
+  [77, 'Ir', 'Iridium', '192.22', '#818cf8'], [78, 'Pt', 'Platinum', '195.08', '#f1f5f9'],
+  [79, 'Au', 'Gold', '196.97', '#f59e0b'], [80, 'Hg', 'Mercury', '200.59', '#cbd5e1'],
+  [81, 'Tl', 'Thallium', '204.38', '#2dd4bf'], [82, 'Pb', 'Lead', '207.2', '#94a3b8'],
+  [83, 'Bi', 'Bismuth', '208.98', '#38bdf8'], [84, 'Po', 'Polonium', '209.00', '#14b8a6'],
+  [85, 'At', 'Astatine', '210.00', '#eab308'], [86, 'Rn', 'Radon', '222.00', '#c084fc'],
+  [87, 'Fr', 'Francium', '223.00', '#f43f5e'], [88, 'Ra', 'Radium', '226.00', '#fbbf24'],
+  [89, 'Ac', 'Actinium', '227.00', '#e879f9'], [90, 'Th', 'Thorium', '232.04', '#d946ef'],
+  [91, 'Pa', 'Protactinium', '231.04', '#e879f9'], [92, 'U', 'Uranium', '238.03', '#4ade80'],
+  [93, 'Np', 'Neptunium', '237.00', '#e879f9'], [94, 'Pu', 'Plutonium', '244.00', '#ec4899'],
+  [95, 'Am', 'Americium', '243.00', '#c084fc'], [96, 'Cm', 'Curium', '247.00', '#e879f9'],
+  [97, 'Bk', 'Berkelium', '247.00', '#d946ef'], [98, 'Cf', 'Californium', '251.00', '#e879f9'],
+  [99, 'Es', 'Einsteinium', '252.00', '#d946ef'], [100, 'Fm', 'Fermium', '257.00', '#e879f9'],
+  [101, 'Md', 'Mendelevium', '258.00', '#d946ef'], [102, 'No', 'Nobelium', '259.00', '#e879f9'],
+  [103, 'Lr', 'Lawrencium', '266.00', '#d946ef'], [104, 'Rf', 'Rutherfordium', '267.00', '#818cf8'],
+  [105, 'Db', 'Dubnium', '268.00', '#818cf8'], [106, 'Sg', 'Seaborgium', '269.00', '#818cf8'],
+  [107, 'Bh', 'Bohrium', '270.00', '#818cf8'], [108, 'Hs', 'Hassium', '277.00', '#818cf8'],
+  [109, 'Mt', 'Meitnerium', '278.00', '#818cf8'], [110, 'Ds', 'Darmstadtium', '281.00', '#818cf8'],
+  [111, 'Rg', 'Roentgenium', '282.00', '#818cf8'], [112, 'Cn', 'Copernicium', '285.00', '#818cf8'],
+  [113, 'Nh', 'Nihonium', '286.00', '#2dd4bf'], [114, 'Fl', 'Flerovium', '289.00', '#2dd4bf'],
+  [115, 'Mc', 'Moscovium', '290.00', '#2dd4bf'], [116, 'Lv', 'Livermorium', '293.00', '#2dd4bf'],
+  [117, 'Ts', 'Tennessine', '294.00', '#eab308'], [118, 'Og', 'Oganesson', '294.00', '#a855f7'],
+];
+
+COMPLETE_118_IUPAC_ELEMENTS.forEach(([z, symbol, name, massU, hexColor]) => {
+  const key = name.toUpperCase();
+  const id = name.toLowerCase();
+  if (!PARTICLE_TYPES[key]) PARTICLE_TYPES[key] = id;
+  if (!PARTICLE_NAMES[id]) PARTICLE_NAMES[id] = name;
+  if (!PARTICLE_COLORS[id]) PARTICLE_COLORS[id] = hexColor;
+  const approxN = Math.max(0, Math.round(Number(massU) - z));
+  if (!PARTICLE_INFO[id]) {
+    PARTICLE_INFO[id] = {
+      size: 80,
+      name,
+      symbol,
+      category: 'Atom',
+      atomicNumber: z,
+      mass: `${massU} u`,
+      charge: '0 e',
+      composition: `${z} Protons, ${approxN} Neutrons, ${z} Electrons`,
+      description:
+        z === 103
+          ? 'Actinide element (Z=103) with experimentally confirmed relativistic [Rn] 5f¹⁴ 7s² 7p¹ ground state.'
+          : `${name} (Z=${z}, ${symbol}) — IUPAC Periodic Table element.`,
+      iconType: 'bar',
+    };
+  } else {
+    PARTICLE_INFO[id].symbol = symbol;
+    if (!PARTICLE_INFO[id].atomicNumber) PARTICLE_INFO[id].atomicNumber = z;
+  }
+});
+
+// Explicit symbols for key isotopes
+[
+  [PARTICLE_TYPES.DEUTERIUM, '²H'],
+  [PARTICLE_TYPES.TRITIUM, '³H'],
+  [PARTICLE_TYPES.HELIUM_3, '³He'],
+  [PARTICLE_TYPES.CARBON_14, '¹⁴C'],
+  [PARTICLE_TYPES.URANIUM_234, '²³⁴U'],
+  [PARTICLE_TYPES.URANIUM_235, '²³⁵U'],
+  [PARTICLE_TYPES.URANIUM_238, '²³⁸U'],
+].forEach(([id, sym]) => {
+  if (PARTICLE_INFO[id]) PARTICLE_INFO[id].symbol = sym;
+});
 
 export const CODEX_PARTICLES_BY_CATEGORY = [
   {

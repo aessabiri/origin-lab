@@ -151,6 +151,7 @@ export const BottomQuarkIcon = ({ hexColor, className }) => <QuarkIconBase hexCo
 export const AntiUpQuarkIcon = ({ hexColor, className }) => <QuarkIconBase hexColor={hexColor} isAnti label="ū" charge="-2/3" className={className} />;
 export const AntiDownQuarkIcon = ({ hexColor, className }) => <QuarkIconBase hexColor={hexColor} isAnti label="d̅" charge="+1/3" className={className} />;
 export const AntiCharmQuarkIcon = ({ hexColor, className }) => <QuarkIconBase hexColor={hexColor} isAnti label="c̅" charge="-2/3" className={className} />;
+export const AntiBottomQuarkIcon = ({ hexColor, className }) => <QuarkIconBase hexColor={hexColor} isAnti label="b̅" charge="+1/3" className={className} />;
 
 // ---- LEPTONS ---- //
 
@@ -255,6 +256,22 @@ export const ElectronAntineutrinoIcon = ({ hexColor, className = '' }) => (
     <circle cx="50" cy="50" r="35" fill={hexColor} filter="url(#antineutrino-blur)" className="animate-pulse-slow" opacity="0.5" />
     <text x="50" y="50" dy=".3em" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="bold" fontFamily="sans-serif" opacity="0.9">ν̅<tspan dy="5" fontSize="12">e</tspan></text>
     <circle cx="50" cy="50" r="30" fill="none" stroke="#000" strokeWidth="1" strokeDasharray="4 8" className="animate-spin-slow-reverse" opacity="0.6" />
+  </svg>
+);
+
+export const MuonNeutrinoIcon = ({ hexColor = '#94a3b8', className = '' }) => (
+  <svg viewBox="0 0 100 100" className={`w-full h-full ${className}`} fill="none">
+    <circle cx="50" cy="50" r="32" fill={hexColor} opacity="0.28" />
+    <text x="50" y="50" dy=".3em" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="bold" fontFamily="sans-serif" opacity="0.95">ν<tspan dy="5" fontSize="12">μ</tspan></text>
+    <circle cx="50" cy="50" r="30" fill="none" stroke="#38bdf8" strokeWidth="1.2" strokeDasharray="3 8" className="animate-spin-fast" opacity="0.55" />
+  </svg>
+);
+
+export const TauNeutrinoIcon = ({ hexColor = '#cbd5e1', className = '' }) => (
+  <svg viewBox="0 0 100 100" className={`w-full h-full ${className}`} fill="none">
+    <circle cx="50" cy="50" r="32" fill={hexColor} opacity="0.28" />
+    <text x="50" y="50" dy=".3em" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="bold" fontFamily="sans-serif" opacity="0.95">ν<tspan dy="5" fontSize="12">τ</tspan></text>
+    <circle cx="50" cy="50" r="30" fill="none" stroke="#c084fc" strokeWidth="1.2" strokeDasharray="3 8" className="animate-spin-fast" opacity="0.55" />
   </svg>
 );
 

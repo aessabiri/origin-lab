@@ -25,10 +25,11 @@ Origin Lab is built on open scientific data, clinical anatomical atlases, and op
 * **License:** `CC-BY-4.0` (Commercial & educational use permitted with attribution)
 * **Asset File:** `public/proteins/alphafold_structures.json`
 * **Verified Database Entries (all sourced from EMBL-EBI AlphaFold DB, *not* AlphaFold 3 Server):**
-  * `AF-P69905-F1` (`UniProt: P69905`) — Hemoglobin subunit alpha
-  * `AF-P68133-F1` (`UniProt: P68133`) — Actin, alpha skeletal muscle
-  * `AF-P25705-F1` (`UniProt: P25705`) — ATP synthase subunit alpha, mitochondrial
-  * `AF-P02452-F1` (`UniProt: P02452`) — Collagen alpha-1(I) chain
+  * `AF-P68871-F1` (`UniProt: P68871`) — Hemoglobin subunit beta (`HBB`, 147 AA)
+  * `AF-P68133-F1` (`UniProt: P68133`) — Actin, alpha skeletal muscle (`ACTA1`, 377 AA)
+  * `AF-P25705-F1` (`UniProt: P25705`) — ATP synthase subunit alpha, mitochondrial (`ATP5F1A`, 553 AA)
+  * `AF-P02452-F1` (`UniProt: P02452`) — Collagen alpha-1(I) chain (`COL1A1`, 1,464 AA)
+  * `AF-Q15858-F1` (`UniProt: Q15858`) — Voltage-gated sodium channel subunit alpha NaV1.7 (`SCN9A`, 1,988 AA)
 * **Required Scientific Citations:**
   * Jumper, J. et al. *Highly accurate protein structure prediction with AlphaFold.* **Nature** 596, 583–589 (2021). https://doi.org/10.1038/s41586-021-03819-2
   * Varadi, M. et al. *AlphaFold Protein Structure Database in 2024: providing structure coverage for over 214 million protein sequences.* **Nucleic Acids Research** 52(D1), D368–D375 (2024).

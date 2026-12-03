@@ -150,12 +150,15 @@ export const useCosmicClockStore = create(
         const nextAge = Math.min(13.8e9, state.cosmicAgeYears + deltaYears);
         const nextAcc = state.harvestAccumulator + deltaSec * state.timeScale;
 
-        // Passive primordial nucleosynthesis & stellar dust trickle
+        // Passive astrophysical nucleosynthesis trickle:
+        // - Big Bang Nucleosynthesis (< 200 Myr): strictly primordial ¹H and ⁴He (zero Z >= 6 metals)
+        // - Pop III Stellar Dawn & Pair-Instability SNe (>= 200 Myr): ¹²C and ¹⁶O enrichment
+        // - Galactic Chemical Evolution (>= 1 Gyr, AGB + Core-Collapse / Type Ia SNe): N, Ca, P, Fe
         if (state.autoHarvestEnabled && nextAcc >= 3) {
           const inv = useInventory.getState();
           inv.addResource('elements', 'hydrogen', 2);
           inv.addResource('elements', 'helium', 1);
-          if (nextAge >= 100e6) {
+          if (nextAge >= 200e6) {
             inv.addResource('elements', 'carbon', 1);
             inv.addResource('elements', 'oxygen', 1);
           }

@@ -55,7 +55,7 @@ const AUFBAU_SUBSHELLS = [
   { n: 7, l: 'p', cap: 6 },
 ];
 
-// Ground-state d-shell promotions (s -> d)
+// Ground-state d-shell promotions (s -> d) & relativistic Period 7 anomalies (Th 6d², Lr 7p¹)
 const AUFBAU_ANOMALIES = {
   24: { from: '4s', to: '3d', shift: 1 }, // Cr
   29: { from: '4s', to: '3d', shift: 1 }, // Cu
@@ -65,6 +65,8 @@ const AUFBAU_ANOMALIES = {
   47: { from: '5s', to: '4d', shift: 1 }, // Ag
   78: { from: '6s', to: '5d', shift: 1 }, // Pt
   79: { from: '6s', to: '5d', shift: 1 }, // Au
+  90: { from: '5f', to: '6d', shift: 2 }, // Th: [Rn] 6d² 7s²
+  103: { from: '6d', to: '7p', shift: 1 }, // Lr: relativistic [Rn] 5f¹⁴ 7s² 7p¹
 };
 
 const EXACT_NEUTRONS = {
@@ -94,7 +96,14 @@ function computeSubshells(Z) {
   const anomaly = AUFBAU_ANOMALIES[Z];
   if (anomaly) {
     const src = filled.find((s) => s.key === anomaly.from);
-    const dst = filled.find((s) => s.key === anomaly.to);
+    let dst = filled.find((s) => s.key === anomaly.to);
+    if (!dst) {
+      const def = AUFBAU_SUBSHELLS.find((s) => `${s.n}${s.l}` === anomaly.to);
+      if (def) {
+        dst = { key: anomaly.to, n: def.n, l: def.l, count: 0 };
+        filled.push(dst);
+      }
+    }
     if (src && dst && src.count >= anomaly.shift) {
       src.count -= anomaly.shift;
       dst.count += anomaly.shift;

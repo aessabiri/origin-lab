@@ -83,8 +83,8 @@ export const ALPHA_COLLIDER_CHANNELS = [
   },
   {
     id: 'iron_peak',
-    name: 'Iron-56 Nuclear Peak',
-    equation: '⁴⁰Ca + 4 ⁴He → ⁵⁶Fe',
+    name: 'Silicon Burning → ⁵⁶Ni → ⁵⁶Fe',
+    equation: '⁴⁰Ca + 4 ⁴He → ⁵⁶Ni → ⁵⁶Fe (2 β⁺)',
     energyMeV: '32.4 MeV',
     inputs: [
       { category: 'elements', type: 'calcium', amount: 1 },
@@ -94,12 +94,12 @@ export const ALPHA_COLLIDER_CHANNELS = [
   },
   {
     id: 'copper_sprocess',
-    name: 's-Process Copper',
-    equation: '⁵⁶Fe + 2 ⁴He → ⁶³Cu',
-    energyMeV: 'Conductors',
+    name: 's-Process Neutron Capture → ⁶³Cu',
+    equation: '⁵⁶Fe + 7 n → ⁶³Cu + 3 e⁻ + 3 ν̄ₑ',
+    energyMeV: 'AGB s-Process',
     inputs: [
       { category: 'elements', type: 'iron', amount: 1 },
-      { category: 'elements', type: 'helium', amount: 2 },
+      { category: 'elements', type: 'hydrogen', amount: 7 },
     ],
     outputs: [{ category: 'elements', type: 'copper', amount: 1 }],
   },

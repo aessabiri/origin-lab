@@ -305,13 +305,21 @@ const MANUAL_REACTIONS = [
     visual: 'condense',
     heat: 15
   },
-  // 2. B-DNA / RNA Polymerization: Nucleotide-A + Phosphoric Acid -> DNA + RNA
+  // 2a. RNA World Polymerization: Ribonucleotide (AMP) + Phosphoric Acid -> RNA + Water
   {
     inputs: { 'nucleotide-a': 1, 'phosphoric-acid': 1 },
-    conditions: { tempMin: 60 },
-    outputs: { 'dna': 1, 'rna': 1 },
+    conditions: { tempMin: 55 },
+    outputs: { 'rna': 1, 'water': 1 },
     visual: 'solidify',
     heat: 10
+  },
+  // 2b. Ribonucleotide Reductase (2'-OH + H2 -> 2'-H + H2O) B-DNA Synthesis
+  {
+    inputs: { 'nucleotide-a': 1, 'hydrogen': 1 },
+    conditions: { tempMin: 65 },
+    outputs: { 'dna': 1, 'water': 1 },
+    visual: 'solidify',
+    heat: 12
   },
   // 3. High-Energy ATP / NADH Carrier: Nucleotide-A + 2 Phosphoric Acid -> NADH + Water
   {
@@ -329,11 +337,11 @@ const MANUAL_REACTIONS = [
     visual: 'bubble',
     heat: 35
   },
-  // 5. Glutamic Acid Transamination: Citric Acid + Ammonia -> Glutamic Acid + Water
+  // 5. Oxidative Decarboxylation & Reductive Amination: C6H8O7 + NH3 -> C5H9NO4 + CO2 + H2O (Atom-Balanced)
   {
     inputs: { 'citric-acid': 1, 'ammonia': 1 },
     conditions: { tempMin: 80 },
-    outputs: { 'glutamic-acid': 1, 'water': 1 },
+    outputs: { 'glutamic-acid': 1, 'carbon-dioxide': 1, 'water': 1 },
     visual: 'dissolve',
     heat: 15
   },
@@ -355,9 +363,9 @@ const MANUAL_REACTIONS = [
   },
 
   // --- SEMICONDUCTOR & METALLURGY PIPELINE (Chemistry -> Engineering Bench) ---
-  // 1. Silica Oxidation: Si + 2 O -> SiO2
+  // 1. Silica Oxidation: Si + O2 -> SiO2 (oxygen is diatomic O2 in Chemistry Lab)
   {
-    inputs: { 'silicon': 1, 'oxygen': 2 },
+    inputs: { 'silicon': 1, 'oxygen': 1 },
     conditions: { tempMin: 200 },
     outputs: { 'silicon-dioxide': 1 },
     visual: 'solidify',
@@ -387,11 +395,11 @@ const MANUAL_REACTIONS = [
     visual: 'solidify',
     heat: 15
   },
-  // 5. Copper Electro-Refining: 2 Cu + H2SO4 -> 2 Refined Copper + H2O
+  // 5. Copper Electro-Refining: 2 Cu(anode) + H2SO4(electrolyte) -> 2 Refined Cu(cathode) + H2SO4 (conserved electrolyte)
   {
     inputs: { 'copper': 2, 'sulfuric-acid': 1 },
-    conditions: { tempMin: 80 },
-    outputs: { 'refined-copper': 2, 'water': 1 },
+    conditions: { tempMin: 60 },
+    outputs: { 'refined-copper': 2, 'sulfuric-acid': 1 },
     visual: 'bubble',
     heat: 25
   }

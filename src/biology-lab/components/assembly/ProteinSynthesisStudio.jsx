@@ -506,6 +506,11 @@ const ProteinSynthesisStudio = ({
             <div className="text-xs font-black text-white">
               {molecule.icon} {molecule.name}
             </div>
+            {afData?.structuralNote && (
+              <div className="text-[8px] font-mono text-amber-200/90 max-w-md mt-0.5 leading-snug">
+                {afData.structuralNote}
+              </div>
+            )}
           </div>
 
           {/* Top-Right Coloring Style Switcher */}

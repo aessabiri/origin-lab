@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { PARTICLE_TYPES } from '../../constants/particles.js';
 import { useParticleStore } from '../store.js';
 
-const DECAY_CONFIG = {
+export const DECAY_CONFIG = {
   [PARTICLE_TYPES.EXCITED_ELECTRON]: { lifetime: 3000, products: [{ type: PARTICLE_TYPES.ELECTRON, count: 1 }, { type: PARTICLE_TYPES.PHOTON, count: 1 }], msg: 'Excited Electron decayed!' },
   [PARTICLE_TYPES.DECAYING_NEUTRON]: { lifetime: 4000, products: [{ type: PARTICLE_TYPES.PROTON, count: 1 }, { type: PARTICLE_TYPES.ELECTRON, count: 1 }, { type: PARTICLE_TYPES.ELECTRON_ANTINEUTRINO, count: 1 }], msg: 'Beta Decay! Neutron became a Proton.' },
-  [PARTICLE_TYPES.MUON]: { lifetime: 10000, products: [{ type: PARTICLE_TYPES.ELECTRON, count: 1 }, { type: PARTICLE_TYPES.ELECTRON_NEUTRINO, count: 1 }, { type: PARTICLE_TYPES.ELECTRON_ANTINEUTRINO, count: 1 }], msg: 'Muon decayed into an Electron and Neutrinos.' },
-  [PARTICLE_TYPES.TAU]: { lifetime: 8000, products: [{ type: PARTICLE_TYPES.MUON, count: 1 }, { type: PARTICLE_TYPES.ELECTRON_NEUTRINO, count: 1 }, { type: PARTICLE_TYPES.ELECTRON_ANTINEUTRINO, count: 1 }], msg: 'Tau Lepton decayed!' },
+  [PARTICLE_TYPES.MUON]: { lifetime: 10000, products: [{ type: PARTICLE_TYPES.ELECTRON, count: 1 }, { type: PARTICLE_TYPES.ELECTRON_ANTINEUTRINO, count: 1 }, { type: PARTICLE_TYPES.MUON_NEUTRINO, count: 1 }], msg: 'Muon Decay: μ⁻ → e⁻ + ν̄ₑ + ν_μ (Lepton Flavor Conserved)' },
+  [PARTICLE_TYPES.TAU]: { lifetime: 8000, products: [{ type: PARTICLE_TYPES.ELECTRON, count: 1 }, { type: PARTICLE_TYPES.ELECTRON_ANTINEUTRINO, count: 1 }, { type: PARTICLE_TYPES.TAU_NEUTRINO, count: 1 }], msg: 'Tau Leptonic Decay: τ⁻ → e⁻ + ν̄ₑ + ν_τ' },
   [PARTICLE_TYPES.TRITIUM]: { lifetime: 20000, products: [{ type: PARTICLE_TYPES.HELIUM_3, count: 1 }, { type: PARTICLE_TYPES.BETA_PARTICLE, count: 1 }], msg: 'Tritium Beta-Decay -> Helium-3' },
   [PARTICLE_TYPES.CARBON_14]: { lifetime: 35000, products: [{ type: PARTICLE_TYPES.NITROGEN, count: 1 }, { type: PARTICLE_TYPES.BETA_PARTICLE, count: 1 }], msg: 'Carbon-14 decayed into Nitrogen!' },
   
@@ -29,9 +29,11 @@ const DECAY_CONFIG = {
   [PARTICLE_TYPES.HIGGS_BOSON]: { 
     lifetime: 2000, 
     channels: [
-        { weight: 0.6, products: [{ type: PARTICLE_TYPES.PHOTON, count: 2 }], msg: 'Higgs Boson decayed into 2 Photons!' },
-        { weight: 0.3, products: [{ type: PARTICLE_TYPES.Z_BOSON, count: 2 }], msg: 'Higgs Boson decayed into 2 Z Bosons!' },
-        { weight: 0.1, products: [{ type: PARTICLE_TYPES.GAMMA_RAY, count: 1 }, { type: PARTICLE_TYPES.PHOTON, count: 1 }], msg: 'Higgs Boson decayed into Gamma Ray + Photon!' }
+        { weight: 0.58, products: [{ type: PARTICLE_TYPES.BOTTOM_QUARK, count: 1 }, { type: PARTICLE_TYPES.ANTI_BOTTOM_QUARK, count: 1 }], msg: 'Higgs Decay: H⁰ → bb̄ (58% Dominant Yukawa Channel)' },
+        { weight: 0.26, products: [{ type: PARTICLE_TYPES.W_BOSON, count: 2 }], msg: 'Higgs Decay: H⁰ → WW* (Electroweak Boson Pair)' },
+        { weight: 0.09, products: [{ type: PARTICLE_TYPES.GLUON, count: 2 }], msg: 'Higgs Decay: H⁰ → gg (Top-Quark Loop Gluon Pair)' },
+        { weight: 0.05, products: [{ type: PARTICLE_TYPES.Z_BOSON, count: 2 }], msg: 'Higgs Decay: H⁰ → ZZ* (4-Lepton Golden Channel)' },
+        { weight: 0.02, products: [{ type: PARTICLE_TYPES.PHOTON, count: 2 }], msg: 'Higgs Decay: H⁰ → γγ (0.23% Clean Diphoton Discovery Channel)' }
     ]
   },
 };

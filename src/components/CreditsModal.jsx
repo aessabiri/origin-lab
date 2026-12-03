@@ -12,7 +12,7 @@ const CREDIT_SECTIONS = [
         name: 'AlphaFold Protein Structure Database (EMBL-EBI / Google DeepMind)',
         license: 'CC-BY-4.0',
         detail:
-          'Verified DB entries AF-P69905-F1 (Hemoglobin), AF-P68133-F1 (Actin), AF-P25705-F1 (ATP Synthase), and AF-P02452-F1 (Collagen I). Citations: Jumper et al., Nature 596 (2021); Varadi et al., Nucleic Acids Research (2024).',
+          'Verified DB entries AF-P68871-F1 (Hemoglobin β / HBB), AF-P68133-F1 (Actin), AF-P25705-F1 (ATP Synthase), AF-P02452-F1 (Collagen I), and AF-Q15858-F1 (NaV1.7 / SCN9A). Citations: Jumper et al., Nature 596 (2021); Varadi et al., Nucleic Acids Research (2024).',
       },
       {
         name: 'RCSB Protein Data Bank (Cryo-EM Structures)',

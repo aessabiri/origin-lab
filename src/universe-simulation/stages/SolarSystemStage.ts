@@ -59,12 +59,13 @@ export class SolarSystemStage extends Stage {
       scanData: { o2: 0.1, h2o: 0, carbon: 0 }
     },
     { 
-      name: 'Venus', radius: 0.8, distance: 25, speed: 1.1, color: 0xffdd44, tilt: 0.05, 
-      info: "Toxic, super-hot atmosphere.",
+      name: 'Venus', radius: 0.8, distance: 25, speed: 1.1, color: 0xffdd44, tilt: 3.096, 
+      info: "Toxic runaway greenhouse; retrograde 177.4° axial tilt.",
       composition: "Iron core, rocky mantle.",
       temperature: "462°C",
-      atmosphere: "CO2, Nitrogen.",
-      scanData: { o2: 0, h2o: 0.1, carbon: 96 }
+      atmosphere: "96.5% CO₂, 3.5% N₂ (Retrograde 177.4°)",
+      // scanData.carbon tracks atmospheric % CO₂ volume fraction
+      scanData: { o2: 0, h2o: 0.002, carbon: 96.5 }
     },
     { 
       name: 'Earth', radius: 0.9, distance: 35, speed: 1.0, color: 0x0088ff, tilt: 0.4, 
@@ -72,7 +73,7 @@ export class SolarSystemStage extends Stage {
       info: "Liquid water and life.",
       composition: "Iron core, silicate mantle.",
       temperature: "15°C",
-      atmosphere: "Nitrogen, Oxygen.",
+      atmosphere: "78% N₂, 21% O₂, 0.04% CO₂",
       scanData: { o2: 21, h2o: 85, carbon: 0.04 }
     },
     { 
@@ -81,8 +82,8 @@ export class SolarSystemStage extends Stage {
       info: "The Red Planet.",
       composition: "Silicon, iron, magnesium.",
       temperature: "-65°C",
-      atmosphere: "CO2, Nitrogen.",
-      scanData: { o2: 0.13, h2o: 0.03, carbon: 95 }
+      atmosphere: "95.3% CO₂, 2.7% N₂, 1.6% Ar",
+      scanData: { o2: 0.13, h2o: 0.03, carbon: 95.3 }
     },
     { 
       name: 'Jupiter', radius: 2.5, distance: 75, speed: 0.4, color: 0xffaa33, tilt: 0.05, 

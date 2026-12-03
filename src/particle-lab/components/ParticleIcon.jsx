@@ -1,9 +1,11 @@
 import React from 'react';
-import { PARTICLE_COLOR_MAP, PARTICLE_TYPES } from '../../constants/particles.js';
+import { PARTICLE_COLOR_MAP, PARTICLE_INFO, PARTICLE_TYPES } from '../../constants/particles.js';
 import MoleculeStructure from '../../chemistry-lab/components/MoleculeStructure.jsx';
 import { MOLECULAR_STRUCTURES } from '../../chemistry-lab/data/structures.js';
 import { PARTICLE_ICON_MAP } from './icons/index.js';
+import { NeoAtomIcon } from './icons/atoms/index.jsx';
 import { GenericMoleculeIcon } from './icons/Base.jsx';
+import { buildQuantumAtomDescriptor } from '../utils/atomicOrbitalGenerator.js';
 
 const RADIOACTIVE_PARTICLES = new Set([
   PARTICLE_TYPES.URANIUM_235, PARTICLE_TYPES.URANIUM_238, PARTICLE_TYPES.URANIUM_234,
@@ -18,7 +20,7 @@ const RADIOACTIVE_PARTICLES = new Set([
   PARTICLE_TYPES.DECAYING_NEUTRON
 ]);
 
-const ParticleIcon = ({ type, color = 'bg-gray-400', isCompound = false }) => {
+const ParticleIcon = ({ type, color = 'bg-gray-400', isCompound = false, compact = false }) => {
   const safeColor = typeof color === 'string' ? color : 'bg-gray-400';
   let hexColor = '#9ca3af';
 
@@ -38,7 +40,26 @@ const ParticleIcon = ({ type, color = 'bg-gray-400', isCompound = false }) => {
   if (IconComponent) {
     return (
       <div className={wrapperClass} style={wrapperStyle}>
-        <IconComponent hexColor={hexColor} isCompound={isCompound} />
+        <IconComponent hexColor={hexColor} isCompound={isCompound} compact={compact} />
+      </div>
+    );
+  }
+
+  // 1b. Procedural Madelung/Bohr Atom Icon for any Element or Isotope (Z = 1..118)
+  const info = PARTICLE_INFO[type];
+  if (info?.atomicNumber >= 1 && info.atomicNumber <= 118) {
+    const desc = buildQuantumAtomDescriptor(info.atomicNumber);
+    return (
+      <div className={wrapperClass} style={wrapperStyle}>
+        <NeoAtomIcon
+          hexColor={hexColor}
+          symbol={info.symbol || desc.symbol}
+          p={info.atomicNumber}
+          n={desc.N}
+          e={info.atomicNumber}
+          shells={desc.shells}
+          compact={compact}
+        />
       </div>
     );
   }

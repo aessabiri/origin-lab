@@ -1,5 +1,28 @@
 import React from 'react';
 import { NeoBond, NeoSphere } from '../Base.jsx';
+import { buildQuantumAtomDescriptor } from '../../../utils/atomicOrbitalGenerator.js';
+
+/**
+ * Ensures dark element hex colors (e.g. Carbon #1f2937, Iron #374151, Silicon #44403c)
+ * remain crisp and luminous as orbital rings on dark OLED/slate backgrounds.
+ */
+export const ensureLuminousOrbitalColor = (hexColor = '#38bdf8') => {
+  if (typeof hexColor !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hexColor)) {
+    return '#38bdf8';
+  }
+  const r = parseInt(hexColor.slice(1, 3), 16);
+  const g = parseInt(hexColor.slice(3, 5), 16);
+  const b = parseInt(hexColor.slice(5, 7), 16);
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (lum >= 0.28) return hexColor;
+
+  // Lift low-luminance colors toward luminous cyan-slate so orbital rings stay legible
+  const mix = 0.58;
+  const lr = Math.round(r * (1 - mix) + 125 * mix);
+  const lg = Math.round(g * (1 - mix) + 211 * mix);
+  const lb = Math.round(b * (1 - mix) + 252 * mix);
+  return `#${lr.toString(16).padStart(2, '0')}${lg.toString(16).padStart(2, '0')}${lb.toString(16).padStart(2, '0')}`;
+};
 
 export const Nucleus = ({ protonCount = 0, neutronCount = 0 }) => {
   const total = protonCount + neutronCount;
@@ -59,33 +82,41 @@ export const Nucleus = ({ protonCount = 0, neutronCount = 0 }) => {
   );
 };
 
-export const ElectronShells = ({ electronCount = 0, hexColor = '#38bdf8' }) => {
-  if (electronCount === 0) return null;
-  const shells = [2, 8, 18, 32, 50];
-  const activeShells = [];
-  let remaining = electronCount;
-  for (let capacity of shells) {
-    if (remaining <= 0) break;
-    const count = Math.min(remaining, capacity);
-    activeShells.push(count);
-    remaining -= count;
+export const ElectronShells = ({ electronCount = 0, shells = null, hexColor = '#38bdf8', compact = false }) => {
+  if (electronCount === 0 && (!shells || shells.length === 0)) return null;
+  const orbitalColor = ensureLuminousOrbitalColor(hexColor);
+
+  let activeShells = [];
+  if (Array.isArray(shells) && shells.length > 0) {
+    activeShells = shells.filter((c) => c > 0);
+  } else if (electronCount >= 1 && electronCount <= 118) {
+    activeShells = buildQuantumAtomDescriptor(electronCount).shells.filter((c) => c > 0);
+  } else {
+    const capacities = [2, 8, 18, 32, 32, 18, 8];
+    let remaining = electronCount;
+    for (const capacity of capacities) {
+      if (remaining <= 0) break;
+      const count = Math.min(remaining, capacity);
+      activeShells.push(count);
+      remaining -= count;
+    }
   }
 
-  const baseRadius = 20;
-  const radiusStep = 7;
+  const baseRadius = 17;
+  const radiusStep = activeShells.length > 5 ? 4.6 : activeShells.length > 3 ? 5.8 : 7.5;
 
   return (
     <g>
       {activeShells.map((count, i) => {
         const r = Math.min(baseRadius + i * radiusStep, 46);
-        // Cap visual dots to max 8 per shell ring for ultra-smooth 60fps rendering
-        const visualDots = Math.min(count, 8);
+        // Cap visual dots per ring for clean, crisp 60fps rendering
+        const visualDots = Math.min(count, compact ? 6 : 8);
 
         return (
           <g
             key={i}
-            className="animate-spin-slow"
-            style={{ animationDuration: `${10 + i * 4}s`, transformOrigin: '50px 50px' }}
+            className={compact ? '' : 'animate-spin-slow'}
+            style={compact ? undefined : { animationDuration: `${10 + i * 4}s`, transformOrigin: '50px 50px' }}
           >
             {/* Primary Orbit Ring */}
             <circle
@@ -93,34 +124,36 @@ export const ElectronShells = ({ electronCount = 0, hexColor = '#38bdf8' }) => {
               cy="50"
               r={r}
               fill="none"
-              stroke={hexColor}
-              strokeWidth="0.75"
-              opacity="0.45"
+              stroke={orbitalColor}
+              strokeWidth={compact ? '1.35' : '0.9'}
+              opacity={compact ? '0.68' : '0.55'}
             />
             {/* Inner Ring Accent */}
-            <circle
-              cx="50"
-              cy="50"
-              r={r}
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="0.25"
-              opacity="0.2"
-            />
+            {!compact && (
+              <circle
+                cx="50"
+                cy="50"
+                r={r}
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="0.3"
+                opacity="0.22"
+              />
+            )}
 
             {/* Electron Marker Dots */}
             {Array.from({ length: visualDots }).map((_, j) => {
-              const angle = (j / visualDots) * 2 * Math.PI;
+              const angle = (j / visualDots) * 2 * Math.PI + i * 0.45;
               return (
                 <circle
                   key={j}
                   cx={50 + r * Math.cos(angle)}
                   cy={50 + r * Math.sin(angle)}
-                  r="1.75"
+                  r={compact ? '2.2' : '1.9'}
                   fill="#ffffff"
-                  stroke={hexColor}
-                  strokeWidth="0.5"
-                  opacity="0.9"
+                  stroke={orbitalColor}
+                  strokeWidth={compact ? '0.8' : '0.6'}
+                  opacity="0.95"
                 />
               );
             })}
@@ -131,23 +164,25 @@ export const ElectronShells = ({ electronCount = 0, hexColor = '#38bdf8' }) => {
   );
 };
 
-export const NeoAtomIcon = ({ hexColor = '#38bdf8', symbol, p, n, e }) => (
+export const NeoAtomIcon = ({ hexColor = '#38bdf8', symbol, p, n, e, shells = null, compact = false }) => (
   <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible select-none">
-    <ElectronShells electronCount={e} hexColor={hexColor} />
+    <ElectronShells electronCount={e} shells={shells} hexColor={hexColor} compact={compact} />
     <Nucleus protonCount={p} neutronCount={n} />
-    <text
-      x="88"
-      y="92"
-      textAnchor="end"
-      fill="#f8fafc"
-      fontSize="13"
-      fontFamily="monospace"
-      fontWeight="900"
-      opacity="0.75"
-      style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
-    >
-      {symbol}
-    </text>
+    {!compact && symbol && (
+      <text
+        x="88"
+        y="92"
+        textAnchor="end"
+        fill="#f8fafc"
+        fontSize="13"
+        fontFamily="monospace"
+        fontWeight="900"
+        opacity="0.82"
+        style={{ textShadow: '0 2px 4px rgba(0,0,0,0.85)' }}
+      >
+        {symbol}
+      </text>
+    )}
   </svg>
 );
 
