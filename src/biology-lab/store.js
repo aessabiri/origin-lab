@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { useInventory } from '../store/inventory.js';
 import { useProgressionStore } from '../store/progressionStore.js';
 import { usePlanetaryStore } from '../store/planetaryStore.js';
@@ -787,6 +788,7 @@ export const useBioStore = create(
     }),
     {
       name: 'biology-lab-store',
+      storage: createDebouncedStorage(400),
     }
   )
 );

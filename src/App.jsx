@@ -4,10 +4,10 @@ import { useInventory } from './store/inventory.js';
 import { useProgressionStore } from './store/progressionStore.js';
 import Navigation from './components/Navigation.jsx';
 import CosmicCommandBar from './components/CosmicCommandBar.jsx';
-import LabNotebook from './components/LabNotebook.jsx';
 import StarshipTransitOverlay from './components/StarshipTransitOverlay.jsx';
 
 // Route-level code-splitting: Heavy 3D and simulation views + modals loaded on-demand
+const LabNotebook = lazy(() => import('./components/LabNotebook.jsx'));
 const StarshipDeckMapModal = lazy(() => import('./components/StarshipDeckMapModal.jsx'));
 const HumanBirthAwakeningModal = lazy(() => import('./components/HumanBirthAwakeningModal.jsx'));
 const CreditsModal = lazy(() => import('./components/CreditsModal.jsx'));
@@ -37,7 +37,14 @@ const LabLoadingFallback = () => (
 );
 
 const App = () => {
-  const { currentView, setCurrentView, isCodexVisible, setIsCodexVisible, message } = useStore();
+  const currentView = useStore((s) => s.currentView);
+  const setCurrentView = useStore((s) => s.setCurrentView);
+  const isCodexVisible = useStore((s) => s.isCodexVisible);
+  const setIsCodexVisible = useStore((s) => s.setIsCodexVisible);
+  const isDeckMapOpen = useStore((s) => s.isDeckMapOpen);
+  const isBirthModalOpen = useStore((s) => s.isBirthModalOpen);
+  const isCreditsModalOpen = useStore((s) => s.isCreditsModalOpen);
+  const message = useStore((s) => s.message);
   const discoveredItems = useInventory((state) => state.discoveredItems);
   const checkProgress = useProgressionStore((state) => state.checkProgress);
   const isCosmicView = currentView === 'universe' || currentView === 'universe_v2';
@@ -81,14 +88,15 @@ const App = () => {
         </div>
       </div>
 
-      <LabNotebook isOpen={isCodexVisible} onClose={() => setIsCodexVisible(false)} />
-
       <StarshipTransitOverlay />
 
       <Suspense fallback={null}>
-        <StarshipDeckMapModal />
-        <HumanBirthAwakeningModal />
-        <CreditsModal />
+        {isCodexVisible && (
+          <LabNotebook isOpen={isCodexVisible} onClose={() => setIsCodexVisible(false)} />
+        )}
+        {isDeckMapOpen && <StarshipDeckMapModal />}
+        {isBirthModalOpen && <HumanBirthAwakeningModal />}
+        {isCreditsModalOpen && <CreditsModal />}
       </Suspense>
 
       {message && (

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useBioStore } from '../store';
 import { useAnatomyStore } from '../../anatomy-lab/store';
 import Bio3DIcon from './assembly/Bio3DIcon';
@@ -9,7 +10,14 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
     assembledOrganelles = [],
     differentiatedCells = [],
     engineeredTissues = []
-  } = useBioStore();
+  } = useBioStore(
+    useShallow((s) => ({
+      foldedProteins: s.foldedProteins,
+      assembledOrganelles: s.assembledOrganelles,
+      differentiatedCells: s.differentiatedCells,
+      engineeredTissues: s.engineeredTissues,
+    }))
+  );
   const fabricatedOrgans = useAnatomyStore((s) => s.fabricatedOrgans) || {};
   const bioprintedTissues = useAnatomyStore((s) => s.bioprintedTissues) || {};
   const organCount = Math.min(5, Object.keys({ ...fabricatedOrgans, ...bioprintedTissues }).length);

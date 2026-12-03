@@ -1,4 +1,5 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { usePlanetaryStore } from '../store/planetaryStore';
 import { useCosmicClockStore } from '../store/cosmicClockStore';
 import { useStore } from '../store';
@@ -26,12 +27,16 @@ const TABS = {
 
 const PlanetaryView = () => {
   const {
-    temperature, atmosphere, ph, era,
-    seededOrganism, species, cladogram, ecoMetrics,
-    activeCatastrophe, catastropheCooldowns,
-    updateAtmosphere, changeTemperature, setEra, evolveStep,
-    triggerCatastrophicEvent,
-  } = usePlanetaryStore();
+    temperature, atmosphere, ph, era, seededOrganism, species, cladogram, ecoMetrics,
+    activeCatastrophe, catastropheCooldowns, updateAtmosphere, changeTemperature, setEra,
+    evolveStep, triggerCatastrophicEvent,
+  } = usePlanetaryStore(useShallow((s) => ({
+    temperature: s.temperature, atmosphere: s.atmosphere, ph: s.ph, era: s.era,
+    seededOrganism: s.seededOrganism, species: s.species, cladogram: s.cladogram, ecoMetrics: s.ecoMetrics,
+    activeCatastrophe: s.activeCatastrophe, catastropheCooldowns: s.catastropheCooldowns,
+    updateAtmosphere: s.updateAtmosphere, changeTemperature: s.changeTemperature,
+    setEra: s.setEra, evolveStep: s.evolveStep, triggerCatastrophicEvent: s.triggerCatastrophicEvent,
+  })));
   const compiledGenome = useCosmicClockStore((s) => s.compiledGenome);
 
   const [activeTab, setActiveTab] = useState(TABS.CLADOGRAM);

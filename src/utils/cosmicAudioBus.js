@@ -78,6 +78,27 @@ class CosmicAudioBus {
     this.playChime(freq, 0.14, 'sine');
   }
 
+  playBoneSnap(assembledCount = 1) {
+    const ctx = this.initContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440 + Math.min(206, assembledCount) * 3.5, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } catch {
+      // Ignore in headless environments
+    }
+  }
+
   playSynthesisChord() {
     this.playChime(440, 0.28, 'triangle');
     setTimeout(() => this.playChime(659.25, 0.32, 'sine'), 70);

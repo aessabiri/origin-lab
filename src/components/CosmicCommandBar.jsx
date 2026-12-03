@@ -27,8 +27,8 @@ import { useStore } from '../store';
 import { useBioStore } from '../biology-lab/store';
 import { useAnatomyStore } from '../anatomy-lab/store';
 import { usePlanetaryStore } from '../store/planetaryStore';
+import { useShallow } from 'zustand/react/shallow';
 import { computeNextStarshipObjective } from '../constants/starshipDecks';
-import { downloadTimeCapsuleFile, restoreTimeCapsuleSnapshot } from '../utils/timeCapsule';
 import { cosmicAudio } from '../utils/cosmicAudioBus';
 
 const CosmicCommandBar = ({
@@ -48,7 +48,18 @@ const CosmicCommandBar = ({
     tickCosmicClock,
     quickSeedAllLabs,
     compiledGenome
-  } = useCosmicClockStore();
+  } = useCosmicClockStore(
+    useShallow((s) => ({
+      cosmicAgeYears: s.cosmicAgeYears,
+      timeScale: s.timeScale,
+      setTimeScale: s.setTimeScale,
+      togglePause: s.togglePause,
+      setCosmicAgeYears: s.setCosmicAgeYears,
+      tickCosmicClock: s.tickCosmicClock,
+      quickSeedAllLabs: s.quickSeedAllLabs,
+      compiledGenome: s.compiledGenome,
+    }))
+  );
 
   const simulationMode = useStore((s) => s.simulationMode);
   const campaignCompleted = useStore((s) => s.campaignCompleted);
@@ -116,13 +127,14 @@ const CosmicCommandBar = ({
     ]
   );
 
-  // Persistent background universe heartbeat
+  // Persistent background universe heartbeat (only runs when unpaused)
   useEffect(() => {
+    if (timeScale <= 0) return;
     const interval = setInterval(() => {
       tickCosmicClock(1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [tickCosmicClock]);
+  }, [timeScale, tickCosmicClock]);
 
   const epoch = resolveCosmicEpoch(cosmicAgeYears);
 
@@ -149,7 +161,8 @@ const CosmicCommandBar = ({
     if (!nextMuted) cosmicAudio.playChime(660, 0.18, 'sine');
   };
 
-  const handleExportTimeCapsule = () => {
+  const handleExportTimeCapsule = async () => {
+    const { downloadTimeCapsuleFile } = await import('../utils/timeCapsule.js');
     downloadTimeCapsuleFile();
     cosmicAudio.playChime(784, 0.2, 'triangle');
     useStore.getState().showMessage('💾 Time Capsule (.origin.json) exported!');
@@ -159,8 +172,9 @@ const CosmicCommandBar = ({
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       try {
+        const { restoreTimeCapsuleSnapshot } = await import('../utils/timeCapsule.js');
         restoreTimeCapsuleSnapshot(String(ev.target?.result || ''));
         cosmicAudio.playSynthesisChord();
         useStore.getState().showMessage('📂 Time Capsule restored across all 6 laboratories!');

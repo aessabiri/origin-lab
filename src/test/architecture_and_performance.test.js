@@ -1,0 +1,124 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import * as THREE from 'three';
+import {
+  createDebouncedStorage,
+  flushAllPendingWrites,
+} from '../utils/debouncedStorage.js';
+import {
+  loadCachedGLTF,
+  cloneCachedGLTFScene,
+  clearGLBAssetCache,
+} from '../utils/glbAssetCache.js';
+import { cosmicAudio } from '../utils/cosmicAudioBus.js';
+import { AudioManager } from '../universe-simulation/AudioManager.ts';
+
+describe('Architecture, Modularity & Performance Guardrails', () => {
+  beforeEach(() => {
+    clearGLBAssetCache();
+    cosmicAudio.setMuted(false);
+  });
+
+  afterEach(() => {
+    flushAllPendingWrites();
+    vi.useRealTimers();
+  });
+
+  it('coalesces rapid Zustand persist writes with createDebouncedStorage and flushes on demand', () => {
+    vi.useFakeTimers();
+    const map = new Map();
+    const backend = {
+      getItem: vi.fn((k) => map.get(k) ?? null),
+      setItem: vi.fn((k, v) => map.set(k, v)),
+      removeItem: vi.fn((k) => map.delete(k)),
+    };
+
+    const storage = createDebouncedStorage(300, { forceDebounce: true, backend });
+    storage.setItem('test-store', { state: { tick: 1 }, version: 0 });
+    storage.setItem('test-store', { state: { tick: 2 }, version: 0 });
+    storage.setItem('test-store', { state: { tick: 3 }, version: 0 });
+
+    // Coalesced: backend not written yet, but getItem reads latest in-memory state immediately
+    expect(backend.setItem).not.toHaveBeenCalled();
+    expect(storage.getItem('test-store')).toEqual({ state: { tick: 3 }, version: 0 });
+
+    vi.advanceTimersByTime(310);
+    expect(backend.setItem).toHaveBeenCalledTimes(1);
+
+    // Explicit flushAllPendingWrites flushes synchronously before timer fires
+    storage.setItem('test-store', { state: { tick: 4 }, version: 0 });
+    expect(backend.setItem).toHaveBeenCalledTimes(1);
+    flushAllPendingWrites();
+    expect(backend.setItem).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(map.get('test-store'))).toEqual({ state: { tick: 4 }, version: 0 });
+  });
+
+  it('deduplicates concurrent GLB loads and isolates cloned materials in glbAssetCache', async () => {
+    const protoGroup = new THREE.Group();
+    const protoMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const protoGeo = new THREE.BoxGeometry(1, 1, 1);
+    const protoMesh = new THREE.Mesh(protoGeo, protoMat);
+    protoMesh.name = 'TestOrgan';
+    protoGroup.add(protoMesh);
+
+    const mockLoader = {
+      load: vi.fn((url, onLoad) => {
+        setTimeout(() => onLoad({ scene: protoGroup }), 5);
+      }),
+    };
+
+    const [a, b] = await Promise.all([
+      loadCachedGLTF('/models/mock.glb', { loaderOverride: mockLoader }),
+      loadCachedGLTF('/models/mock.glb', { loaderOverride: mockLoader }),
+    ]);
+
+    expect(mockLoader.load).toHaveBeenCalledTimes(1);
+    expect(a.scene).toBe(b.scene);
+
+    const cloned = await cloneCachedGLTFScene('/models/mock.glb');
+    expect(mockLoader.load).toHaveBeenCalledTimes(1);
+
+    let foundMesh = null;
+    cloned.scene.traverse((c) => {
+      if (c.isMesh) foundMesh = c;
+    });
+    expect(foundMesh).toBeTruthy();
+    expect(foundMesh.userData.isCachedGeometry).toBe(true);
+    expect(foundMesh.geometry).toBe(protoGeo);
+    expect(foundMesh.material).not.toBe(protoMat);
+
+    protoGeo.dispose();
+    protoMat.dispose();
+    foundMesh.material.dispose();
+  });
+
+  it('enforces unified audio hygiene (no rogue AudioContext in anatomy store & clean AudioManager dispose)', () => {
+    const anatomyStoreSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/anatomy-lab/store.js'),
+      'utf8'
+    );
+    expect(anatomyStoreSrc).not.toMatch(/new\s*\(?\s*window\.AudioContext/);
+
+    const initSpy = vi.spyOn(cosmicAudio, 'initContext');
+    cosmicAudio.setMuted(true);
+    cosmicAudio.playBoneSnap(10);
+    expect(initSpy).toHaveReturnedWith(null);
+    initSpy.mockRestore();
+
+    const am = new AudioManager();
+    expect(() => am.dispose()).not.toThrow();
+  });
+
+  it('maintains modularity line-count guardrails on AnatomyCanvas and PlanetaryView', () => {
+    const anatomyLines = fs
+      .readFileSync(path.resolve(process.cwd(), 'src/anatomy-lab/components/AnatomyCanvas.jsx'), 'utf8')
+      .split('\n').length;
+    const planetaryLines = fs
+      .readFileSync(path.resolve(process.cwd(), 'src/components/PlanetaryView.jsx'), 'utf8')
+      .split('\n').length;
+
+    expect(anatomyLines).toBeLessThan(600);
+    expect(planetaryLines).toBeLessThan(310);
+  });
+});

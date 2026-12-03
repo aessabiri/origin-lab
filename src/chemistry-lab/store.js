@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { EQUIPMENT } from './data/equipment';
 import { audioSystem, SFX } from './logic/audio';
 import { useInventory } from '../store/inventory.js';
@@ -507,6 +508,7 @@ export const useChemistryStore = create(
     }),
     {
       name: 'chemistry-lab-store',
+      storage: createDebouncedStorage(400),
     }
   )
 );

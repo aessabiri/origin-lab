@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import ActionToolbar from './ActionToolbar.jsx';
 import PeriodicTable from './PeriodicTable.jsx';
 import { useParticleStore } from '../store.js';
@@ -29,7 +30,8 @@ const ParticleCanvasOverlay = ({
   isPeriodicTablePinned,
   discoveredAtoms = []
 }) => {
-  const { setIsCodexVisible, isSandboxMode } = useStore();
+  const setIsCodexVisible = useStore((s) => s.setIsCodexVisible);
+  const isSandboxMode = useStore((s) => s.isSandboxMode);
   const {
     isPaletteVisible, setIsPaletteVisible,
     message,
@@ -38,7 +40,18 @@ const ParticleCanvasOverlay = ({
     setIsPeriodicTableVisible,
     particles,
     bonds
-  } = useParticleStore();
+  } = useParticleStore(
+    useShallow((s) => ({
+      isPaletteVisible: s.isPaletteVisible,
+      setIsPaletteVisible: s.setIsPaletteVisible,
+      message: s.message,
+      openExclusive: s.openExclusive,
+      setIsPeriodicTablePinned: s.setIsPeriodicTablePinned,
+      setIsPeriodicTableVisible: s.setIsPeriodicTableVisible,
+      particles: s.particles,
+      bonds: s.bonds,
+    }))
+  );
 
   const discoveredParticlesForPeriodicTable = useMemo(() => {
     const secondaryParticles = useParticleStore.getState().secondaryParticles || [];

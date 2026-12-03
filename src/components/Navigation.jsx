@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Atom,
   FlaskConical,
@@ -82,7 +83,19 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
     isNavCollapsed,
     setIsNavCollapsed,
     toggleNav
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      currentView: s.currentView,
+      setCurrentView: s.setCurrentView,
+      setIntroComplete: s.setIntroComplete,
+      simulationMode: s.simulationMode,
+      setSimulationMode: s.setSimulationMode,
+      setIsDeckMapOpen: s.setIsDeckMapOpen,
+      isNavCollapsed: s.isNavCollapsed,
+      setIsNavCollapsed: s.setIsNavCollapsed,
+      toggleNav: s.toggleNav,
+    }))
+  );
   const isSandboxMode = simulationMode === 'science_sandbox';
 
   const activeView = propView || storeView;

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { useInventory } from './inventory';
 
 export const COSMIC_EPOCHS = [
@@ -222,7 +223,8 @@ export const useCosmicClockStore = create(
       }
     }),
     {
-      name: 'origin-lab-cosmic-clock'
+      name: 'origin-lab-cosmic-clock',
+      storage: createDebouncedStorage(400),
     }
   )
 );

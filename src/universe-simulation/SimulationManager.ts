@@ -556,6 +556,7 @@ export class SimulationManager {
   }
 
   public dispose() {
+    this.audio?.dispose();
     this.isDisposed = true;
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);

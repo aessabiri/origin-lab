@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { useProgressionStore } from './progressionStore.js';
 
 // The Universal Ledger
@@ -335,6 +336,7 @@ export const useInventory = create(
     }),
     {
       name: 'origin-lab-inventory',
+      storage: createDebouncedStorage(400),
     }
   )
 );

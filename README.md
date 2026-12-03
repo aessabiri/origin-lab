@@ -58,7 +58,7 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 
 * **Core:** React 18 + Vite + Tailwind CSS + Zustand (Swiss-OLED dark HUD).
 * **3D & Shaders:** **Raw Three.js only** + custom GLSL shaders + Web Workers (`GalaxyWorker.ts`) + Draco-compressed cryo-EM/medical GLBs (`vendor-three` slimmed to ~`139 kB` gzip).
-* **Automated Verification:** Vitest (`45` test suites, `231` unit, integration & module-contract tests, `100%` green) + GitHub Actions CI (`.github/workflows/ci.yml`).
+* **Automated Verification:** Vitest (`46` test suites, `235` unit, integration & architecture/performance tests, `100%` green) + GitHub Actions CI (`.github/workflows/ci.yml`).
 * **Open Science & IP Hygiene:** Verified attributions for EMBL-EBI AlphaFold DB (`CC-BY-4.0`), RCSB PDB (`CC0 1.0`), LUMC AnatomyTOOL, BodyParts3D, and Z-Anatomy (`CC-BY-SA 4.0`) in [`CREDITS.md`](CREDITS.md) and the in-app Credits modal.
 
 ---

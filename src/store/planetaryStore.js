@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { useProgressionStore } from './progressionStore.js';
 import { useCosmicClockStore } from './cosmicClockStore.js';
 
@@ -696,6 +697,7 @@ export const usePlanetaryStore = create(
     }),
     {
       name: 'origin-lab-planetary',
+      storage: createDebouncedStorage(400),
     }
   )
 );

@@ -1,20 +1,6 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { TIER_1_ORGAN_SYSTEMS } from '../data/topDownBioHierarchy.js';
-
-const gltfCache = new Map();
-let sharedLoader = null;
-
-function getLoader() {
-  if (!sharedLoader) {
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('/draco/');
-    sharedLoader = new GLTFLoader();
-    sharedLoader.setDRACOLoader(dracoLoader);
-  }
-  return sharedLoader;
-}
+import { loadCachedGLTF } from '../../utils/glbAssetCache.js';
 
 /**
  * Classifies a Z-Anatomy mesh name into one of the 4 organ sub-part IDs for part-by-part assembly.
@@ -186,15 +172,8 @@ export async function loadZAnatomyOrganModel(systemId) {
     TIER_1_ORGAN_SYSTEMS.find((s) => s.id === systemId) || TIER_1_ORGAN_SYSTEMS[0];
   const url = sys.glbModel;
 
-  if (!gltfCache.has(url)) {
-    const loader = getLoader();
-    const gltf = await new Promise((resolve, reject) => {
-      loader.load(url, resolve, undefined, reject);
-    });
-    gltfCache.set(url, gltf.scene);
-  }
-
-  const cachedScene = gltfCache.get(url);
+  const gltf = await loadCachedGLTF(url);
+  const cachedScene = gltf.scene;
   cachedScene.updateMatrixWorld(true);
   const organGroup = new THREE.Group();
   const combinedBox = new THREE.Box3();
@@ -717,15 +696,8 @@ export async function loadFocusedSingleOrgan(organKey) {
   const cfg = SINGLE_ORGAN_FILTERS[organKey];
   if (!cfg) return loadZAnatomyOrganModel('cardiovascular_system');
 
-  if (!gltfCache.has(cfg.url)) {
-    const loader = getLoader();
-    const gltf = await new Promise((resolve, reject) => {
-      loader.load(cfg.url, resolve, undefined, reject);
-    });
-    gltfCache.set(cfg.url, gltf.scene);
-  }
-
-  const cachedScene = gltfCache.get(cfg.url);
+  const gltf = await loadCachedGLTF(cfg.url);
+  const cachedScene = gltf.scene;
   cachedScene.updateMatrixWorld(true);
   const organGroup = new THREE.Group();
   const combinedBox = new THREE.Box3();

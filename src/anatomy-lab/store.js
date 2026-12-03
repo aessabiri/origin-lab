@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { ALL_206_BONES, TOTAL_BONE_COUNT } from './data/humanSkeletalDatabase.js';
 import { SKELETAL_SUB_ASSEMBLIES } from './data/skeletalSubAssemblies.js';
 import { useProgressionStore } from '../store/progressionStore.js';
 import { useInventory } from '../store/inventory.js';
 import { useStore } from '../store.js';
+import { cosmicAudio } from '../utils/cosmicAudioBus.js';
 
 export const BIO_TISSUE_RECIPES = {
   osteoid: {
@@ -323,21 +325,8 @@ export const useAnatomyStore = create(
           consciousnessScore: integrityPercent,
         });
 
-        // Acoustic Snap Resonance (Web Audio API procedural feedback)
-        try {
-          const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(440 + nextAssembled.length * 3.5, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.16);
-        } catch (_) {}
+        // Acoustic Snap Resonance via unified singleton cosmicAudioBus (respects mute, zero AudioContext leaks)
+        cosmicAudio.playBoneSnap(nextAssembled.length);
 
         // Check Axial (80) or Appendicular (126) regional completion
         const axialIds = ALL_206_BONES.filter(b => b.region === 'axial').map(b => b.id);
@@ -681,6 +670,7 @@ export const useAnatomyStore = create(
     }),
     {
       name: 'origin-lab-anatomy-store',
+      storage: createDebouncedStorage(400),
       partialize: (state) => ({
         assembledBones: state.assembledBones,
         layerVisibility: state.layerVisibility,

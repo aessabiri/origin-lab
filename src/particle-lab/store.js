@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { registerSimulationModeListener } from '../store/modeSyncRegistry.js';
 
 export const useParticleStore = create(
@@ -107,6 +108,7 @@ export const useParticleStore = create(
         isPeriodicTablePinned: state.isPeriodicTablePinned,
         isSandboxMode: state.isSandboxMode,
       }),
+      storage: createDebouncedStorage(400),
     }
   )
 );
