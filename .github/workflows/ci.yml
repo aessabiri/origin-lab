@@ -29,6 +29,17 @@ jobs:
       - name: Build production Vite bundle
         run: npm run build
 
+      - name: Enforce < 220 kB entry chunk budget
+        run: node scripts/check-bundle-budget.mjs
+
+      - name: Install Chromium for Headless WebGL Smoke Gate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
+
+      - name: Run Headless Chromium WebGL & Console Smoke Check
+        run: CI=true node scripts/webgl-smoke.mjs
+
       - name: Enforce 5 MB module asset budget
         run: |
           if [ -d "src/modules" ]; then

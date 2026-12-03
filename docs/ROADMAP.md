@@ -98,6 +98,12 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 - [x] **Debounced `localStorage` Persistence (`debouncedStorage.js`):** Coalesces high-frequency Zustand writes across 7 stores (`400ms` debounce with `beforeunload` / `visibilitychange` flush and synchronous Vitest mode).
 - [x] **Atomic Selectors & Unified Audio/GLB Hygiene (`useShallow`, `cosmicAudioBus.js`, `AudioManager.ts`, `glbAssetCache.js`, `anatomyModelStreamer.js`, `anatomyInteraction.js`):** Converted hot shell/lab components to atomic selectors/`useShallow`, eliminated `AudioContext` leaks in `anatomy-lab/store.js` and `AudioManager.ts`, shared a single Draco/GLB asset cache across Biology and Anatomy labs, and extracted `AnatomyCanvas.jsx` streaming & raycasting utilities (`928 → ~597` lines).
 
+## 🟢 Phase 7.8: R3F Dependency Pruning, 3D Monolith Splits & WebGL/Bundle CI Gates (2026-12-03)
+*Status: Completed & Verified ✅ (46/46 test suites, 235/235 tests, entry chunk 180.68 KiB < 220 KiB, Headless Chromium WebGL 0 errors)*
+- [x] **Pruned 63 Unused Packages (`package.json`):** Removed unused `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`, and `postprocessing` dependencies.
+- [x] **3D Monolith Modularization:** Split `CockpitSceneBuilder.js` (`2,200 → 1,081` lines via `cockpit/cockpitCanvasHud.js` & `cockpit/cockpitHolograms.js`), `organelle3DFactory.js` (`1,067 → 739` lines via `proceduralOrganModels.js`), and `chamberVisualEffects.js` (`1,047 → 357` lines via `chamberSpecimenModels.js`) with zero export regressions.
+- [x] **Automated CI Gates (`scripts/check-bundle-budget.mjs`, `scripts/webgl-smoke.mjs`, `.github/workflows/ci.yml`):** Enforces `< 220 KiB` entry chunk budget and runs a zero-dependency Headless Chromium WebGL + console-error smoke check on every PR/push.
+
 ## 🔵 Phase 8: Next DevOps & Production Engineering Roadmap
 *Status: Planned 📋*
 - [ ] **GPU Frame-Time & Shader Compilation CI Gate:** Headless Chromium WebGL telemetry harness asserting `0` shader/console errors, bounded `gl_PointSize` / draw calls, and sustained `≥ 55 FPS` / `< 16.6 ms` frame budget across `BIG_BANG` detonation, `PLASMA`, and `STELLAR_DAWN` camera sweeps.

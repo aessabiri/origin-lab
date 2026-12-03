@@ -110,15 +110,20 @@ describe('Architecture, Modularity & Performance Guardrails', () => {
     expect(() => am.dispose()).not.toThrow();
   });
 
-  it('maintains modularity line-count guardrails on AnatomyCanvas and PlanetaryView', () => {
-    const anatomyLines = fs
-      .readFileSync(path.resolve(process.cwd(), 'src/anatomy-lab/components/AnatomyCanvas.jsx'), 'utf8')
-      .split('\n').length;
-    const planetaryLines = fs
-      .readFileSync(path.resolve(process.cwd(), 'src/components/PlanetaryView.jsx'), 'utf8')
-      .split('\n').length;
+  it('maintains modularity line-count guardrails and zero R3F runtime dependencies', () => {
+    const countLines = (rel) =>
+      fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8').split('\n').length;
 
-    expect(anatomyLines).toBeLessThan(600);
-    expect(planetaryLines).toBeLessThan(310);
+    expect(countLines('src/anatomy-lab/components/AnatomyCanvas.jsx')).toBeLessThan(600);
+    expect(countLines('src/components/PlanetaryView.jsx')).toBeLessThan(310);
+    expect(countLines('src/biology-lab/utils/organelle3DFactory.js')).toBeLessThan(760);
+    expect(countLines('src/biology-lab/utils/chamberVisualEffects.js')).toBeLessThan(380);
+    expect(countLines('src/universe-simulation/CockpitSceneBuilder.js')).toBeLessThan(1100);
+
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'));
+    expect(pkg.dependencies['@react-three/fiber']).toBeUndefined();
+    expect(pkg.dependencies['@react-three/drei']).toBeUndefined();
+    expect(pkg.dependencies['@react-three/postprocessing']).toBeUndefined();
+    expect(pkg.dependencies.postprocessing).toBeUndefined();
   });
 });
