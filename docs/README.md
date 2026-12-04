@@ -4,6 +4,8 @@ All engineering, architecture, and laboratory design documentation lives in this
 
 | Document | Focus |
 | :--- | :--- |
+| [HANDOFF.md](./HANDOFF.md) | Current branch state, verified baseline, guardrails & quick developer/agent handoff |
+| [SCIENTIFIC_AND_PROJECT_AUDIT.md](./SCIENTIFIC_AND_PROJECT_AUDIT.md) | Full 7-scale scientific accuracy, architecture & UX audit (all P0–P4 items resolved) |
 | [COMMUNITY_HUB_ARCHITECTURE.md](./COMMUNITY_HUB_ARCHITECTURE.md) | Open-core modular hub vision, `OriginModuleManifest`, `ModuleBridgeProps` SDK & guardrails |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | 5-step guide to creating and submitting a community module via PR |
 | [ROADMAP.md](./ROADMAP.md) | Phases 1–8 engineering, Cockpit, Modular Hub & DevOps roadmap |

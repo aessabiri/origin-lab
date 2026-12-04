@@ -58,7 +58,7 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 
 * **Core:** React 18 + Vite + Tailwind CSS + Zustand (Swiss-OLED dark HUD).
 * **3D & Shaders:** **Raw Three.js only** + custom GLSL shaders + Web Workers (`GalaxyWorker.ts`) + Draco-compressed cryo-EM/medical GLBs (`vendor-three` slimmed to ~`139 kB` gzip).
-* **Automated Verification:** Vitest (`46` test suites, `236` unit, integration & architecture/performance tests, `100%` green) + GitHub Actions CI (`.github/workflows/ci.yml`).
+* **Automated Verification:** Vitest (`49` test suites, `253` unit, integration & architecture/performance tests, `100%` green) + `< 220 kB` entry-chunk budget & multi-viewport (`1280×720` + `1024×768`) 6-lab Headless Chromium WebGL smoke gates in GitHub Actions CI (`.github/workflows/ci.yml`).
 * **Open Science & IP Hygiene:** Verified attributions for EMBL-EBI AlphaFold DB (`CC-BY-4.0`), RCSB PDB (`CC0 1.0`), LUMC AnatomyTOOL, BodyParts3D, and Z-Anatomy (`CC-BY-SA 4.0`) in [`CREDITS.md`](CREDITS.md) and the in-app Credits modal.
 
 ---
@@ -67,6 +67,8 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 
 | Document | Focus |
 | :--- | :--- |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | Current branch state, verified baseline, guardrails & quick developer/agent handoff |
+| [docs/SCIENTIFIC_AND_PROJECT_AUDIT.md](docs/SCIENTIFIC_AND_PROJECT_AUDIT.md) | Full 7-scale scientific accuracy, architecture & UX audit (all P0–P4 items resolved) |
 | [docs/COMMUNITY_HUB_ARCHITECTURE.md](docs/COMMUNITY_HUB_ARCHITECTURE.md) | Modular hub vision, `OriginModuleManifest`, `ModuleBridgeProps` SDK & guardrails |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | 5-step contributor & Community Module Builder guide |
 | [CREDITS.md](CREDITS.md) | Scientific datasets, 3D anatomy attributions & open-source license audit |
@@ -89,6 +91,8 @@ npm run dev
 # 3. Run automated test & module contract suite
 npm test -- --run
 
-# 4. Build production bundle
+# 4. Build production bundle & run CI budget + 6-lab WebGL smoke gates
 npm run build
+node scripts/check-bundle-budget.mjs
+node scripts/webgl-smoke.mjs
 ```
