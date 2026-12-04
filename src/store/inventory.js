@@ -160,29 +160,53 @@ export const useInventory = create(
 
       // --- Universal Codex (Discovery Tracking) ---
       // Set of IDs of all things the player has ever seen/created.
-      discoveredItems: [], 
+      discoveredItems: [],
+
+      // --- Unified Economy Conservation Policy ---
+      // 'standard'  = Blueprint crafting (non-depleting consumeResource) + stoichiometric reactor transactions
+      // 'strict'    = Hardcore Mass Conservation (both consumeResource and executeTransaction deplete stock)
+      // 'blueprint' = Pure Unlock-Tree (both consumeResource and executeTransaction are non-depleting once > 0)
+      ledgerMode: 'standard',
 
       // --- Actions ---
+      setLedgerMode: (mode) =>
+        set({
+          ledgerMode: ['standard', 'strict', 'blueprint'].includes(mode) ? mode : 'standard',
+        }),
+
+      cycleLedgerMode: () =>
+        set((state) => {
+          const order = ['standard', 'strict', 'blueprint'];
+          const idx = order.indexOf(state.ledgerMode || 'standard');
+          return { ledgerMode: order[(idx + 1) % order.length] };
+        }),
 
       // Execute an Atomic Transaction (All-or-nothing consumption and production)
       executeTransaction: (inputs, outputs) => {
         const state = get();
+        const mode = state.ledgerMode || 'standard';
         const nextState = { ...state };
         
         // 1. Verify all inputs are available
         for (const input of inputs) {
           const { category, type, amount = 1 } = input;
           const current = state[category]?.[type] || 0;
-          if (current < amount) return false; // Insufficient resources
+          if (mode === 'blueprint') {
+            if (current <= 0) return false; // Must be discovered/stocked at least once
+          } else if (current < amount) {
+            return false; // Insufficient resources
+          }
         }
 
-        // 2. Consume inputs
-        for (const input of inputs) {
-          const { category, type, amount = 1 } = input;
-          nextState[category] = {
-            ...nextState[category],
-            [type]: nextState[category][type] - amount
-          };
+        // 2. Consume inputs (skipped in pure 'blueprint' unlock-tree mode)
+        if (mode !== 'blueprint') {
+          for (const input of inputs) {
+            const { category, type, amount = 1 } = input;
+            nextState[category] = {
+              ...nextState[category],
+              [type]: nextState[category][type] - amount
+            };
+          }
         }
 
         // 3. Produce outputs
@@ -256,16 +280,25 @@ export const useInventory = create(
       })),
 
       // Consume a resource (returns true if successful, false if insufficient)
-      // NOTE: As of Jan 2026, Resources are "Infinite" once unlocked.
-      // This function now only checks availability, it does NOT deplete stock.
+      // Respects ledgerMode: 'strict' enforces mass depletion; 'standard'/'blueprint' act as unlock-tree checks.
       consumeResource: (category, type, amount = 1) => {
         const state = get();
+        const mode = state.ledgerMode || 'standard';
         const currentAmount = state[category]?.[type] || 0;
-        
-        // Check availability (either count > 0 OR it is in discoveredItems)
-        // Using count > 0 is safer to ensure it was actually produced at least once
+
+        if (mode === 'strict') {
+          if (currentAmount < amount) return false;
+          set((s) => ({
+            [category]: {
+              ...s[category],
+              [type]: Math.max(0, (s[category]?.[type] || 0) - amount),
+            },
+          }));
+          return true;
+        }
+
+        // Standard / Blueprint Unlock-Tree mode: check availability without depleting stock
         if (currentAmount > 0) return true;
-        
         return false;
       },
 
@@ -289,6 +322,7 @@ export const useInventory = create(
       // Hard Reset (Pre-Big Bang)
       resetUniverse: () => set({
         energy: 0,
+        ledgerMode: 'standard',
         discoveredItems: [], // CRITICAL: Clear discovery history
         quarks: { 
           up: 0, down: 0, charm: 0, strange: 0, top: 0, bottom: 0,

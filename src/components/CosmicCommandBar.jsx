@@ -70,6 +70,8 @@ const CosmicCommandBar = ({
   const elements = useInventory((state) => state.elements);
   const compounds = useInventory((state) => state.compounds);
   const discoveredCount = useInventory((state) => state.discoveredItems?.length || 0);
+  const ledgerMode = useInventory((state) => state.ledgerMode || 'standard');
+  const cycleLedgerMode = useInventory((state) => state.cycleLedgerMode);
   const completedMilestonesCount = useProgressionStore(
     (state) => state.completedMilestones?.length || 0
   );
@@ -311,6 +313,39 @@ const CosmicCommandBar = ({
               <span className="text-white">{pill.count}</span>
             </div>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              cycleLedgerMode();
+              const next = useInventory.getState().ledgerMode;
+              const labels = {
+                standard: '⚖️ Ledger Law: Standard (Blueprint Crafting + Stoichiometric Reactors)',
+                strict: '🔬 Ledger Law: Strict Mass Conservation (All Labs Deplete Stock)',
+                blueprint: '🔓 Ledger Law: Pure Unlock-Tree (Discovered Stock Non-Depleting)',
+              };
+              useStore.getState().showMessage(labels[next] || labels.standard);
+            }}
+            title={
+              ledgerMode === 'strict'
+                ? 'Ledger Law: Strict Mass Conservation (Every lab depletes atomic/molecular stock). Click to cycle.'
+                : ledgerMode === 'blueprint'
+                ? 'Ledger Law: Pure Unlock-Tree (Any discovered stock is non-depleting across all labs). Click to cycle.'
+                : 'Ledger Law: Standard (Blueprint Crafting + Mass-Conserved Colliders). Click to cycle.'
+            }
+            className={`px-2 py-0.5 rounded-md border text-[9px] font-mono font-bold uppercase transition-all cursor-pointer active:scale-95 ${
+              ledgerMode === 'strict'
+                ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
+                : ledgerMode === 'blueprint'
+                ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200'
+                : 'bg-[#090e1a] border-cyan-500/35 text-cyan-300 hover:border-cyan-400'
+            }`}
+          >
+            {ledgerMode === 'strict'
+              ? '🔬 Strict Mass'
+              : ledgerMode === 'blueprint'
+              ? '🔓 Blueprint'
+              : '⚖️ Standard'}
+          </button>
         </div>
       </div>
 

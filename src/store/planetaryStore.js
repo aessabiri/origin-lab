@@ -31,6 +31,61 @@ export function computeGenomicExtinctionResilience(type, baseMultiplier, compile
   return Number(Math.min(0.92, baseMultiplier + cushion).toFixed(3));
 }
 
+export const INITIAL_NICHE_DOMINANCE = {
+  dominantBranch: 'microbial', // 'microbial' | 'marine_metazoa' | 'sauropsida' | 'synapsida' | 'sapient'
+  sauropsidaShare: 0,
+  synapsidaShare: 0,
+  kpgBottleneckCleared: false,
+  silicateWeatheringFlux: 0,
+  iceAlbedoFraction: 0.12,
+};
+
+/**
+ * Walker Carbonate-Silicate Weathering Thermostat (CaSiO3 + CO2 -> CaCO3 + SiO2)
+ * coupled with Snowball Earth Ice-Albedo Hysteresis.
+ */
+export function computeGeochemicalThermostat(
+  { temperature = 288, co2 = 0.04, iceAlbedoFraction = 0.12 } = {},
+  deltaTime = 1
+) {
+  let nextIce = iceAlbedoFraction;
+
+  // 1. Snowball Earth Ice-Albedo Hysteresis
+  if (temperature < 258) {
+    nextIce = Math.min(0.78, iceAlbedoFraction + 0.04 * deltaTime);
+  } else if (iceAlbedoFraction >= 0.55) {
+    // Locked in high-albedo Snowball state until volcanic CO2 >= 0.8% or T >= 278K breaks hysteresis
+    if (co2 >= 0.8 || temperature >= 278) {
+      nextIce = Math.max(0.12, iceAlbedoFraction - 0.08 * deltaTime);
+    }
+  } else {
+    nextIce = Math.max(0.12, iceAlbedoFraction - 0.03 * deltaTime);
+  }
+
+  // 2. Walker Carbonate-Silicate Weathering Thermostat (requires liquid water & CO2 > 0.04% equilibrium)
+  let weatheringFlux = 0;
+  let nextCO2 = co2;
+  if (temperature > 273 && nextIce < 0.65 && co2 > 0.04) {
+    weatheringFlux = Number(
+      (0.0018 * Math.exp((temperature - 288) / 22) * (co2 - 0.04)).toFixed(5)
+    );
+    nextCO2 = Math.max(0.04, co2 - weatheringFlux * deltaTime);
+  }
+
+  // 3. Radiative-Convective Greenhouse & Albedo Thermal Relaxation
+  const eqTempK =
+    288 + Math.log2(Math.max(0.01, nextCO2) / 0.04) * 3.0 - (nextIce > 0.55 ? 24 : 0);
+  const relaxAlpha = Math.min(0.12, 0.003 * deltaTime);
+  const nextTempK = Number((temperature + (eqTempK - temperature) * relaxAlpha).toFixed(2));
+
+  return {
+    nextTempK,
+    nextCO2: Number(nextCO2.toFixed(4)),
+    nextIce: Number(nextIce.toFixed(3)),
+    weatheringFlux,
+  };
+}
+
 export const INITIAL_CLADOGRAM = [
   {
     id: 'luca',
@@ -217,6 +272,7 @@ export const usePlanetaryStore = create(
       seededOrganism: null, // LUCA prototype details
       species: [], // Array of evolved species
       cladogram: INITIAL_CLADOGRAM, // Deep phylogenetic tree
+      nicheDominance: { ...INITIAL_NICHE_DOMINANCE },
       ecoMetrics: {
         biodiversityIndex: 0,
         oxygenationLevel: 0,
@@ -256,6 +312,7 @@ export const usePlanetaryStore = create(
           seededOrganism: organism,
           species: [organism],
           cladogram: initialCladogram,
+          nicheDominance: { ...INITIAL_NICHE_DOMINANCE },
           era: state.era === 'HADEAN' ? 'ARCHEAN' : state.era,
           ecoMetrics: {
             ...state.ecoMetrics,
@@ -306,13 +363,29 @@ export const usePlanetaryStore = create(
           newCO2 = Math.max(0.01, newCO2 - conversion * 0.4);
         }
 
+        // 2b. Walker Carbonate-Silicate Weathering & Snowball Ice-Albedo Hysteresis
+        const prevNiche = state.nicheDominance || INITIAL_NICHE_DOMINANCE;
+        const geo = computeGeochemicalThermostat(
+          {
+            temperature: tempK,
+            co2: newCO2,
+            iceAlbedoFraction: prevNiche.iceAlbedoFraction ?? 0.12,
+          },
+          deltaTime
+        );
+        const nextTempK = geo.nextTempK;
+        newCO2 = geo.nextCO2;
+
         // Ozone formation reduces surface UV radiation as O2 expands
         const newUVFlux = Math.max(5, Math.round(90 - (newO2 / 21) * 85));
 
-        // Biomass growth using logistic carrying capacity
+        // Biomass growth using logistic carrying capacity (boosted 1.75x during Cenozoic adaptive radiation after K-Pg release)
+        const kpgCleared = Boolean(prevNiche.kpgBottleneckCleared);
+        const radiationBoost = kpgCleared ? 1.75 : 1.0;
         const carryingCapacity = Math.max(100, 1500 * ecoFactor * (newO2 / 21));
         const currentBiomass = state.ecoMetrics.globalBiomass;
-        const biomassDelta = deltaTime * 0.45 * ecoFactor * (1 - currentBiomass / (carryingCapacity + 10));
+        const rawBiomassDelta = deltaTime * 0.45 * ecoFactor * (1 - currentBiomass / (carryingCapacity + 10));
+        const biomassDelta = rawBiomassDelta > 0 ? rawBiomassDelta * radiationBoost : rawBiomassDelta;
         const newBiomass = Math.max(0.1, currentBiomass + biomassDelta);
 
         // 3. Phylogenetic Cladogram Unlocking & Speciation
@@ -366,15 +439,50 @@ export const usePlanetaryStore = create(
         if (newBiomass >= 350 && newO2 >= 17.0 && newUVFlux <= 25) {
           unlockClade('tetrapoda', 'Devonian Terrestrial Invasion: Tiktaalik Walks on Land');
         }
-        if (newBiomass >= 450 && newO2 >= 18.5) {
+        // Branching Amniote Niches: Non-Avian Sauropsida (Dinosauria) suppress Mammalian/Primate radiation
+        // until K-Pg Chicxulub / Supervolcano turnover opens the Cenozoic canopy!
+        if (newBiomass >= (kpgCleared ? 280 : 450) && newO2 >= 18.0) {
           unlockClade('mammalia', 'Mammalian Emergence: Endothermy & Limbic System');
         }
-        if (newBiomass >= 550 && newO2 >= 19.5) {
+        if (newBiomass >= (kpgCleared ? 360 : 620) && newO2 >= 19.0) {
           unlockClade('primates', 'Primate Evolution: Stereoscopic Vision & Prefrontal Expansion');
         }
-        if (newBiomass >= 650 && newO2 >= 20.0) {
+        if (newBiomass >= (kpgCleared ? 460 : 820) && newO2 >= 20.0) {
           unlockClade('hominini', 'Dawn of Consciousness: Homo sapiens & Abstract Metacognition');
         }
+
+        // Compute branching clade dominance shares
+        const hasCambrian = Boolean(newCladogram.find((n) => n.id === 'cambrian')?.unlocked);
+        const hasTetrapoda = Boolean(newCladogram.find((n) => n.id === 'tetrapoda')?.unlocked);
+        const hasHominini = Boolean(newCladogram.find((n) => n.id === 'hominini')?.unlocked);
+        let dominantBranch = 'microbial';
+        let sauropsidaShare = 0;
+        let synapsidaShare = 0;
+        if (hasHominini) {
+          dominantBranch = 'sapient';
+          sauropsidaShare = 12;
+          synapsidaShare = 88;
+        } else if (hasTetrapoda) {
+          if (kpgCleared) {
+            dominantBranch = 'synapsida';
+            sauropsidaShare = 18;
+            synapsidaShare = 82;
+          } else {
+            dominantBranch = 'sauropsida';
+            sauropsidaShare = 76;
+            synapsidaShare = 24;
+          }
+        } else if (hasCambrian) {
+          dominantBranch = 'marine_metazoa';
+        }
+        const nextNicheDominance = {
+          dominantBranch,
+          sauropsidaShare,
+          synapsidaShare,
+          kpgBottleneckCleared: kpgCleared,
+          silicateWeatheringFlux: geo.weatheringFlux,
+          iceAlbedoFraction: geo.nextIce,
+        };
 
         // 4. Era Progression
         if (newO2 > 1.0 && newEra === 'ARCHEAN') {
@@ -421,7 +529,7 @@ export const usePlanetaryStore = create(
 
         return {
           era: newEra,
-          temperature: tempK,
+          temperature: nextTempK,
           ph: Number(newPH.toFixed(2)),
           atmosphere: {
             ...state.atmosphere,
@@ -430,6 +538,7 @@ export const usePlanetaryStore = create(
           },
           species: newSpecies,
           cladogram: newCladogram,
+          nicheDominance: nextNicheDominance,
           events: newEvents,
           activeCatastrophe: newCatastrophe,
           catastropheCooldowns: newCooldowns,
@@ -546,6 +655,35 @@ export const usePlanetaryStore = create(
           { name: eventTitle, timestamp: Date.now(), impact: impactDesc }
         ];
 
+        // Ecological Release (K-Pg Chicxulub / Supervolcano Turnover) & Snowball Albedo Lock
+        const prevNiche = state.nicheDominance || INITIAL_NICHE_DOMINANCE;
+        let nextNiche = { ...prevNiche };
+        const nextEvents = [...state.events, { type: eventTitle, timestamp: Date.now() }];
+        const hasTetrapoda = state.cladogram.some((c) => c.id === 'tetrapoda' && c.unlocked);
+
+        if (
+          (type === 'ASTEROID_IMPACT' || type === 'SUPERVOLCANO') &&
+          hasTetrapoda &&
+          !prevNiche.kpgBottleneckCleared
+        ) {
+          nextNiche = {
+            ...nextNiche,
+            dominantBranch: 'synapsida',
+            sauropsidaShare: 18,
+            synapsidaShare: 82,
+            kpgBottleneckCleared: true,
+          };
+          nextEvents.push({
+            type: 'Ecological Release: K-Pg Bottleneck Topples Non-Avian Archosaurs → Cenozoic Mammalian Radiation!',
+            timestamp: Date.now(),
+          });
+        } else if (type === 'GLACIATION') {
+          nextNiche = {
+            ...nextNiche,
+            iceAlbedoFraction: 0.78,
+          };
+        }
+
         return {
           temperature: newTemp,
           ph: Number(newPH.toFixed(2)),
@@ -554,15 +692,13 @@ export const usePlanetaryStore = create(
             co2: Number(newCO2.toFixed(4)),
             oxygen: Number(newO2.toFixed(3))
           },
+          nicheDominance: nextNiche,
           activeCatastrophe: { type, label, duration, icon },
           catastropheCooldowns: {
             ...state.catastropheCooldowns,
             [type]: cooldown
           },
-          events: [
-            ...state.events,
-            { type: eventTitle, timestamp: Date.now() }
-          ],
+          events: nextEvents,
           ecoMetrics: {
             ...state.ecoMetrics,
             globalBiomass: Number(newBiomass.toFixed(2)),
@@ -673,6 +809,7 @@ export const usePlanetaryStore = create(
         seededOrganism: null,
         species: [],
         cladogram: INITIAL_CLADOGRAM,
+        nicheDominance: { ...INITIAL_NICHE_DOMINANCE },
         activeCatastrophe: null,
         catastropheCooldowns: {
           SUPERVOLCANO: 0,

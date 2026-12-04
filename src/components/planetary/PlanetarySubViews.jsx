@@ -1,5 +1,6 @@
 import React from 'react';
 import { useStore } from '../../store';
+import { usePlanetaryStore } from '../../store/planetaryStore';
 
 export const StatBox = ({ label, value, sub }) => (
   <div className="bg-[#090f1d] border border-cyan-500/25 px-3.5 py-2 rounded-2xl text-center min-w-[110px] shadow-inner">
@@ -136,7 +137,17 @@ export const PlanetaryRightColumn = ({
   ecoMetrics,
   species,
   compiledGenome,
-}) => (
+}) => {
+  const nicheDominance = usePlanetaryStore((s) => s.nicheDominance) || {
+    dominantBranch: 'microbial',
+    sauropsidaShare: 0,
+    synapsidaShare: 0,
+    kpgBottleneckCleared: false,
+    silicateWeatheringFlux: 0,
+    iceAlbedoFraction: 0.12,
+  };
+
+  return (
   <div className="lg:col-span-4 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 rounded-3xl p-5 flex flex-col gap-4 shadow-2xl overflow-hidden">
     {/* Active Compiled Genome Extinction Resilience Banner */}
     {compiledGenome && (
@@ -166,6 +177,44 @@ export const PlanetaryRightColumn = ({
     {/* TAB 1: Cladogram */}
     {activeTab === TABS.CLADOGRAM && (
       <div className="flex-1 flex flex-col min-h-0">
+        {/* Branching Ecological Niches & Geochemical Thermostat Telemetry */}
+        <div className="mb-3 p-2.5 rounded-2xl bg-[#070b14] border border-cyan-500/20 space-y-2 shrink-0">
+          <div className="flex items-center justify-between text-[9px] font-mono">
+            <span className="text-cyan-300 font-bold uppercase tracking-wider">
+              🌿 Niche Competition & Thermostat
+            </span>
+            <span className="text-slate-400">
+              Albedo: <strong className={nicheDominance.iceAlbedoFraction >= 0.55 ? 'text-sky-300' : 'text-emerald-300'}>
+                {Math.round((nicheDominance.iceAlbedoFraction ?? 0.12) * 100)}%
+              </strong>
+              {' · '}Weathering: <strong className="text-cyan-300">{(nicheDominance.silicateWeatheringFlux || 0).toFixed(4)}</strong>
+            </span>
+          </div>
+          {nicheDominance.sauropsidaShare > 0 || nicheDominance.synapsidaShare > 0 ? (
+            <div className="space-y-1">
+              <div className="flex justify-between text-[8.5px] font-mono">
+                <span className="text-amber-300 font-bold">🦎 Sauropsida / Archosaurs {nicheDominance.sauropsidaShare}%</span>
+                <span className="text-emerald-300 font-bold">🦊 Synapsida / Mammalia {nicheDominance.synapsidaShare}%</span>
+              </div>
+              <div className="w-full h-1.5 rounded-full overflow-hidden flex bg-slate-900">
+                <div className="bg-amber-400 transition-all duration-500" style={{ width: `${nicheDominance.sauropsidaShare}%` }} />
+                <div className="bg-emerald-400 transition-all duration-500" style={{ width: `${nicheDominance.synapsidaShare}%` }} />
+              </div>
+              {nicheDominance.dominantBranch === 'sauropsida' && (
+                <div className="text-[8px] font-mono text-amber-200/80">
+                  Mesozoic canopy suppressed — trigger Chicxulub Strike to release Cenozoic Mammalian radiation (1.75×).
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-[8.5px] font-mono text-slate-400">
+              {nicheDominance.iceAlbedoFraction >= 0.55
+                ? '❄️ Snowball Earth Ice-Albedo Lock active — outgas volcanic CO₂ ≥ 0.8% to thaw.'
+                : 'Walker Carbonate-Silicate Thermostat stabilizing liquid oceans.'}
+            </div>
+          )}
+        </div>
+
         <div className="flex justify-between items-center pb-2 border-b border-cyan-500/20 mb-3">
           <span className="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono">Taxonomic Tree of Life</span>
           <span className="text-[10px] text-cyan-400 font-mono">
@@ -334,4 +383,5 @@ export const PlanetaryRightColumn = ({
       </div>
     )}
   </div>
-);
+  );
+};

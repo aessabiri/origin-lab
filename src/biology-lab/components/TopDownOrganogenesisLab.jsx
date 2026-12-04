@@ -15,6 +15,7 @@ import BoneOssificationStudio from './assembly/BoneOssificationStudio';
 import StageBioreactorStudio from './assembly/StageBioreactorStudio';
 import Bio3DIcon from './assembly/Bio3DIcon';
 import ProteinSynthesisStudio from './assembly/ProteinSynthesisStudio';
+import DarwinianPetriDish from './assembly/DarwinianPetriDish';
 import GenomicCompileModal from '../../anatomy-lab/components/GenomicCompileModal';
 
 const ORGAN_CATEGORY_TABS = [
@@ -60,6 +61,7 @@ const TopDownOrganogenesisLab = ({
   const [selectedMoleculeId, setSelectedMoleculeId] = useState('actin_myosin');
   const [selectedOrganelleId, setSelectedOrganelleId] = useState('mitochondrion');
   const [selectedCellId, setSelectedCellId] = useState('cardiomyocyte');
+  const [cellLabMode, setCellLabMode] = useState('bioreactor'); // 'bioreactor' | 'petri_dish'
   const [selectedTissueId, setSelectedTissueId] = useState('endothelial');
   const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
 
@@ -187,6 +189,22 @@ const TopDownOrganogenesisLab = ({
         )}
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {activeStage === 'cell' && (
+            <button
+              type="button"
+              onClick={() =>
+                setCellLabMode((m) => (m === 'bioreactor' ? 'petri_dish' : 'bioreactor'))
+              }
+              title="Toggle between 3D Cell Bioreactor and Live 2D Darwinian Microbial Petri Dish"
+              className={`px-2.5 py-1 rounded-xl border font-mono text-[9px] font-bold uppercase shrink-0 cursor-pointer transition-all ${
+                cellLabMode === 'petri_dish'
+                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                  : 'bg-[#080d18] border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/15'
+              }`}
+            >
+              {cellLabMode === 'petri_dish' ? '🧫 3D Cell Bioreactor' : '🔬 Darwinian Petri Dish'}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setIsCompileModalOpen(true)}
@@ -287,6 +305,9 @@ const TopDownOrganogenesisLab = ({
             nextStageLabel="🧫 Cells →"
           />
         ) : activeStage === 'cell' ? (
+          cellLabMode === 'petri_dish' ? (
+            <DarwinianPetriDish />
+          ) : (
           <StageBioreactorStudio
             mode="cell"
             item={activeCell}
@@ -305,6 +326,7 @@ const TopDownOrganogenesisLab = ({
             onNextStage={() => setActiveStage('tissue')}
             nextStageLabel="🧶 Tissues →"
           />
+          )
         ) : (
           <StageBioreactorStudio
             mode="tissue"

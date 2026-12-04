@@ -110,8 +110,41 @@ export const CLINICAL_PATHOLOGIES = {
 };
 
 /**
+ * Nonlinear Hill Oxygen-Hemoglobin Dissociation Curve with Bohr pH & Thermal P50 Shift.
+ * Models cooperative tetrameric α2β2 binding (Hill n = 2.7, standard P50 = 26.6 mmHg at pH 7.4, 37°C).
+ */
+export function computeHillOxygenSaturation({
+  pO2MmHg = 95,
+  bloodPh = 7.4,
+  tempC = 37.0,
+  hbPurity = 100,
+} = {}) {
+  const n = 2.7;
+  const safePO2 = Math.max(0, Number(pO2MmHg) || 0);
+  const safePh = Math.max(6.8, Math.min(7.8, Number(bloodPh) || 7.4));
+  const safeTemp = Math.max(30, Math.min(43, Number(tempC) || 37.0));
+  const purityNorm = Math.max(0, Math.min(100, Number(hbPurity) ?? 100)) / 100;
+
+  // Bohr acidosis (pH < 7.4) & hyperthermia (T > 37°C) shift P50 rightward
+  const effectiveP50MmHg = Number(
+    (26.6 * Math.pow(10, 0.48 * (7.4 - safePh) + 0.024 * (safeTemp - 37.0))).toFixed(2)
+  );
+  const po2N = Math.pow(safePO2, n);
+  const p50N = Math.pow(effectiveP50MmHg, n);
+  const rawSaO2 = po2N + p50N > 0 ? po2N / (po2N + p50N) : 0;
+
+  // Misfolded / HbS hemoglobin reduces effective functional carrying capacity
+  const arterialSaO2Pct = Number((rawSaO2 * 100 * (0.72 + 0.28 * purityNorm)).toFixed(1));
+  return {
+    arterialSaO2Pct,
+    effectiveP50MmHg,
+    hillExponent: n,
+  };
+}
+
+/**
  * Upgrade #4: Coupled Multi-Organ Systemic Homeostasis Engine
- * Computes real-time O2 Delivery (DO2), ATP Flux, and Homeostatic Stability across all 5 organ systems.
+ * Computes real-time O2 Delivery (DO2), Hill SaO2/P50, ATP Flux, and Homeostatic Stability across all 5 organ systems.
  */
 export function computeSystemicHomeostasis(state = {}) {
   const tissues = state.bioprintedTissues || {};
@@ -133,6 +166,15 @@ export function computeSystemicHomeostasis(state = {}) {
     hbRaw !== undefined
       ? Number((0.7 + 0.3 * (Math.max(0, Math.min(100, hbRaw)) / 100)).toFixed(2))
       : 1.0;
+
+  const alveolarPO2 = hasLungsLiver ? (state.activePathology === 'hypoxia' ? 52 : 95) : 45;
+  const bloodPh = state.activePathology ? 7.22 : 7.4;
+  const hill = computeHillOxygenSaturation({
+    pO2MmHg: alveolarPO2,
+    bloodPh,
+    tempC: 37.0,
+    hbPurity: hbRaw ?? 100,
+  });
 
   const boneMineralNorm = Math.max(0, Math.min(100, state.boneMineralDensityScore ?? 100)) / 100;
   const skeletalLoadCapacityG = Number((0.4 + boneRatio * 1.6 * boneMineralNorm).toFixed(2));
@@ -167,6 +209,8 @@ export function computeSystemicHomeostasis(state = {}) {
     homeostasisScore,
     systemicO2DeliveryMlMin,
     systemicAtpFluxMmolMin,
+    arterialSaO2Pct: hill.arterialSaO2Pct,
+    effectiveP50MmHg: hill.effectiveP50MmHg,
     activeOrganCount,
     hemoglobinEfficiency,
     skeletalLoadCapacityG,
