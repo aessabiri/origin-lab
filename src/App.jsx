@@ -71,7 +71,7 @@ const App = () => {
       <div className="flex-1 flex flex-row overflow-hidden relative min-h-0">
         <Navigation isHidden={isCosmicView} />
 
-        <div className="flex-1 overflow-hidden relative">
+        <div className="flex-1 min-w-0 overflow-hidden relative">
           <Suspense fallback={<LabLoadingFallback />}>
             {(currentView === 'goals' || currentView === 'progress') && <Goals />}
             {(currentView === 'particle' || currentView === 'physics') && <ParticleLab />}

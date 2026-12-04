@@ -91,7 +91,7 @@ const AnatomyWorkbench = () => {
   const completionPercent = Math.round((assembledBones.length / TOTAL_BONE_COUNT) * 100);
 
   return (
-    <aside aria-label="Anatomical Workbench" className="w-96 h-full bg-[#070c18]/95 backdrop-blur-2xl border-l border-cyan-500/20 flex flex-col shadow-2xl z-20 select-none">
+    <aside aria-label="Anatomical Workbench" className="w-72 lg:w-80 xl:w-[344px] 2xl:w-96 max-w-[85vw] h-full bg-[#070c18]/95 backdrop-blur-2xl border-l border-cyan-500/20 flex flex-col shadow-2xl z-20 select-none overflow-hidden">
       
       {/* 1. TOP DOCK HEADER & METRICS */}
       <div className="p-4 border-b border-cyan-500/20 bg-[#050914]/80">
@@ -496,9 +496,9 @@ const AnatomyWorkbench = () => {
             </span>
           </div>
           <div className="bg-[#090f1e] p-1.5 rounded-lg border border-slate-800">
-            <span className="text-slate-500 block">Hb / Load Cap</span>
+            <span className="text-slate-500 block">SaO₂ / P₅₀ / Load</span>
             <span className={`font-bold ${systemicHomeostasis.gravitySafe ? 'text-cyan-300' : 'text-amber-300'}`}>
-              {Math.round(systemicHomeostasis.hemoglobinEfficiency * 100)}% • {systemicHomeostasis.skeletalLoadCapacityG}G
+              {systemicHomeostasis.arterialSaO2Pct}% ({systemicHomeostasis.effectiveP50MmHg}) • {systemicHomeostasis.skeletalLoadCapacityG}G
             </span>
           </div>
           <div className="bg-[#090f1e] p-1.5 rounded-lg border border-slate-800">

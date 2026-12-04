@@ -27,7 +27,7 @@ const ParticleLab = () => {
     infoPanelType && ATOMIC_ORBITAL_DATA[infoPanelType] ? infoPanelType : 'carbon';
 
   return (
-    <div className="flex flex-row h-full w-full p-4 pb-4 gap-4 overflow-hidden relative bg-[#030508]">
+    <div className="flex flex-row h-full w-full p-2.5 lg:p-4 gap-2.5 lg:gap-4 overflow-hidden relative bg-[#030508]">
       <ParticleCanvas onDragStart={handleDragStart} />
 
       {/* Bottom-Left Scientific Instruments Dock (Never overlaps top ActionToolbar) */}

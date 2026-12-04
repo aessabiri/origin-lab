@@ -149,24 +149,54 @@ async function runSmoke() {
     await sendCdp('Page.navigate', { url: APP_URL });
 
     // Wait for React + Three.js Cosmos stage boot
-    await new Promise((r) => setTimeout(r, 2400));
+    await new Promise((r) => setTimeout(r, 2200));
 
-    // Exercise all 6 core labs to catch any lazy-chunk or split-module ReferenceError
+    // Exercise all 6 core labs across both 1280x720 (Classroom Laptop) & 1024x768 (Tablet) viewports
+    const viewports = [
+      { label: '1280x720-laptop', width: 1280, height: 720, deviceScaleFactor: 1, mobile: false },
+      { label: '1024x768-tablet', width: 1024, height: 768, deviceScaleFactor: 1, mobile: false },
+    ];
     const views = ['universe', 'particle', 'chemistry', 'biology', 'anatomy', 'planetary'];
     const visited = [];
-    for (const view of views) {
-      await sendCdp('Runtime.evaluate', {
-        returnByValue: true,
-        expression: `(() => {
-          if (window.__ORIGIN_STORE__?.getState) {
-            window.__ORIGIN_STORE__.getState().setCurrentView(${JSON.stringify(view)});
-            return true;
-          }
-          return false;
-        })()`,
+    const overflowViolations = [];
+    let maxOverflowPx = 0;
+
+    for (const vp of viewports) {
+      await sendCdp('Emulation.setDeviceMetricsOverride', {
+        width: vp.width,
+        height: vp.height,
+        deviceScaleFactor: vp.deviceScaleFactor,
+        mobile: vp.mobile,
       });
-      await new Promise((r) => setTimeout(r, 650));
-      visited.push(view);
+
+      for (const view of views) {
+        await sendCdp('Runtime.evaluate', {
+          returnByValue: true,
+          expression: `(() => {
+            if (window.__ORIGIN_STORE__?.getState) {
+              window.__ORIGIN_STORE__.getState().setCurrentView(${JSON.stringify(view)});
+              return true;
+            }
+            return false;
+          })()`,
+        });
+        await new Promise((r) => setTimeout(r, 420));
+
+        const checkRes = await sendCdp('Runtime.evaluate', {
+          returnByValue: true,
+          expression: `(() => ({
+            overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+            innerWidth: window.innerWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+          }))()`,
+        });
+        const metrics = checkRes?.result?.value || { overflowPx: 0 };
+        if (metrics.overflowPx > maxOverflowPx) maxOverflowPx = metrics.overflowPx;
+        if (metrics.overflowPx > 2) {
+          overflowViolations.push(`${vp.label}/${view}: scrollWidth ${metrics.scrollWidth} > innerWidth ${metrics.innerWidth}`);
+        }
+        visited.push(`${vp.label}:${view}`);
+      }
     }
 
     const evalRes = await sendCdp('Runtime.evaluate', {
@@ -182,6 +212,8 @@ async function runSmoke() {
           canvases,
           hasWebGL,
           visitedCount: ${visited.length},
+          viewportsTested: ${viewports.length},
+          maxOverflowPx: ${maxOverflowPx},
         };
       })()`,
     });
@@ -198,6 +230,9 @@ async function runSmoke() {
     if (info.canvases < 1) {
       throw new Error('Expected at least 1 rendered Three.js <canvas> element.');
     }
+    if (overflowViolations.length > 0) {
+      throw new Error(`Responsive horizontal overflow detected:\n${overflowViolations.join('\n')}`);
+    }
     if (uncaughtErrors.length > 0) {
       throw new Error(`Uncaught runtime exceptions:\n${uncaughtErrors.join('\n')}`);
     }
@@ -205,7 +240,7 @@ async function runSmoke() {
       throw new Error(`WebGL shader errors detected:\n${shaderErrors.join('\n')}`);
     }
 
-    console.log('✅ Headless Chromium WebGL Smoke Check PASSED (0 uncaught errors, 0 shader errors).');
+    console.log('✅ Headless Chromium Multi-Viewport WebGL Smoke Check PASSED (0 overflow, 0 uncaught errors, 0 shader errors).');
   } finally {
     try {
       ws?.close();

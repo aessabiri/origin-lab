@@ -303,16 +303,18 @@ const CosmicCommandBar = ({
           <span className="hidden sm:inline text-[9px] text-cyan-300 shrink-0">→</span>
         </button>
 
-        <div className="hidden xl:flex items-center gap-1 shrink-0">
-          {ledgerPills.map((pill) => (
-            <div
-              key={pill.key}
-              className={`px-1.5 py-0.5 rounded-md bg-[#090e1a] border text-[9.5px] font-mono font-bold tabular-telemetry flex items-center gap-1 ${pill.color}`}
-            >
-              <span className="opacity-75">{pill.key}</span>
-              <span className="text-white">{pill.count}</span>
-            </div>
-          ))}
+        <div className="hidden lg:flex items-center gap-1 shrink-0">
+          <div className="hidden xl:flex items-center gap-1">
+            {ledgerPills.map((pill) => (
+              <div
+                key={pill.key}
+                className={`px-1.5 py-0.5 rounded-md bg-[#090e1a] border text-[9.5px] font-mono font-bold tabular-telemetry flex items-center gap-1 ${pill.color}`}
+              >
+                <span className="opacity-75">{pill.key}</span>
+                <span className="text-white">{pill.count}</span>
+              </div>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => {

@@ -55,7 +55,7 @@ const BiomechanicsHUD = () => {
   };
 
   return (
-    <div className="absolute top-4 left-6 z-20 pointer-events-none select-none font-mono flex flex-col gap-2">
+    <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-5 sm:right-5 z-20 pointer-events-none select-none font-mono flex flex-col gap-2 max-w-full">
       {/* Top Bar: Camera Focus Presets + Hardware Resolution + DNA Seed */}
       <div className="flex flex-wrap items-center gap-2 pointer-events-auto">
         {/* Camera Quick-Focus Bar */}

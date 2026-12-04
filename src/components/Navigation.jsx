@@ -166,7 +166,7 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
         onMouseEnter={() => isNavCollapsed && setIsHoverPeek(true)}
         onMouseLeave={() => setIsHoverPeek(false)}
         className={`relative z-40 h-full bg-[#04070e]/95 backdrop-blur-2xl border-r border-white/[0.08] flex flex-col items-center py-3 select-none transition-all duration-300 ease-in-out shrink-0 ${
-          isNavOpen ? 'w-20 translate-x-0' : 'w-0 -translate-x-full overflow-hidden border-r-0'
+          isNavOpen ? 'w-16 xl:w-20 translate-x-0' : 'w-0 -translate-x-full overflow-hidden border-r-0'
         }`}
       >
         {/* Collapse Rail & Starship Cutaway Trigger */}
@@ -198,7 +198,7 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
                 key={item.id}
                 onClick={() => handleSelectView(item.id)}
                 title={`${item.label} — ${item.desc} (Alt+${Number(item.stage)})`}
-                className={`relative w-16 py-2 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 group shrink-0 border cursor-pointer ${
+                className={`relative w-14 xl:w-16 py-2 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 group shrink-0 border cursor-pointer ${
                   isActive
                     ? `bg-gradient-to-b ${item.gradient} ${item.borderActive} ${item.shadowGlow}`
                     : 'bg-[#090e1a]/70 hover:bg-[#111a2e] border-white/[0.06] hover:border-cyan-500/35 text-slate-400 hover:text-white'
@@ -248,7 +248,7 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
               <button
                 key={item.id}
                 onClick={() => handleSelectView(item.id)}
-                className={`relative w-16 py-1.5 rounded-xl flex flex-col items-center justify-center transition-all duration-200 group shrink-0 border cursor-pointer ${
+                className={`relative w-14 xl:w-16 py-1.5 rounded-xl flex flex-col items-center justify-center transition-all duration-200 group shrink-0 border cursor-pointer ${
                   isActive
                     ? 'bg-white/10 border-white/30 text-white shadow-lg'
                     : 'bg-transparent hover:bg-white/5 border-transparent text-slate-500 hover:text-slate-300'

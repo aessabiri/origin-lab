@@ -53,7 +53,7 @@ const ChemistryApp = () => {
       <aside
         aria-label="Chemistry equipment and storage"
         className={`relative z-20 h-full bg-[#060a14]/95 backdrop-blur-2xl border-r border-white/[0.08] shadow-2xl transition-all duration-300 ease-in-out flex flex-col shrink-0 ${
-          isSidebarOpen ? 'w-80 translate-x-0' : 'w-0 -translate-x-full overflow-hidden'
+          isSidebarOpen ? 'w-64 lg:w-72 xl:w-80 translate-x-0' : 'w-0 -translate-x-full overflow-hidden border-r-0'
         }`}
       >
         <div className="flex-1 overflow-hidden relative">
@@ -69,7 +69,7 @@ const ChemistryApp = () => {
         aria-expanded={isSidebarOpen}
         aria-label={isSidebarOpen ? 'Close Sidebar' : 'Open Sidebar'}
         className={`absolute z-30 top-1/2 -translate-y-1/2 bg-[#0c1424]/90 hover:bg-[#131f38] border border-emerald-500/40 text-emerald-400 p-2 rounded-r-xl shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${
-          isSidebarOpen ? 'left-80' : 'left-0'
+          isSidebarOpen ? 'left-64 lg:left-72 xl:left-80' : 'left-0'
         }`}
       >
         <span className="text-xs font-mono font-black">{isSidebarOpen ? '◀' : '▶'}</span>
@@ -78,7 +78,7 @@ const ChemistryApp = () => {
       {/* 2. MAIN WORKSTATION LAB BENCH */}
       <main className="flex-1 relative flex flex-col h-full overflow-hidden min-w-0 min-h-0">
         {/* Top Floating Laboratory HUD + Active Bio-Synthesis Contract Banner (Step 2) */}
-        <div className="absolute top-4 left-6 right-6 z-20 flex items-start justify-between gap-4 pointer-events-none">
+        <div className="absolute top-3 left-3 right-3 lg:top-4 lg:left-6 lg:right-6 z-20 flex items-start justify-between gap-4 pointer-events-none">
           <div className="flex flex-col gap-2 pointer-events-auto max-w-2xl">
             <div className="flex items-center gap-3 argon-panel px-4 py-2 rounded-2xl w-fit">
               <span className="text-xl">⚗️</span>
