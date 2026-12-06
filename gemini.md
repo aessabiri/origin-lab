@@ -9,6 +9,7 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
 * **Precision & Scientific Rigor:** Authentic physics (Standard Model, nucleosynthesis), chemistry (thermodynamics, Arrhenius kinetics), biophysics (64 codons, Catmull-Rom protein folding), and clinical osteology (exact 206 human bones).
 * **The Demiurge Paradigm:** The player designs the macro-organism first in the 3D Anatomy Lab, compiles it into a genetic seed (LUCA), and inoculates Earth while the universe evolves in the background.
 * **Preservation First:** Never break existing laboratories or regress working endpoints. Always verify tests and builds before completing goals.
+* **Session Boot & Continuity (`start.md`):** Whenever a session starts (especially when the user types `start`) or wraps up, immediately read and follow [`start.md`](./start.md) — run the §1 Boot Sequence before proposing edits, and update §5 (`Current Session State`) at the end of every coding session.
 
 ---
 
