@@ -5,6 +5,7 @@ import type {
 } from './types';
 import { templateModuleManifest } from '../../modules/_template/manifest';
 import { cmosAluManifest } from '../../modules/cmos-alu-lab/manifest';
+import { starshipCpuManifest } from '../../modules/starship-cpu-lab/manifest';
 
 const VALID_DISCIPLINES = new Set<ModuleDiscipline>([
   'physics',
@@ -169,6 +170,7 @@ export function checkModulePrerequisites(
 const REGISTERED_MODULES: OriginModuleManifest<any>[] = [
   templateModuleManifest,
   cmosAluManifest,
+  starshipCpuManifest,
 ];
 
 export function getRegisteredModules(): OriginModuleManifest<any>[] {
