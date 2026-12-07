@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { REACTIONS } from '../data/reactions';
 import { MATTER_DEFINITIONS } from '../../constants/matterRegistry';
+import { verifyReactionConservation } from '../../core/conservation/speciesFormulaRegistry';
 
 describe('Chemistry Data Integrity', () => {
   it('should have valid chemicals for all reaction inputs', () => {
@@ -28,12 +29,15 @@ describe('Chemistry Data Integrity', () => {
     });
   });
 
-  it('should define conservation of mass (roughly) - Warning only', () => {
-    // This is optional, but good to check. 
-    // We won't fail, just log if needed, but for now let's just check that inputs/outputs are not empty.
-    REACTIONS.forEach((reaction) => {
+  it('should enforce Lavoisier elemental conservation of mass across 100% of reactions', () => {
+    REACTIONS.forEach((reaction, index) => {
       expect(Object.keys(reaction.inputs).length).toBeGreaterThan(0);
       expect(Object.keys(reaction.outputs).length).toBeGreaterThan(0);
+      const res = verifyReactionConservation(reaction);
+      expect(
+        res.balanced,
+        `Reaction #${index} violates Lavoisier conservation: unmapped=${JSON.stringify(res.unmapped)} delta=${JSON.stringify(res.delta)}`
+      ).toBe(true);
     });
   });
 });

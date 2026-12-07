@@ -1,12 +1,12 @@
 import { MOLECULE_RECIPES } from '../../constants/moleculeRecipes.js';
-import { PARTICLE_TYPES } from '../../constants/particles.js';
+import { PARTICLE_TYPES, PARTICLE_INFO } from '../../constants/particles.js';
 
 const MANUAL_REACTIONS = [
-  // Vinegar + Baking Soda -> CO2 + Water
+  // Vinegar + Baking Soda -> Sodium Acetate + CO2 + Water (CH3COOH + NaHCO3 -> CH3COONa + CO2 + H2O)
   {
     inputs: { 'vinegar': 1, 'baking-soda': 1 },
     conditions: { tempMin: 0, pressureMin: 1 },
-    outputs: { 'carbon-dioxide': 1, 'water': 1 },
+    outputs: { 'sodium-acetate': 1, 'carbon-dioxide': 1, 'water': 1 },
     visual: 'bubble',
     heat: -20 // Endothermic (Cooling)
   },
@@ -51,11 +51,11 @@ const MANUAL_REACTIONS = [
     visual: 'dissolve',
     heat: 5
   },
-  // Water + SO2 + Oxygen -> Sulfuric Acid (Simplified Contact Process)
+  // Contact Process: 2 H2O + 2 SO2 + O2 -> 2 H2SO4
   {
-    inputs: { 'water': 1, 'sulfur-dioxide': 1, 'oxygen': 1 },
+    inputs: { 'water': 2, 'sulfur-dioxide': 2, 'oxygen': 1 },
     conditions: { tempMin: 50 },
-    outputs: { 'sulfuric-acid': 1 },
+    outputs: { 'sulfuric-acid': 2 },
     visual: 'condense',
     heat: 80 // Highly Exothermic
   },
@@ -83,11 +83,11 @@ const MANUAL_REACTIONS = [
     visual: 'solidify',
     heat: 40
   },
-  // Iron + Carbon -> Steel
+  // Iron + Carbon -> Steel (Fe5C austenitic/cementite alloy cell)
   {
-    inputs: { 'iron': 5, 'carbon': 1 }, // Steel is mostly Iron
+    inputs: { 'iron': 5, 'carbon': 1 },
     conditions: { tempMin: 500 },
-    outputs: { 'steel': 5 },
+    outputs: { 'steel': 1 },
     visual: 'solidify',
     heat: 0
   },
@@ -103,11 +103,11 @@ const MANUAL_REACTIONS = [
     visual: 'dissolve',
     heat: 10
   },
-  // Solvay Process: Salt + Water + Ammonia + CO2 -> Baking Soda
+  // Solvay Process: NaCl + H2O + NH3 + CO2 -> NaHCO3 + NH4Cl
   {
     inputs: { 'sodium-chloride': 1, 'water': 1, 'ammonia': 1, 'carbon-dioxide': 1 },
-    conditions: { tempMax: 50 }, // Usually done at room temp or cool
-    outputs: { 'baking-soda': 1 },
+    conditions: { tempMax: 50 },
+    outputs: { 'baking-soda': 1, 'ammonium-chloride': 1 },
     visual: 'solidify',
     heat: -10
   },
@@ -119,11 +119,11 @@ const MANUAL_REACTIONS = [
     visual: 'bubble',
     heat: 0 // Powered by external energy usually
   },
-  // HCl Synthesis: Hydrogen + Chlorine -> Hydrochloric Acid
+  // HCl Synthesis: H2 + Cl2 -> 2 HCl
   {
     inputs: { 'hydrogen': 1, 'chlorine': 1 },
-    conditions: { pressureMin: 2 }, // Requires pressure to force reaction without explosion
-    outputs: { 'hydrochloric-acid': 1 },
+    conditions: { pressureMin: 2 },
+    outputs: { 'hydrochloric-acid': 2 },
     visual: 'fume',
     heat: 60
   },
@@ -135,9 +135,9 @@ const MANUAL_REACTIONS = [
     visual: 'fume',
     heat: 50
   },
-  // Acetone Synthesis (Simplified Cracking): Vinegar + Carbon -> Acetone
+  // Acetone Ketonic Decarboxylation: 2 CH3COOH -> CH3COCH3 + CO2 + H2O
   {
-    inputs: { 'vinegar': 2, 'carbon': 1 },
+    inputs: { 'vinegar': 2 },
     conditions: { tempMin: 300 },
     outputs: { 'acetone': 1, 'carbon-dioxide': 1, 'water': 1 },
     visual: 'distill',
@@ -168,11 +168,11 @@ const MANUAL_REACTIONS = [
     visual: 'fume',
     heat: -10
   },
-  // Polymerization: Ethylene -> Polyethylene
+  // Polymerization: 3 Ethylene (C2H4) -> Polyethylene trimer unit (C6H12)
   {
-    inputs: { 'ethylene': 5 },
+    inputs: { 'ethylene': 3 },
     conditions: { tempMin: 100, pressureMin: 50 },
-    outputs: { 'polyethylene': 1 }, // Simplified ratio
+    outputs: { 'polyethylene': 1 },
     visual: 'solidify',
     heat: 30
   },
@@ -204,11 +204,11 @@ const MANUAL_REACTIONS = [
 
   // --- PREBIOTIC CHEMISTRY & APPARATUS PATHWAYS (The Origins of Life) ---
 
-  // 1. Miller-Urey Arc: CH4 + NH3 + H2O -> Formaldehyde + HCN + H2 (Spark Discharge)
+  // 1. Miller-Urey Arc: 2 CH4 + NH3 + H2O -> CH2O + HCN + 5 H2 (Spark Discharge)
   {
-    inputs: { 'methane': 1, 'ammonia': 1, 'water': 1 },
+    inputs: { 'methane': 2, 'ammonia': 1, 'water': 1 },
     conditions: { tempMin: 60, requiresSpark: true },
-    outputs: { 'formaldehyde': 1, 'hydrogen-cyanide': 1, 'hydrogen': 1 },
+    outputs: { 'formaldehyde': 1, 'hydrogen-cyanide': 1, 'hydrogen': 5 },
     visual: 'fume',
     heat: 40
   },
@@ -236,26 +236,27 @@ const MANUAL_REACTIONS = [
     visual: 'bubble',
     heat: 10
   },
-  // 5. Abiotic Fischer-Tropsch: CO + H2 -> Fatty Acid + Water
+  // 5. Abiotic Fischer-Tropsch: 8 CO + 14 H2 -> C8H16O2 + 6 H2O
   {
-    inputs: { 'carbon-monoxide': 4, 'hydrogen': 9 },
+    inputs: { 'carbon-monoxide': 8, 'hydrogen': 14 },
     conditions: { tempMin: 180, pressureMin: 20 },
-    outputs: { 'fatty-acid': 1, 'water': 4 },
+    outputs: { 'fatty-acid': 1, 'water': 6 },
     visual: 'solidify',
     heat: 35
   },
 
-  // Fatty Acid Synthesis (Abiotic Fischer-Tropsch): 8 C + 16 H + 2 O -> Fatty Acid
+  // Fatty Acid Elemental Shortcut (disabled in strict mode): 8 C + 8 H2 + O2 -> C8H16O2
   {
-    inputs: { 'carbon': 8, 'hydrogen': 16, 'oxygen': 2 },
+    inputs: { 'carbon': 8, 'hydrogen': 8, 'oxygen': 1 },
     conditions: { tempMin: 300, pressureMin: 50 },
     outputs: { 'fatty-acid': 1 },
+    isElementalShortcut: true,
     visual: 'solidify',
     heat: 40
   },
-  // Glycerol Synthesis (Hydrogenolysis of Sugars): Glucose + 4 H -> 2 Glycerol
+  // Glycerol Synthesis (Hydrogenolysis of Sugars): C6H12O6 + 2 H2 -> 2 C3H8O3
   {
-    inputs: { 'glucose': 1, 'hydrogen': 4 },
+    inputs: { 'glucose': 1, 'hydrogen': 2 },
     conditions: { tempMin: 150, pressureMin: 20 },
     outputs: { 'glycerol': 2 },
     visual: 'dissolve',
@@ -277,19 +278,19 @@ const MANUAL_REACTIONS = [
     visual: 'dissolve',
     heat: -10
   },
-  // Adenine Synthesis (HCN Polymerization descendent): 5 C + 5 H + 5 N -> Adenine
+  // Adenine Synthesis (Oró HCN Pentamerization): 5 HCN -> C5H5N5
   {
-    inputs: { 'carbon': 5, 'hydrogen': 5, 'nitrogen': 5 },
-    conditions: { tempMin: 400, pressureMin: 100 }, // High energy event
+    inputs: { 'hydrogen-cyanide': 5 },
+    conditions: { tempMin: 120, pressureMin: 10 },
     outputs: { 'adenine': 1 },
     visual: 'solidify',
     heat: 50
   },
-  // Phosphoric Acid Extraction: Phosphorus + 2 Oxygen + 2 Water -> Phosphoric Acid + Hydrogen
+  // Phosphoric Acid Oxidation: 4 P + 5 O2 + 6 H2O -> 4 H3PO4
   {
-    inputs: { 'phosphorus': 1, 'oxygen': 2, 'water': 2 },
+    inputs: { 'phosphorus': 4, 'oxygen': 5, 'water': 6 },
     conditions: { tempMin: 100 },
-    outputs: { 'phosphoric-acid': 1, 'hydrogen': 1 },
+    outputs: { 'phosphoric-acid': 4 },
     visual: 'fume',
     heat: 60
   },
@@ -310,9 +311,9 @@ const MANUAL_REACTIONS = [
     visual: 'condense',
     heat: 15
   },
-  // 2a. RNA World Polymerization: Ribonucleotide (AMP) + Phosphoric Acid -> RNA + Water
+  // 2a. RNA World Polymerization: AMP (C10H14N5O7P) -> RNA Repeat Unit (C10H12N5O6P) + H2O
   {
-    inputs: { 'nucleotide-a': 1, 'phosphoric-acid': 1 },
+    inputs: { 'nucleotide-a': 1 },
     conditions: { tempMin: 55 },
     outputs: { 'rna': 1, 'water': 1 },
     visual: 'solidify',
@@ -326,11 +327,11 @@ const MANUAL_REACTIONS = [
     visual: 'solidify',
     heat: 12
   },
-  // 3. High-Energy ATP / NADH Carrier: Nucleotide-A + 2 Phosphoric Acid -> NADH + Water
+  // 3. High-Energy NADH Dinucleotide Carrier: 2 AMP + CH4 + 3 H2 -> NADH (C21H29N7O14P2) + 3 NH3
   {
-    inputs: { 'nucleotide-a': 1, 'phosphoric-acid': 2 },
+    inputs: { 'nucleotide-a': 2, 'methane': 1, 'hydrogen': 3 },
     conditions: { tempMin: 50 },
-    outputs: { 'nadh': 1, 'water': 1 },
+    outputs: { 'nadh': 1, 'ammonia': 3 },
     visual: 'bubble',
     heat: 25
   },
@@ -350,19 +351,19 @@ const MANUAL_REACTIONS = [
     visual: 'dissolve',
     heat: 15
   },
-  // 6. Porphyrin Heme Chelation: 4 Glycine + 1 Iron -> Heme
+  // 6. Porphyrin Heme B Chelation: 4 Glycine + 13 C2H2 + Fe -> Heme B (C34H32FeN4O4) + 4 H2O + 3 H2
   {
-    inputs: { 'glycine': 4, 'iron': 1 },
+    inputs: { 'glycine': 4, 'acetylene': 13, 'iron': 1 },
     conditions: { tempMin: 95 },
-    outputs: { 'heme': 1 },
+    outputs: { 'heme': 1, 'water': 4, 'hydrogen': 3 },
     visual: 'solidify',
     heat: 30
   },
-  // 7. S4 Voltage-Sensor Arginine Synthesis: Glutamic Acid + 2 Ammonia -> Arginine + 2 Water
+  // 7. S4 Voltage-Sensor Arginine Urea-Cycle Synthesis: Glu + Urea + NH3 + 2 H2 -> Arginine + 3 H2O
   {
-    inputs: { 'glutamic-acid': 1, 'ammonia': 2 },
+    inputs: { 'glutamic-acid': 1, 'urea': 1, 'ammonia': 1, 'hydrogen': 2 },
     conditions: { tempMin: 85 },
-    outputs: { 'arginine': 1, 'water': 2 },
+    outputs: { 'arginine': 1, 'water': 3 },
     visual: 'dissolve',
     heat: 20
   },
@@ -384,19 +385,19 @@ const MANUAL_REACTIONS = [
     visual: 'fume',
     heat: -40
   },
-  // 3. N-Type Phosphorus Doping: 2 Ultrapure Si + P -> 2 N-Doped Silicon
+  // 3. N-Type Phosphorus Doping: 2 Ultrapure Si + P -> 1 N-Doped Silicon Lattice Cell (Si2:P)
   {
     inputs: { 'ultrapure-silicon': 2, 'phosphorus': 1 },
     conditions: { tempMin: 300 },
-    outputs: { 'n-doped-silicon': 2 },
+    outputs: { 'n-doped-silicon': 1 },
     visual: 'solidify',
     heat: 15
   },
-  // 4. P-Type Boron Doping: 2 Ultrapure Si + B -> 2 P-Doped Silicon
+  // 4. P-Type Boron Doping: 2 Ultrapure Si + B -> 1 P-Doped Silicon Lattice Cell (Si2:B)
   {
     inputs: { 'ultrapure-silicon': 2, 'boron': 1 },
     conditions: { tempMin: 300 },
-    outputs: { 'p-doped-silicon': 2 },
+    outputs: { 'p-doped-silicon': 1 },
     visual: 'solidify',
     heat: 15
   },
@@ -431,16 +432,21 @@ MANUAL_REACTIONS.forEach(r => {
 
 const generatedReactions = [];
 
+const ELEMENTAL_ATOM_SET = new Set(
+  Object.entries(PARTICLE_INFO)
+    .filter(([, info]) => info?.category === 'Atom')
+    .map(([id]) => id)
+);
+
 MOLECULE_RECIPES.forEach(recipe => {
   if (existingOutputs.has(recipe.type)) return; // Skip if manually defined
 
-  // Calculate stoichiometry
-  // We need to convert Atom counts to Molecule counts.
-  // If an atom is diatomic (e.g. H), we need H/2 molecules.
-  // If H is odd, we must multiply the entire equation by 2 (or more) to get integer coefficients.
-  
+  const atomIngredients = Object.entries(recipe.atoms || {});
+  if (atomIngredients.length === 0) return;
+  // Only auto-generate elemental synthesis when every ingredient is an actual chemical element
+  if (!atomIngredients.every(([atom]) => ELEMENTAL_ATOM_SET.has(atom))) return;
+
   let multiplier = 1;
-  const atomIngredients = Object.entries(recipe.atoms);
   
   // check for odd counts of diatomic elements
   for (const [atom, count] of atomIngredients) {
@@ -475,6 +481,7 @@ MOLECULE_RECIPES.forEach(recipe => {
     inputs,
     conditions,
     outputs,
+    isElementalShortcut: true,
     visual: 'fume', // Generic visual
     heat: 10 * multiplier // Generic exothermic
   });

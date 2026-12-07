@@ -136,7 +136,10 @@ export const processReactions = (vessel, timeSpeed) => {
     const candidates = getCandidateReactions(availableIngredients);
     const totalVolume = Object.values(vessel.contents || {}).reduce((a, b) => a + b, 0) || 1;
 
+    const isStrictConservation = useInventory.getState?.()?.ledgerMode === 'strict';
+
     for (const reaction of candidates) {
+        if (isStrictConservation && reaction.isElementalShortcut) continue;
         const tempOk = vessel.temp >= (reaction.conditions.tempMin || -Infinity) && 
                        vessel.temp <= (reaction.conditions.tempMax || Infinity);
         const pressureOk = vessel.pressure >= (reaction.conditions.pressureMin || -Infinity) &&

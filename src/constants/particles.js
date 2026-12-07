@@ -247,6 +247,8 @@ export const PARTICLE_TYPES = {
   N_DOPED_SILICON: 'n-doped-silicon',
   P_DOPED_SILICON: 'p-doped-silicon',
   REFINED_COPPER: 'refined-copper',
+  SODIUM_ACETATE: 'sodium-acetate',
+  AMMONIUM_CHLORIDE: 'ammonium-chloride',
 
   // Standard Model Decay Neutrinos & Heavy Antiquarks
   MUON_NEUTRINO: 'muon-neutrino',
@@ -483,6 +485,8 @@ export const PARTICLE_TYPES = {
   [PARTICLE_TYPES.N_DOPED_SILICON]: '#22d3ee',
   [PARTICLE_TYPES.P_DOPED_SILICON]: '#f472b6',
   [PARTICLE_TYPES.REFINED_COPPER]: '#ea580c',
+  [PARTICLE_TYPES.SODIUM_ACETATE]: '#e2e8f0',
+  [PARTICLE_TYPES.AMMONIUM_CHLORIDE]: '#f1f5f9',
   [PARTICLE_TYPES.MUON_NEUTRINO]: '#94a3b8',
   [PARTICLE_TYPES.TAU_NEUTRINO]: '#cbd5e1',
   [PARTICLE_TYPES.ANTI_BOTTOM_QUARK]: '#60a5fa',
@@ -710,6 +714,8 @@ export const PARTICLE_NAMES = {
   [PARTICLE_TYPES.N_DOPED_SILICON]: 'N-Doped Silicon',
   [PARTICLE_TYPES.P_DOPED_SILICON]: 'P-Doped Silicon',
   [PARTICLE_TYPES.REFINED_COPPER]: 'Refined Copper',
+  [PARTICLE_TYPES.SODIUM_ACETATE]: 'Sodium Acetate',
+  [PARTICLE_TYPES.AMMONIUM_CHLORIDE]: 'Ammonium Chloride',
   [PARTICLE_TYPES.MUON_NEUTRINO]: 'μ-Neutrino',
   [PARTICLE_TYPES.TAU_NEUTRINO]: 'τ-Neutrino',
   [PARTICLE_TYPES.ANTI_BOTTOM_QUARK]: 'Anti-Bottom',
@@ -1024,6 +1030,36 @@ export const PARTICLE_INFO = {
     source: 'Chemistry',
     isChemical: true,
     description: 'Electro-refined 99.99% oxygen-free copper interconnect metal for low-resistance microcircuit traces.'
+  },
+  [PARTICLE_TYPES.SODIUM_ACETATE]: {
+    size: 75,
+    name: 'Sodium Acetate',
+    formula: 'CH₃COONa',
+    state: 'solid',
+    density: 1.53,
+    meltingPoint: 324,
+    solubility: 465,
+    ph: 8.9,
+    iconType: 'crystal',
+    category: 'Ionic Compound',
+    source: 'Chemistry',
+    isChemical: true,
+    description: 'Conjugate base salt formed by neutralizing acetic acid (vinegar) with sodium bicarbonate.'
+  },
+  [PARTICLE_TYPES.AMMONIUM_CHLORIDE]: {
+    size: 75,
+    name: 'Ammonium Chloride',
+    formula: 'NH₄Cl',
+    state: 'solid',
+    density: 1.53,
+    meltingPoint: 338,
+    solubility: 383,
+    ph: 5.1,
+    iconType: 'crystal',
+    category: 'Ionic Compound',
+    source: 'Chemistry',
+    isChemical: true,
+    description: 'Water-soluble crystalline byproduct of the Solvay soda-ash process.'
   },
 };
 

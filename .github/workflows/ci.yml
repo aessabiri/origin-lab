@@ -26,6 +26,9 @@ jobs:
       - name: Enforce binary GLB IP cleanroom gate
         run: node scripts/check-glb-licenses.mjs
 
+      - name: Enforce Lavoisier stoichiometry conservation gate
+        run: node scripts/check-stoichiometry.mjs
+
       - name: Run Vitest unit, integration & module contract suite
         run: npm test -- --run
 
