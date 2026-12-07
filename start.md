@@ -76,27 +76,26 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-06 22:20 CET`
-- **Active Branch & Git State:** `argon` @ `614dc71` — working tree clean; `7` commits ahead of `origin/argon` (unpushed), `185` ahead of `main` (`0` unmerged commits on any legacy branch).
+- **Last Updated:** `2026-12-07 18:36 CET`
+- **Active Branch & Git State:** `argon` — Wave 1 P0 stabilization verified & committed (`9` commits ahead of `origin/argon`, `187` ahead of `main`).
 - **Verified Health Baseline:**
   - **Vitest:** `49/49` suites, `253/253` tests passing
   - **Entry Chunk:** `185.12 kB < 220 kB`
   - **WebGL Smoke:** `12/12` lab sweeps (`1280×720` & `1024×768`), `0` overflow, `0` shader/runtime errors
-  - **Guarded Line Headroom:** `AnatomyCanvas.jsx` **599/600 (CRITICAL)**, `PlanetaryView.jsx` 297/310, `CockpitSceneBuilder.js` 1081/1100, `organelle3DFactory.js` 739/760, `chamberVisualEffects.js` 349/380
+  - **Guarded Line Headroom:** `AnatomyCanvas.jsx` **496/600**, `PlanetaryView.jsx` 297/310, `CockpitSceneBuilder.js` 1081/1100, `organelle3DFactory.js` 739/760, `chamberVisualEffects.js` 349/380
 
-### What Was Done This Session (`2026-12-06`)
-- Audited git history, all branches, and recent Antigravity sessions (`522e7757`, `8acb730b`, `c2ff83e8`) — confirmed Dec 4 session closed cleanly at `614dc71` with no half-edited uncommitted files.
-- Performed a full source-level audit across all 10 stores, 6 labs, and `src/core/bridge/`, uncovering hidden runtime/persistence bugs and doc-vs-code gaps beneath the passing unit tests.
-- Established this `start.md` session boot & continuity protocol.
+### What Was Done This Session (`2026-12-06` → `2026-12-07`)
+- Established evergreen `start.md` session protocol & `gemini.md` trigger hook (`c028183`).
+- Completed **Wave 1 (P0 Stabilization)**: decompressed `AnatomyCanvas.jsx` (`599 → 496`), aligned 3D drop zones to `[0.0, 1.75]` + all 23 bone subgroups, fixed `DarwinianPetriDish` 100 ms wipeout race (`colonyNonce`), fixed State Triad persistence (`anatomy-lab/store.js`, `timeCapsule.js`, `storeReset.js`, `progressionStore.js`, `inventory.js`), and closed Campaign mode/economy leaks.
 
 ### Remaining / Next-Session Goals (Prioritized Queue)
 
-1. **Wave 1 (P0 — Fix First: Campaign, Persistence & CI Headroom):**
-   - [ ] Decompress `AnatomyCanvas.jsx` (`599/600` → `~510` lines) to restore CI safety margin.
-   - [ ] Fix 3D Anatomy drop-zone coordinates (`[-0.95, +0.85]` → `[0.0, 1.75]` standing rig) & bone `subgroup` mapping (`src/anatomy-lab/store.js`, `AnatomyWorkbench.jsx`).
-   - [ ] Fix `DarwinianPetriDish` + `useBioSimulation.js` 100 ms microbe wipeout race on mount/re-inoculation.
-   - [ ] Fix reload/save/reset data loss: add `bioprintedTissues`/`fabricatedOrgans` to `anatomy-lab/store.js` `partialize`; fix `timeCapsule.js` (`progressionStore` `xp/level/completedMilestones/completedQuests`, `ledgerMode`, `quarks`, `artifactMetadata`, `planetary.nicheDominance`); reset `useCosmicClockStore` in `storeReset.js`; preserve all element/compound keys in `inventory.js` resets.
-   - [ ] Fix boot/reload `simulationMode` broadcast (`src/store.js`, `biology-lab/store.js`), gate `MoleculeViewer3D.jsx` `+5` button behind `isSandboxMode`, fix `autoSynthesizeBioOrder` double-credit, and align `addToVessel` / `AlphaColliderPanel` / `BIO_TISSUE_RECIPES` with `ledgerMode` & valid inventory IDs.
+1. **Wave 1 (P0 — Fix First: Campaign, Persistence & CI Headroom):** *(Completed ✅)*
+   - [x] Decompress `AnatomyCanvas.jsx` (`599/600` → `496` lines) to restore CI safety margin.
+   - [x] Fix 3D Anatomy drop-zone coordinates (`[-0.95, +0.85]` → `[0.0, 1.75]` standing rig) & bone `subgroup` mapping (`src/anatomy-lab/store.js`, `AnatomyWorkbench.jsx`).
+   - [x] Fix `DarwinianPetriDish` + `useBioSimulation.js` 100 ms microbe wipeout race on mount/re-inoculation.
+   - [x] Fix reload/save/reset data loss: add `bioprintedTissues`/`fabricatedOrgans` to `anatomy-lab/store.js` `partialize`; fix `timeCapsule.js` (`progressionStore` `xp/level/completedMilestones/completedQuests`, `ledgerMode`, `quarks`, `artifactMetadata`, `planetary.nicheDominance`); reset `useCosmicClockStore` in `storeReset.js`; preserve all element/compound keys in `inventory.js` resets.
+   - [x] Fix boot/reload `simulationMode` broadcast (`src/store.js`, `biology-lab/store.js`), gate `MoleculeViewer3D.jsx` `+5` button behind `isSandboxMode`, fix `autoSynthesizeBioOrder` double-credit, and align `addToVessel` / `AlphaColliderPanel` / `BIO_TISSUE_RECIPES` with `ledgerMode` & valid inventory IDs.
 2. **Wave 2 (P1 — Scientific & Cosmic/Planetary Accuracy):**
    - [ ] `EarthStage.ts` & `UniverseSimulationView.jsx`: Remove fictional 2nd moon (`this.moon2`), fix `Lensflare`/meteor GPU leaks, fix Bridge `useBioStore` homeostasis selectors & Earth scan score (`88% → 51%`), and sync Cockpit Warp/Pause with `useCosmicClockStore`.
    - [ ] `AlphaColliderPanel.jsx`: Fix `²⁸Si + ¹H → ³¹P` ($28+1 \neq 31$) → `²⁸Si + ⁴He → ³¹P + ¹H` and wire `cosmicEpochGating.js` in Campaign mode.

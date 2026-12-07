@@ -153,6 +153,7 @@ export function executeColliderChannel(channelId) {
 const AlphaColliderPanel = () => {
   const elements = useInventory((s) => s.elements);
   const isSandboxMode = useStore((s) => s.isSandboxMode);
+  const ledgerMode = useInventory((s) => s.ledgerMode || 'standard');
 
   return (
     <div className="argon-panel rounded-2xl p-3.5 flex flex-col gap-2.5 text-white w-80 max-h-[420px] pointer-events-auto border border-amber-500/35 shadow-2xl">
@@ -174,7 +175,11 @@ const AlphaColliderPanel = () => {
         {ALPHA_COLLIDER_CHANNELS.map((ch) => {
           const canRun =
             isSandboxMode ||
-            ch.inputs.every((inp) => (elements?.[inp.type] || 0) >= inp.amount);
+            ch.inputs.every((inp) =>
+              ledgerMode === 'blueprint'
+                ? (elements?.[inp.type] || 0) > 0
+                : (elements?.[inp.type] || 0) >= inp.amount
+            );
           return (
             <div
               key={ch.id}

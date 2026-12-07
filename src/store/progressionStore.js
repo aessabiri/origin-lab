@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { useStore } from '../store';
 import { QUESTS } from '../constants/quests';
 
@@ -253,6 +254,7 @@ export const useProgressionStore = create(
     }),
     {
       name: 'progression-storage',
+      storage: createDebouncedStorage(400),
     }
   )
 );

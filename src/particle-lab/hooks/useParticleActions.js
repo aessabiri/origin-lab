@@ -6,6 +6,8 @@ import { POLYPEPTIDE_RECIPES } from '../../constants/polypeptideRecipes.js';
 import { PARTICLE_NAMES } from '../../constants/particles.js';
 import { useProgressionStore } from '../../store/progressionStore.js';
 import { useResourceSync } from '../../hooks/useResourceSync.js';
+import { useInventory } from '../../store/inventory.js';
+import { useStore } from '../../store.js';
 
 export const useParticleActions = ({
   selectionInfo,
@@ -21,6 +23,17 @@ export const useParticleActions = ({
   const disassembleParticle = useCallback((particleId, particleIndex) => {
     const particle = particles[particleIndex];
     if (!particle) return;
+
+    // Prevent infinite matter farming in Strict Mass Conservation mode
+    const rootSandbox = useStore.getState().isSandboxMode;
+    const inv = useInventory.getState();
+    if (!rootSandbox && inv.ledgerMode === 'strict') {
+      if ((inv.compounds?.[particle.type] || 0) > 0) {
+        inv.consumeResource('compounds', particle.type, 1);
+      } else if ((inv.elements?.[particle.type] || 0) > 0) {
+        inv.consumeResource('elements', particle.type, 1);
+      }
+    }
 
     const moleculeRecipe = MOLECULE_RECIPES.find(r => r.type === particle.type);
     const polypeptideRecipe = POLYPEPTIDE_RECIPES.find(r => r.type === particle.type);

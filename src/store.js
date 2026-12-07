@@ -167,9 +167,17 @@ export const useStore = create(
         humanBirthCertificate: state.humanBirthCertificate,
         targetPlanet: state.targetPlanet,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.simulationMode) {
+          broadcastSimulationMode(state.simulationMode);
+        }
+      },
     }
   )
 );
+
+// Ensure modeSyncRegistry reflects initial store mode immediately on boot
+broadcastSimulationMode(useStore.getState().simulationMode || 'campaign');
 
 if (typeof window !== 'undefined') {
   window.__ORIGIN_STORE__ = useStore;

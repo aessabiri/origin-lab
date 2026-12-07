@@ -241,6 +241,7 @@ const MoleculeViewer3D = ({ temperature = 20, radiation = 0 }) => {
 
   const compounds = useInventory((state) => state.compounds);
   const addResource = useInventory((state) => state.addResource);
+  const isSandboxMode = useStore((state) => state.isSandboxMode);
 
   const molecule = VSEPR_MOLECULES[selectedId] || VSEPR_MOLECULES.water;
 
@@ -458,13 +459,19 @@ const MoleculeViewer3D = ({ temperature = 20, radiation = 0 }) => {
         </div>
       </div>
 
-      <button
-        onClick={handleSynthesize}
-        className="w-full py-1.5 rounded-xl bg-gradient-to-r from-teal-500/20 to-cyan-500/20 hover:from-teal-500/35 hover:to-cyan-500/35 border border-teal-400/40 text-teal-200 font-mono text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
-      >
-        <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-        <span>Synthesize +5 {molecule.formula}</span>
-      </button>
+      {isSandboxMode ? (
+        <button
+          onClick={handleSynthesize}
+          className="w-full py-1.5 rounded-xl bg-gradient-to-r from-teal-500/20 to-cyan-500/20 hover:from-teal-500/35 hover:to-cyan-500/35 border border-teal-400/40 text-teal-200 font-mono text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-teal-400" />
+          <span>Synthesize +5 {molecule.formula}</span>
+        </button>
+      ) : (
+        <div className="w-full py-1.5 px-2.5 rounded-xl bg-[#070b14] border border-white/10 text-slate-400 font-mono text-[9.5px] text-center">
+          🔬 Campaign Mode — Synthesize {molecule.formula} via vessel reactions
+        </div>
+      )}
     </div>
   );
 };

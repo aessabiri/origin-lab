@@ -15,8 +15,8 @@ export const BIO_TISSUE_RECIPES = {
     icon: '🦴',
     formula: 'Ca₁₀(PO₄)₆(OH)₂ + Type-I Collagen',
     precursors: [
-      { category: 'compounds', id: 'h2o', amount: 2, label: '2 H₂O' },
-      { category: 'elements', id: 'C', amount: 2, label: '2 Carbon' },
+      { category: 'compounds', id: 'water', amount: 2, label: '2 H₂O' },
+      { category: 'elements', id: 'carbon', amount: 2, label: '2 Carbon' },
     ],
     layer: 'skeleton',
   },
@@ -26,8 +26,8 @@ export const BIO_TISSUE_RECIPES = {
     icon: '💪',
     formula: 'Actin-Myosin Sarcomeres + Tropomyosin',
     precursors: [
-      { category: 'compounds', id: 'amino_acid', amount: 1, label: '1 Amino Acid' },
-      { category: 'compounds', id: 'atp', amount: 1, label: '1 ATP' },
+      { category: 'compounds', id: 'glycine', amount: 1, label: '1 Glycine' },
+      { category: 'compounds', id: 'nadh', amount: 1, label: '1 NADH/ATP' },
     ],
     layer: 'muscles',
   },
@@ -38,7 +38,7 @@ export const BIO_TISSUE_RECIPES = {
     formula: 'Endodermal Parenchyma + Surfactant Lipids',
     precursors: [
       { category: 'compounds', id: 'glucose', amount: 1, label: '1 Glucose' },
-      { category: 'compounds', id: 'o2', amount: 2, label: '2 O₂' },
+      { category: 'elements', id: 'oxygen', amount: 2, label: '2 O₂' },
     ],
     layer: 'organs',
   },
@@ -48,8 +48,8 @@ export const BIO_TISSUE_RECIPES = {
     icon: '🫀',
     formula: 'Cardiomyocytes + Fe²⁺ Hemoglobin Loop',
     precursors: [
-      { category: 'elements', id: 'Fe', amount: 1, label: '1 Iron (Heme)' },
-      { category: 'compounds', id: 'o2', amount: 2, label: '2 O₂' },
+      { category: 'elements', id: 'iron', amount: 1, label: '1 Iron (Heme)' },
+      { category: 'elements', id: 'oxygen', amount: 2, label: '2 O₂' },
     ],
     layer: 'circulation',
   },
@@ -59,7 +59,7 @@ export const BIO_TISSUE_RECIPES = {
     icon: '🧠',
     formula: 'Sphingomyelin Sheath + Synaptic Vesicles',
     precursors: [
-      { category: 'compounds', id: 'atp', amount: 2, label: '2 ATP' },
+      { category: 'compounds', id: 'nadh', amount: 2, label: '2 NADH/ATP' },
       { category: 'compounds', id: 'rna', amount: 1, label: '1 RNA' },
     ],
     layer: 'nerves',
@@ -219,24 +219,37 @@ export function computeSystemicHomeostasis(state = {}) {
   };
 }
 
-// Anatomical 3D Drop Zones for Positional Drag-and-Snap Validation (rig centered at y=0, feet ~ -0.95, head ~ +0.85)
+// Anatomical 3D Drop Zones for Positional Drag-and-Snap Validation (1.75m standing rig: feet y=0.0, pelvis ~0.90, thorax ~1.28, cranium ~1.62)
 export const ANATOMICAL_DROP_ZONES = {
   organs: {
-    neural: { label: 'Cranium & Spine', x: 0, y: 0.72, radius: 0.42 },
-    endothelial: { label: 'Thorax (Heart & Great Vessels)', x: 0, y: 0.34, radius: 0.38 },
-    visceral: { label: 'Thoracic / Abdominal Cavity', x: 0, y: 0.14, radius: 0.44 },
-    osteoid: { label: 'Axial / Full Body Frame', x: 0, y: 0.0, radius: 1.15 },
-    myofibril: { label: 'Musculoskeletal Frame', x: 0, y: 0.0, radius: 1.15 },
+    neural: { label: 'Cranium & Spine', x: 0, y: 1.58, radius: 0.44 },
+    endothelial: { label: 'Thorax (Heart & Great Vessels)', x: 0, y: 1.28, radius: 0.40 },
+    visceral: { label: 'Thoracic / Abdominal Cavity', x: 0, y: 1.08, radius: 0.46 },
+    osteoid: { label: 'Axial / Full Body Frame', x: 0, y: 0.92, radius: 1.05 },
+    myofibril: { label: 'Musculoskeletal Frame', x: 0, y: 0.92, radius: 1.05 },
   },
   boneRegions: {
-    Skull: { label: 'Cranium (Head)', x: 0, y: 0.78, radius: 0.34 },
-    Spine: { label: 'Vertebral Column', x: 0, y: 0.25, radius: 0.42 },
-    Thorax: { label: 'Ribcage / Sternum', x: 0, y: 0.35, radius: 0.36 },
-    Pelvis: { label: 'Pelvic Girdle', x: 0, y: -0.02, radius: 0.32 },
-    'Upper Limb': { label: 'Upper Limb (Shoulder / Arm / Hand)', x: 0, y: 0.22, radius: 0.55 },
-    'Lower Limb': { label: 'Lower Limb (Thigh / Leg / Foot)', x: 0, y: -0.52, radius: 0.55 },
+    Skull: { label: 'Cranium (Head)', x: 0, y: 1.62, radius: 0.36 },
+    Thorax: { label: 'Ribcage / Sternum', x: 0, y: 1.26, radius: 0.38 },
+    Spine: { label: 'Vertebral Column', x: 0, y: 1.18, radius: 0.46 },
+    'Upper Limb': { label: 'Upper Limb (Shoulder / Arm / Hand)', x: 0, y: 1.12, radius: 0.62 },
+    Pelvis: { label: 'Pelvic Girdle', x: 0, y: 0.90, radius: 0.36 },
+    'Lower Limb': { label: 'Lower Limb (Thigh / Leg / Foot)', x: 0, y: 0.46, radius: 0.56 },
   },
 };
+
+export function resolveBoneDropRegionKey(regionOrSubgroup = '') {
+  if (!regionOrSubgroup) return 'Spine';
+  if (ANATOMICAL_DROP_ZONES.boneRegions[regionOrSubgroup]) return regionOrSubgroup;
+  const s = String(regionOrSubgroup).toLowerCase();
+  if (/cran|skull|face|facial|auditory|ossicle|hyoid|mandible|head/.test(s)) return 'Skull';
+  if (/thorax|thoracic_cage|rib|sternum/.test(s)) return 'Thorax';
+  if (/pelvi|hip|sacr|coccyx/.test(s)) return 'Pelvis';
+  if (/upper|pectoral|shoulder|forearm|arm|hand|metacarpal|carpal|clavic|scapul|humer|radi|ulna/.test(s)) return 'Upper Limb';
+  if (/lower|thigh|leg|foot|metatarsal|tarsal|femur|tibia|fibula|patella/.test(s)) return 'Lower Limb';
+  if (/spine|vertebr|cervic|thoracic|lumbar/.test(s)) return 'Spine';
+  return 'Spine';
+}
 
 export const useAnatomyStore = create(
   persist(
@@ -692,8 +705,9 @@ export const useAnatomyStore = create(
         }
 
         if (partType === 'bone') {
+          const resolvedKey = resolveBoneDropRegionKey(boneRegion);
           const zone =
-            ANATOMICAL_DROP_ZONES.boneRegions[boneRegion] || ANATOMICAL_DROP_ZONES.boneRegions.Spine;
+            ANATOMICAL_DROP_ZONES.boneRegions[resolvedKey] || ANATOMICAL_DROP_ZONES.boneRegions.Spine;
           const dx = worldDropPos.x - zone.x;
           const dy = worldDropPos.y - zone.y;
           const dist = Math.hypot(dx, dy);
@@ -717,8 +731,13 @@ export const useAnatomyStore = create(
       storage: createDebouncedStorage(400),
       partialize: (state) => ({
         assembledBones: state.assembledBones,
+        bioprintedTissues: state.bioprintedTissues,
+        fabricatedOrgans: state.fabricatedOrgans,
+        vitalSigns: state.vitalSigns,
+        consciousnessScore: state.consciousnessScore,
         layerVisibility: state.layerVisibility,
         isAwakened: state.isAwakened,
+        testGravityG: state.testGravityG,
       }),
     }
   )

@@ -87,9 +87,7 @@ const DarwinianPetriDish = () => {
 
   const handleInoculateColony = () => {
     const { agents: starterAgents, foodItems: starterFood } = createStarterColony(worldSize);
-    setAgents(starterAgents);
-    setFoodItems(starterFood);
-    setToxins([]);
+    useBioStore.getState().inoculatePetriColony(starterAgents, starterFood, true);
     updateSoup({ glucose: Math.max(120, soup.glucose || 0) });
     setIsRunning(true);
     cosmicAudio.playPulse(480);
@@ -101,8 +99,7 @@ const DarwinianPetriDish = () => {
       const { agents: starterAgents, foodItems: starterFood } = createStarterColony(
         useBioStore.getState().worldSize
       );
-      useBioStore.getState().setAgents(starterAgents);
-      useBioStore.getState().setFoodItems(starterFood);
+      useBioStore.getState().inoculatePetriColony(starterAgents, starterFood, true);
       useBioStore.getState().updateSoup({ glucose: Math.max(120, useBioStore.getState().soup?.glucose || 0) });
       useBioStore.getState().setIsRunning(true);
     }

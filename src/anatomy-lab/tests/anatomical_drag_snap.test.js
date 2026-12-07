@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useAnatomyStore } from '../store';
+import { useAnatomyStore, resolveBoneDropRegionKey } from '../store';
+import { ALL_206_BONES } from '../data/humanSkeletalDatabase';
 
 describe('Anatomy Lab Positional Drag-and-Snap Validation', () => {
   beforeEach(() => {
@@ -19,27 +20,29 @@ describe('Anatomy Lab Positional Drag-and-Snap Validation', () => {
     const store = useAnatomyStore.getState();
     store.fabricateOrganForAnatomy('endothelial');
 
-    // Drop Heart in the Lower Limb (wrong)
-    const badDrop = store.attemptAnatomicalSnap('organ', 'endothelial', { x: 0, y: -0.7, z: 0 });
+    // Drop Heart in the Lower Limb (wrong — standing rig feet ~ 0.0, shin ~ 0.35)
+    const badDrop = store.attemptAnatomicalSnap('organ', 'endothelial', { x: 0, y: 0.3, z: 0 });
     expect(badDrop.snapped).toBe(false);
     expect(useAnatomyStore.getState().bioprintedTissues.endothelial).toBe(false);
 
-    // Drop Heart in the Thorax (correct)
-    const goodDrop = store.attemptAnatomicalSnap('organ', 'endothelial', { x: 0, y: 0.34, z: 0 });
+    // Drop Heart in the Thorax (correct — standing rig heart y ~ 1.28)
+    const goodDrop = store.attemptAnatomicalSnap('organ', 'endothelial', { x: 0, y: 1.28, z: 0 });
     expect(goodDrop.snapped).toBe(true);
     expect(useAnatomyStore.getState().bioprintedTissues.endothelial).toBe(true);
   });
 
-  it('only snaps individual bones when dropped in their matching anatomical region', () => {
+  it('only snaps individual bones when dropped in their matching anatomical region (standing 1.75m rig & subgroup keys)', () => {
     const store = useAnatomyStore.getState();
+    const femur = ALL_206_BONES.find((b) => b.id === 'femur_r');
+    expect(resolveBoneDropRegionKey(femur?.subgroup)).toBe('Lower Limb');
 
-    // Drop Femur on the Cranium (wrong)
-    const badBone = store.attemptAnatomicalSnap('bone', 'femur_r', { x: 0, y: 0.8, z: 0 }, 'Lower Limb');
+    // Drop Femur on the Cranium (wrong — standing rig skull y ~ 1.62)
+    const badBone = store.attemptAnatomicalSnap('bone', 'femur_r', { x: 0, y: 1.62, z: 0 }, femur?.subgroup || 'Lower Limb');
     expect(badBone.snapped).toBe(false);
     expect(useAnatomyStore.getState().assembledBones).not.toContain('femur_r');
 
-    // Drop Femur in the Lower Limb (correct)
-    const goodBone = store.attemptAnatomicalSnap('bone', 'femur_r', { x: 0, y: -0.5, z: 0 }, 'Lower Limb');
+    // Drop Femur in the Lower Limb (correct — standing rig lower limb y ~ 0.46)
+    const goodBone = store.attemptAnatomicalSnap('bone', 'femur_r', { x: 0, y: 0.46, z: 0 }, femur?.subgroup || 'Lower Limb');
     expect(goodBone.snapped).toBe(true);
     expect(useAnatomyStore.getState().assembledBones).toContain('femur_r');
   });

@@ -40,11 +40,14 @@ export function createTimeCapsuleSnapshot(label = 'Origin Lab Argon Snapshot') {
       compiledGenome: cosmicState.compiledGenome
     },
     inventory: {
+      energy: inventoryState.energy || 0,
+      ledgerMode: inventoryState.ledgerMode || 'standard',
+      quarks: inventoryState.quarks || {},
       elements: inventoryState.elements,
       compounds: inventoryState.compounds,
       artifacts: inventoryState.artifacts || {},
+      artifactMetadata: inventoryState.artifactMetadata || {},
       discoveredItems: inventoryState.discoveredItems,
-      transactionHistory: (inventoryState.transactionHistory || []).slice(-100)
     },
     biology: {
       currentCellDesign: bioState.currentCellDesign,
@@ -63,32 +66,41 @@ export function createTimeCapsuleSnapshot(label = 'Origin Lab Argon Snapshot') {
       organGrowthProgress: bioState.organGrowthProgress || {},
       proteinPurityScores: bioState.proteinPurityScores || {},
       boneMineralDensityScore: bioState.boneMineralDensityScore ?? 95,
-      demiurgeSurvivalMode: Boolean(bioState.demiurgeSurvivalMode)
+      demiurgeSurvivalMode: Boolean(bioState.demiurgeSurvivalMode),
+      stressTrial: bioState.stressTrial || null,
     },
     anatomy: {
       assembledBones: anatomyState.assembledBones || [],
       unlockedBones: anatomyState.assembledBones || [],
       bioprintedTissues: anatomyState.bioprintedTissues || {},
       fabricatedOrgans: anatomyState.fabricatedOrgans || {},
-      postureParams: anatomyState.postureParams || null,
       layerVisibility: anatomyState.layerVisibility || {},
       vitalSigns: anatomyState.vitalSigns || {},
       consciousnessScore: anatomyState.consciousnessScore ?? 0,
+      isAwakened: Boolean(anatomyState.isAwakened),
+      activePathology: anatomyState.activePathology || null,
+      testGravityG: anatomyState.testGravityG ?? 1.0,
       meshLodRatio: anatomyState.meshLodRatio ?? 1.0
     },
     planetary: {
       era: planetaryState.era,
       temperature: planetaryState.temperature,
       ph: planetaryState.ph,
+      seaLevel: planetaryState.seaLevel ?? 0,
       atmosphere: planetaryState.atmosphere,
       seededOrganism: planetaryState.seededOrganism,
       species: planetaryState.species,
       cladogram: planetaryState.cladogram,
-      ecoMetrics: planetaryState.ecoMetrics
+      nicheDominance: planetaryState.nicheDominance || null,
+      ecoMetrics: planetaryState.ecoMetrics,
+      events: (planetaryState.events || []).slice(-100),
+      catastropheCooldowns: planetaryState.catastropheCooldowns || null,
     },
     progression: {
-      completedStages: progressionState.completedStages,
-      unlockedStages: progressionState.unlockedStages
+      xp: progressionState.xp ?? 0,
+      level: progressionState.level ?? 1,
+      completedMilestones: progressionState.completedMilestones || ['big_bang'],
+      completedQuests: progressionState.completedQuests || [],
     },
     modules: useModuleSaveStore.getState().getSerializedModules()
   };
@@ -131,10 +143,20 @@ export function restoreTimeCapsuleSnapshot(payload) {
   }
 
   if (data.inventory) {
+    const validLedgerModes = ['standard', 'strict', 'blueprint'];
     useInventory.setState((state) => ({
+      energy: data.inventory.energy !== undefined ? Number(data.inventory.energy) : state.energy,
+      ledgerMode: validLedgerModes.includes(data.inventory.ledgerMode)
+        ? data.inventory.ledgerMode
+        : state.ledgerMode,
+      quarks: data.inventory.quarks ? { ...state.quarks, ...data.inventory.quarks } : state.quarks,
       elements: { ...state.elements, ...(data.inventory.elements || {}) },
       compounds: { ...state.compounds, ...(data.inventory.compounds || {}) },
       artifacts: { ...(state.artifacts || {}), ...(data.inventory.artifacts || {}) },
+      artifactMetadata: {
+        ...(state.artifactMetadata || {}),
+        ...(data.inventory.artifactMetadata || {}),
+      },
       discoveredItems: Array.isArray(data.inventory.discoveredItems)
         ? data.inventory.discoveredItems
         : state.discoveredItems
@@ -168,7 +190,8 @@ export function restoreTimeCapsuleSnapshot(payload) {
       demiurgeSurvivalMode:
         data.biology.demiurgeSurvivalMode !== undefined
           ? Boolean(data.biology.demiurgeSurvivalMode)
-          : state.demiurgeSurvivalMode
+          : state.demiurgeSurvivalMode,
+      stressTrial: data.biology.stressTrial !== undefined ? data.biology.stressTrial : state.stressTrial
     }));
   }
 
@@ -187,7 +210,6 @@ export function restoreTimeCapsuleSnapshot(payload) {
         fabricatedOrgans: data.anatomy.fabricatedOrgans
           ? { ...state.fabricatedOrgans, ...data.anatomy.fabricatedOrgans }
           : state.fabricatedOrgans,
-        postureParams: data.anatomy.postureParams ?? state.postureParams,
         layerVisibility: data.anatomy.layerVisibility
           ? { ...state.layerVisibility, ...data.anatomy.layerVisibility }
           : state.layerVisibility,
@@ -195,6 +217,12 @@ export function restoreTimeCapsuleSnapshot(payload) {
           ? { ...state.vitalSigns, ...data.anatomy.vitalSigns }
           : state.vitalSigns,
         consciousnessScore: Number(data.anatomy.consciousnessScore ?? state.consciousnessScore),
+        isAwakened:
+          data.anatomy.isAwakened !== undefined ? Boolean(data.anatomy.isAwakened) : state.isAwakened,
+        activePathology:
+          data.anatomy.activePathology !== undefined ? data.anatomy.activePathology : state.activePathology,
+        testGravityG:
+          data.anatomy.testGravityG !== undefined ? Number(data.anatomy.testGravityG) : state.testGravityG,
         meshLodRatio: Number(data.anatomy.meshLodRatio ?? state.meshLodRatio)
       };
     });
@@ -205,6 +233,7 @@ export function restoreTimeCapsuleSnapshot(payload) {
       era: data.planetary.era ?? state.era,
       temperature: data.planetary.temperature ?? state.temperature,
       ph: data.planetary.ph ?? state.ph,
+      seaLevel: data.planetary.seaLevel ?? state.seaLevel,
       atmosphere: data.planetary.atmosphere
         ? { ...state.atmosphere, ...data.planetary.atmosphere }
         : state.atmosphere,
@@ -214,16 +243,29 @@ export function restoreTimeCapsuleSnapshot(payload) {
           : state.seededOrganism,
       species: data.planetary.species || state.species,
       cladogram: data.planetary.cladogram || state.cladogram,
+      nicheDominance: data.planetary.nicheDominance
+        ? { ...state.nicheDominance, ...data.planetary.nicheDominance }
+        : state.nicheDominance,
       ecoMetrics: data.planetary.ecoMetrics
         ? { ...state.ecoMetrics, ...data.planetary.ecoMetrics }
-        : state.ecoMetrics
+        : state.ecoMetrics,
+      events: Array.isArray(data.planetary.events) ? data.planetary.events : state.events,
+      catastropheCooldowns: data.planetary.catastropheCooldowns
+        ? { ...state.catastropheCooldowns, ...data.planetary.catastropheCooldowns }
+        : state.catastropheCooldowns,
     }));
   }
 
   if (data.progression) {
     useProgressionStore.setState((state) => ({
-      completedStages: data.progression.completedStages || state.completedStages,
-      unlockedStages: data.progression.unlockedStages || state.unlockedStages
+      xp: data.progression.xp !== undefined ? Number(data.progression.xp) : state.xp,
+      level: data.progression.level !== undefined ? Number(data.progression.level) : state.level,
+      completedMilestones: Array.isArray(data.progression.completedMilestones)
+        ? data.progression.completedMilestones
+        : state.completedMilestones,
+      completedQuests: Array.isArray(data.progression.completedQuests)
+        ? data.progression.completedQuests
+        : state.completedQuests,
     }));
   }
 

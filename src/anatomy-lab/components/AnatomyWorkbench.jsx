@@ -246,7 +246,7 @@ const AnatomyWorkbench = () => {
                     JSON.stringify({
                       kind: 'bone',
                       id: selectedBone.id,
-                      region: selectedBone.region,
+                      region: selectedBone.subgroup || selectedBone.region,
                     })
                   );
                 }}
@@ -437,7 +437,10 @@ const AnatomyWorkbench = () => {
             return (
               <div
                 key={bone.id}
-                onClick={() => setSelectedBoneId(bone.id)}
+                onClick={() => {
+                  setSelectedStructure(null);
+                  setSelectedBoneId(bone.id);
+                }}
                 className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between text-xs ${
                   isSelected
                     ? 'border-cyan-400 bg-cyan-500/15 shadow-[0_0_12px_rgba(6,182,212,0.15)]'

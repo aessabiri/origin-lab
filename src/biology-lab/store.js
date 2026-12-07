@@ -99,7 +99,8 @@ export const useBioStore = create(
         atp_synthase: 95,
       },
       boneMineralDensityScore: 95,
-      demiurgeSurvivalMode: false, // false = Sandbox (Free), true = Survival (Checks Physics/Chem & prior-stop stock)
+      demiurgeSurvivalMode: true, // true = Campaign Survival (Checks Physics/Chem & prior-stop stock), false = Science Sandbox
+      colonyNonce: 0,
 
       // --- Actions ---
       setDemiurgeSurvivalMode: (enabled) => {
@@ -134,6 +135,13 @@ export const useBioStore = create(
 
       setAgents: (agents) => set({ agents }),
       setFoodItems: (foodItems) => set({ foodItems }),
+      inoculatePetriColony: (agents, foodItems = [], resetToxins = true) =>
+        set((state) => ({
+          agents,
+          foodItems,
+          toxins: resetToxins ? [] : state.toxins,
+          colonyNonce: (state.colonyNonce || 0) + 1,
+        })),
       setToxins: (toxins) => set({ toxins }),
       setWorldSize: (width, height) => set({ worldSize: { width, height } }),
       setEnvironment: (environment) => set((state) => ({

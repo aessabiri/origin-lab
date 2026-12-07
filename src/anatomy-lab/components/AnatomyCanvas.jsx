@@ -3,20 +3,19 @@ import * as THREE from 'three';
 import { useStore } from '../../store.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createMedicalMaterials } from '../utils/MedicalMaterials.js';
-import { matchMeshToBone } from '../utils/boneMatcher.js';
 import { GeometryOptimizer } from '../utils/GeometryOptimizer.js';
 import { streamAnatomyModels } from '../utils/anatomyModelStreamer.js';
 import {
   pickAnatomyStructureFromPointer,
   resolveAnatomicalDropPoint,
 } from '../utils/anatomyInteraction.js';
+import {
+  syncAnatomyMeshVisualStates,
+  stepAnatomyFrameAnimations,
+} from '../utils/anatomyVisualSync.js';
 import { useAnatomyStore } from '../store.js';
 import { useBioStore } from '../../biology-lab/store.js';
-import { ALL_206_BONES } from '../data/humanSkeletalDatabase.js';
-import {
-  WEIGHT_BEARING_SUBGROUPS,
-  computeGravitationalBoneStress,
-} from '../data/skeletalSubAssemblies.js';
+import { computeGravitationalBoneStress } from '../data/skeletalSubAssemblies.js';
 
 const AnatomyCanvas = () => {
   const containerRef = useRef(null);
@@ -90,92 +89,16 @@ const AnatomyCanvas = () => {
   peeledMeshKeysRef.current = peeledMeshKeys;
 
   const applyMeshVisualStates = useCallback(() => {
-    const materials = materialsRef.current;
-    if (!materials) return;
-    const currentAssembled = assembledBonesRef.current;
-    const currentSelectedBone = selectedBoneIdRef.current;
-    const currentSelectedStruct = selectedStructureRef.current;
-    const xraySet = new Set(xrayMeshKeysRef.current);
-    const peeledSet = new Set(peeledMeshKeysRef.current);
-
-    // 1. Update Skeletal Bone Materials + X-Ray / Peel State
-    skeletalMeshesRef.current.forEach((mesh) => {
-      const key = mesh.userData.meshKey || mesh.name;
-      if (peeledSet.has(key)) {
-        mesh.visible = false;
-        return;
-      }
-      if (!mesh.userData.hiddenCartilage) {
-        mesh.visible = true;
-      }
-
-      const boneId = mesh.userData.boneId;
-      const matchedBone = boneId ? ALL_206_BONES.find(b => b.id === boneId) : matchMeshToBone(mesh.name);
-      const isAssembled = matchedBone ? currentAssembled.includes(matchedBone.id) : (currentAssembled.length > 50);
-      const isSelected =
-        (matchedBone && matchedBone.id === currentSelectedBone) ||
-        (currentSelectedStruct && currentSelectedStruct.meshKey === key);
-
-      if (xraySet.has(key)) {
-        mesh.material = materials.ghostBone;
-      } else if (isSelected) {
-        mesh.material = materials.boneSelected;
-      } else if (isAssembled) {
-        if (
-          stressRef.current?.isOverloaded &&
-          matchedBone &&
-          WEIGHT_BEARING_SUBGROUPS.has(matchedBone.subgroup)
-        ) {
-          if (!materials.boneOverload) {
-            materials.boneOverload = new THREE.MeshStandardMaterial({
-              color: 0xf97316,
-              emissive: 0xdc2626,
-              emissiveIntensity: 0.65,
-              roughness: 0.35,
-              metalness: 0.1,
-            });
-          }
-          mesh.material = materials.boneOverload;
-        } else {
-          mesh.material = materials.corticalBone;
-        }
-      } else {
-        mesh.material = materials.ghostBone;
-      }
-    });
-
-    // 2. Update Non-Skeletal HD Structures (Organs, Heart/Vessels, Brain/Nerves, Muscles, Ligaments)
-    allInteractiveMeshesRef.current.forEach((mesh) => {
-      if (mesh.userData.isBoneMesh) return;
-      const key = mesh.userData.meshKey || mesh.name;
-
-      if (peeledSet.has(key)) {
-        mesh.visible = false;
-        return;
-      }
-      mesh.visible = true;
-
-      const baseMat = mesh.userData.baseMaterial;
-      if (!baseMat) return;
-
-      const isSelected = currentSelectedStruct && currentSelectedStruct.meshKey === key;
-      const isXRay = xraySet.has(key);
-
-      if (isSelected) {
-        mesh.material = materials.boneSelected;
-      } else if (isXRay) {
-        if (!mesh.userData.xrayMaterial) {
-          const xm = baseMat.clone();
-          xm.transparent = true;
-          xm.opacity = 0.2;
-          xm.depthWrite = false;
-          xm.side = THREE.DoubleSide;
-          mesh.userData.xrayMaterial = xm;
-        }
-        mesh.material = mesh.userData.xrayMaterial;
-      } else {
-        mesh.material = baseMat;
-      }
+    syncAnatomyMeshVisualStates({
+      materials: materialsRef.current,
+      skeletalMeshes: skeletalMeshesRef.current,
+      allInteractiveMeshes: allInteractiveMeshesRef.current,
+      assembledBones: assembledBonesRef.current,
+      selectedBoneId: selectedBoneIdRef.current,
+      selectedStructure: selectedStructureRef.current,
+      xrayMeshKeys: xrayMeshKeysRef.current,
+      peeledMeshKeys: peeledMeshKeysRef.current,
+      isOverloaded: Boolean(stressRef.current?.isOverloaded),
     });
   }, []);
 
@@ -354,40 +277,15 @@ const AnatomyCanvas = () => {
       controls.target.lerp(cameraTargetRef.current, 0.08);
       controls.update();
 
-      if (hdHeartNodesRef.current && hdHeartNodesRef.current.length > 0) {
-        const bpm = heartRateRef.current > 0 ? heartRateRef.current : 60;
-        const freq = (bpm / 60) * Math.PI * 2;
-        const pulse = Math.sin(time * 0.001 * freq);
-        const systole = Math.max(0, pulse);
-        const s = 1.0 + systole * 0.055;
-        const cx = 0.018;
-        const cy = 1.285;
-        const cz = 0.035;
-        hdHeartNodesRef.current.forEach((node) => {
-          const rp = node.userData.restPos || { x: 0, y: 0, z: 0 };
-          node.scale.set(s, s, s);
-          node.position.set(
-            rp.x + (1 - s) * cx,
-            rp.y + (1 - s) * cy,
-            rp.z + (1 - s) * cz
-          );
-        });
-      }
-
-      if (synPointsRef.current) {
-        synPointsRef.current.rotation.y += delta * 0.15;
-      }
-
-      if (shockwaveMeshRef.current && shockwaveMeshRef.current.visible) {
-        shockwaveTimeRef.current += delta;
-        const t = shockwaveTimeRef.current;
-        const currentScale = 1.0 + t * 3.5;
-        shockwaveMeshRef.current.scale.set(currentScale, currentScale, currentScale);
-        shockwaveMeshRef.current.material.opacity = Math.max(0, 0.85 - t * 2.1);
-        if (t > 0.42) {
-          shockwaveMeshRef.current.visible = false;
-        }
-      }
+      stepAnatomyFrameAnimations({
+        delta,
+        time,
+        hdHeartNodes: hdHeartNodesRef.current,
+        heartRate: heartRateRef.current,
+        synPoints: synPointsRef.current,
+        shockwaveMesh: shockwaveMeshRef.current,
+        shockwaveTimeRef,
+      });
 
       renderer.render(scene, camera);
       animationFrameRef.current = requestAnimationFrame(animate);

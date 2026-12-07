@@ -105,7 +105,6 @@ export const useChemistryStore = create(
 
         const outId = order.compoundId;
         try {
-          useInventory.getState().addResource('compounds', outId, 2);
           syncSynthesisUtil(outId, 2);
         } catch (e) {}
 
@@ -399,14 +398,34 @@ export const useChemistryStore = create(
           (globalInv.compounds?.[chemicalId] || 0);
         const available = localAvailable + globalAvailable;
         
-        if (state.gameMode !== 'sandbox' && !useStore.getState().isSandboxMode && available < 1) { // Check existence, not quantity
-             get().setMessage(`Not unlocked in Local Store or Universal Ledger! Forge or import first.`);
-             return;
+        if (state.gameMode !== 'sandbox' && !useStore.getState().isSandboxMode) {
+          if (available < 1) {
+            get().setMessage(`Not unlocked in Local Store or Universal Ledger! Forge or import first.`);
+            return;
+          }
+          // Respect Universal Ledger conservation policy ('strict' depletes stock; 'standard'/'blueprint' act as unlock-tree)
+          if (globalInv.ledgerMode === 'strict') {
+            const hasEl = (globalInv.elements?.[chemicalId] || 0) >= amount;
+            const hasComp = (globalInv.compounds?.[chemicalId] || 0) >= amount;
+            if (hasEl) {
+              globalInv.consumeResource('elements', chemicalId, amount);
+            } else if (hasComp) {
+              globalInv.consumeResource('compounds', chemicalId, amount);
+            } else if (localAvailable >= amount) {
+              set((s) => ({
+                localInventory: {
+                  ...s.localInventory,
+                  [chemicalId]: Math.max(0, (s.localInventory[chemicalId] || 0) - amount),
+                },
+              }));
+            } else {
+              get().setMessage(`Insufficient stock for Strict Mass Conservation (${chemicalId}).`);
+              return;
+            }
+          }
         }
 
         audioSystem.playOneShot(SFX.POUR);
-        
-        // We do NOT deduct from local inventory anymore (Infinite Supply once imported)
 
         set((state) => {
           const vessel = state.vessels[vesselId];

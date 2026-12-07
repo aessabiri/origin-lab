@@ -9,38 +9,45 @@ const FOOD_VALUE = 20;
 const BASE_PHOTOSYNTHESIS = 0.8;
 
 export const useBioSimulation = () => {
-  const {
-    isRunning,
-    agents,
-    soup,
-    foodItems,
-    toxins,
-    worldSize,
-    setAgents,
-    setFoodItems,
-    updateSoup
-  } = useBioStore();
+  const isRunning = useBioStore((s) => s.isRunning);
+  const agents = useBioStore((s) => s.agents);
+  const soup = useBioStore((s) => s.soup);
+  const foodItems = useBioStore((s) => s.foodItems);
+  const toxins = useBioStore((s) => s.toxins);
+  const worldSize = useBioStore((s) => s.worldSize);
+  const colonyNonce = useBioStore((s) => s.colonyNonce || 0);
+  const setAgents = useBioStore((s) => s.setAgents);
+  const setFoodItems = useBioStore((s) => s.setFoodItems);
+  const updateSoup = useBioStore((s) => s.updateSoup);
 
   const lastFrameTime = useRef(0);
   const lastStoreUpdate = useRef(0);
   const foodSpawnTimer = useRef(0);
   const pendingSoupConsumedRef = useRef(0);
+  const soupRef = useRef(soup);
+  const toxinsRef = useRef(toxins);
+  const worldSizeRef = useRef(worldSize);
+  soupRef.current = soup;
+  toxinsRef.current = toxins;
+  worldSizeRef.current = worldSize;
   
   const agentsRef = useRef([]);
   const foodRef = useRef([]);
   const hasInitialized = useRef(false);
+  const syncedNonceRef = useRef(-1);
 
   // Spatial Hashes for O(N) collision detection
   const agentHash = useRef(new SpatialHash(40)); // Cell size 40
   const foodHash = useRef(new SpatialHash(40));
 
   useEffect(() => {
-    if (!isRunning || !hasInitialized.current) {
-      agentsRef.current = agents.map(a => ({...a}));
-      foodRef.current = foodItems.map(f => ({...f, eaten: false}));
+    if (!isRunning || !hasInitialized.current || colonyNonce !== syncedNonceRef.current) {
+      agentsRef.current = (agents || []).map(a => ({...a}));
+      foodRef.current = (foodItems || []).map(f => ({...f, eaten: false}));
       hasInitialized.current = true;
+      syncedNonceRef.current = colonyNonce;
     }
-  }, [agents, foodItems, isRunning]);
+  }, [agents, foodItems, isRunning, colonyNonce]);
 
   useEffect(() => {
     let animationFrameId;
@@ -330,7 +337,8 @@ export const useBioSimulation = () => {
           setFoodItems([...currentFood]);
           
           if (pendingSoupConsumedRef.current > 0) {
-            updateSoup({ glucose: Math.max(0, soup.glucose - pendingSoupConsumedRef.current) });
+            const currentSoup = soupRef.current || { glucose: 0 };
+            updateSoup({ glucose: Math.max(0, (currentSoup.glucose || 0) - pendingSoupConsumedRef.current) });
             pendingSoupConsumedRef.current = 0;
           }
         }
@@ -341,5 +349,5 @@ export const useBioSimulation = () => {
 
     animationFrameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [isRunning, agents, foodItems, toxins, soup, worldSize, setAgents, setFoodItems, updateSoup]);
+  }, [isRunning, setAgents, setFoodItems, updateSoup]);
 };
