@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Stage } from '../Stage';
 import { TextureUtils } from '../TextureUtils';
 import { MemoryUtils } from '../MemoryUtils';
+import { WebGPUParticleCompute, type ComputeBackendType } from '../compute/WebGPUParticleCompute';
 import {
   AbstractVoidVertexShader,
   AbstractVoidFragmentShader,
@@ -86,6 +87,8 @@ export class BigBangStage extends Stage {
   private isPointerHolding = false;
   private arkNotified = false;
   private particleCount = 36000;
+  private webgpuCompute: WebGPUParticleCompute | null = null;
+  private computeBackend: ComputeBackendType = 'webgl2-glsl';
 
   public onArkEmergenceReady: (() => void) | null = null;
 
@@ -347,6 +350,16 @@ export class BigBangStage extends Stage {
     geometry.setAttribute('size', new THREE.BufferAttribute(sizeArr, 1));
     geometry.setAttribute('velocity', new THREE.BufferAttribute(velArr, 3));
     geometry.setAttribute('colorSeed', new THREE.BufferAttribute(colorSeedArr, 1));
+
+    if (WebGPUParticleCompute.isSupported()) {
+      const compute = new WebGPUParticleCompute();
+      this.webgpuCompute = compute;
+      compute.init('bigbang_jets', posArr, velArr).then((ok) => {
+        if (ok && this.webgpuCompute === compute) {
+          this.computeBackend = 'webgpu-compute';
+        }
+      });
+    }
 
     this.particles = this.register(
       new THREE.Points(
@@ -802,6 +815,9 @@ export class BigBangStage extends Stage {
   }
 
   destroy() {
+    this.webgpuCompute?.dispose();
+    this.webgpuCompute = null;
+    this.computeBackend = 'webgl2-glsl';
     window.removeEventListener('mousemove', this.onMouseMove);
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);

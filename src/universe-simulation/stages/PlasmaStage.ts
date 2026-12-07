@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Stage } from '../Stage';
 import { TextureUtils } from '../TextureUtils';
+import { WebGPUParticleCompute, type ComputeBackendType } from '../compute/WebGPUParticleCompute';
 import {
   PlasmaSkyVertexShader,
   PlasmaSkyFragmentShader,
@@ -36,6 +37,8 @@ export class PlasmaStage extends Stage {
   private hadronNodes: HadronTriad[] = [];
   private particleCount = 32000;
   private timeUniform = { value: 0 };
+  private webgpuCompute: WebGPUParticleCompute | null = null;
+  private computeBackend: ComputeBackendType = 'webgl2-glsl';
 
   constructor(
     scene: THREE.Scene,
@@ -175,6 +178,16 @@ export class PlasmaStage extends Stage {
     );
     this.scene.add(this.particles);
 
+    if (WebGPUParticleCompute.isSupported()) {
+      const compute = new WebGPUParticleCompute();
+      this.webgpuCompute = compute;
+      compute.init('plasma_mhd', positions, seeds).then((ok) => {
+        if (ok && this.webgpuCompute === compute) {
+          this.computeBackend = 'webgpu-compute';
+        }
+      });
+    }
+
     // 4. 12 Volumetric QCD Hadronization & Confinement Nodes (RGB Triads binding into Hadrons)
     const quarkColors = [0xff2a6d, 0x05d5aa, 0x00b4ff];
     const quarkGeo = new THREE.SphereGeometry(0.28, 12, 12);
@@ -262,15 +275,26 @@ export class PlasmaStage extends Stage {
       temp: '10^12 K -> 3,000 K',
       atmo: 'QCD Superfluid & Hadronization',
       o2: '0%',
-      status: 'RGB Quarks Binding into Hadrons'
+      status: 'RGB Quarks Binding into Hadrons',
+      computeBackend: this.computeBackend,
     };
   }
 
-  update(time: number, _delta: number, _renderer: THREE.WebGLRenderer) {
+  update(time: number, delta: number, _renderer: THREE.WebGLRenderer) {
     const t = time * 0.001;
     this.timeUniform.value = t;
     this.acousticDomeUniforms.time.value = t;
     this.acousticDomeUniforms.pulse.value = 0.35 + 0.3 * Math.sin(t * 1.8);
+
+    if (this.webgpuCompute && this.computeBackend === 'webgpu-compute' && this.particles) {
+      const posAttr = this.particles.geometry.getAttribute('position') as THREE.BufferAttribute;
+      this.webgpuCompute.dispatchStep(t, delta, (updated) => {
+        if (posAttr && posAttr.array.length === updated.length) {
+          (posAttr.array as Float32Array).set(updated);
+          posAttr.needsUpdate = true;
+        }
+      });
+    }
 
     if (this.coreGroup) {
       const s = 1.0 + Math.sin(t * 1.8) * 0.08;
@@ -300,6 +324,9 @@ export class PlasmaStage extends Stage {
   }
 
   destroy() {
+    this.webgpuCompute?.dispose();
+    this.webgpuCompute = null;
+    this.computeBackend = 'webgl2-glsl';
     this.hadronNodes = [];
     this.coreGroup = null;
     super.destroy();

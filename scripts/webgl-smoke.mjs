@@ -199,6 +199,94 @@ async function runSmoke() {
       }
     }
 
+    // 4. Cosmic Epoch GPU Frame-Time & Shader Sweep (BIG_BANG, PLASMA, STELLAR_DAWN) + Deck 7 WebGL Modules
+    await sendCdp('Emulation.setDeviceMetricsOverride', {
+      width: 1280,
+      height: 720,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
+    await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `window.__ORIGIN_STORE__?.getState?.()?.setCurrentView?.('universe')`,
+    });
+    await new Promise((r) => setTimeout(r, 450));
+
+    const rendererRes = await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const c = document.createElement('canvas');
+        const gl = c.getContext('webgl2') || c.getContext('webgl');
+        if (!gl) return 'none';
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
+      })()`,
+    });
+    const gpuRenderer = rendererRes?.result?.value || 'unknown';
+    const isSoftwareRenderer = /SwiftShader|llvmpipe|Software|Basic Render/i.test(gpuRenderer);
+    const frameBudgetMs = isSoftwareRenderer ? 250 : 18.2;
+
+    const epochTelemetry = [];
+    for (const ep of [
+      { id: 0, label: 'BIG_BANG' },
+      { id: 1, label: 'PLASMA' },
+      { id: 2, label: 'STELLAR_DAWN' },
+    ]) {
+      await sendCdp('Runtime.evaluate', {
+        returnByValue: true,
+        expression: `window.__ORIGIN_SIM_MANAGER__?.setEpoch?.(${ep.id})`,
+      });
+      await new Promise((r) => setTimeout(r, 320));
+      const frameRes = await sendCdp('Runtime.evaluate', {
+        awaitPromise: true,
+        returnByValue: true,
+        expression: `new Promise((resolve) => {
+          const deltas = [];
+          let last = performance.now();
+          let count = 0;
+          function step(now) {
+            const dt = now - last;
+            last = now;
+            if (count > 0) deltas.push(dt);
+            count++;
+            if (count >= 12) {
+              deltas.sort((a, b) => a - b);
+              const avg = deltas.reduce((s, v) => s + v, 0) / Math.max(1, deltas.length);
+              const p95 = deltas[Math.min(deltas.length - 1, Math.floor(deltas.length * 0.95))] || avg;
+              const simState = window.__ORIGIN_SIM_MANAGER__?.getSimulationState?.() || {};
+              resolve({
+                avgFrameMs: Number(avg.toFixed(2)),
+                p95FrameMs: Number(p95.toFixed(2)),
+                computeBackend: simState.computeBackend || 'webgl2-glsl',
+              });
+            } else {
+              requestAnimationFrame(step);
+            }
+          }
+          requestAnimationFrame(step);
+        })`,
+      });
+      const stats = frameRes?.result?.value || { avgFrameMs: 0, p95FrameMs: 0, computeBackend: 'webgl2-glsl' };
+      epochTelemetry.push({ epoch: ep.label, ...stats });
+      if (stats.avgFrameMs > frameBudgetMs) {
+        throw new Error(
+          `Frame budget exceeded on ${ep.label} (${gpuRenderer}): ${stats.avgFrameMs} ms > ${frameBudgetMs} ms`
+        );
+      }
+    }
+
+    // Exercise Deck 7 SDK WebGL & Worker-Sandboxed Modules
+    const moduleViews = ['module:cmos-alu-lab', 'module:starship-cpu-lab'];
+    for (const mView of moduleViews) {
+      await sendCdp('Runtime.evaluate', {
+        returnByValue: true,
+        expression: `window.__ORIGIN_STORE__?.getState?.()?.setCurrentView?.(${JSON.stringify(mView)})`,
+      });
+      await new Promise((r) => setTimeout(r, 380));
+      visited.push(`1280x720-laptop:${mView}`);
+    }
+
     const evalRes = await sendCdp('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
@@ -214,6 +302,9 @@ async function runSmoke() {
           visitedCount: ${visited.length},
           viewportsTested: ${viewports.length},
           maxOverflowPx: ${maxOverflowPx},
+          gpuRenderer: ${JSON.stringify(gpuRenderer)},
+          frameBudgetMs: ${frameBudgetMs},
+          epochTelemetry: ${JSON.stringify(epochTelemetry)},
         };
       })()`,
     });

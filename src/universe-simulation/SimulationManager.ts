@@ -49,6 +49,8 @@ export class SimulationManager {
   private isPaused: boolean = false;
   private simTime: number = 0;
   private lastTime: number = 0;
+  private frameTimesMs: number[] = [];
+  private avgFrameMs: number = 16.6;
   private animationFrameId: number | null = null;
   private isDisposed: boolean = false;
   private resizeListener: (() => void) | null = null;
@@ -116,6 +118,9 @@ export class SimulationManager {
       this.renderer.toneMapping = THREE.ReinhardToneMapping;
       this.epoch = initialEpoch;
       this.setEpoch(initialEpoch);
+      if (typeof window !== 'undefined') {
+        (window as any).__ORIGIN_SIM_MANAGER__ = this;
+      }
     } catch (e) {
       console.error(e);
     }
@@ -484,8 +489,16 @@ export class SimulationManager {
   public animate = (time: number) => {
     if (this.isDisposed) return;
     if (this.lastTime === 0) this.lastTime = time;
-    const realDelta = (time - this.lastTime) * 0.001;
+    const realDeltaMs = Math.max(0, time - this.lastTime);
+    const realDelta = realDeltaMs * 0.001;
     this.lastTime = time;
+    if (realDeltaMs > 0 && realDeltaMs < 2000) {
+      this.frameTimesMs.push(realDeltaMs);
+      if (this.frameTimesMs.length > 30) this.frameTimesMs.shift();
+      this.avgFrameMs = Number(
+        (this.frameTimesMs.reduce((a, b) => a + b, 0) / this.frameTimesMs.length).toFixed(2)
+      );
+    }
     const simDelta = this.isPaused ? 0 : realDelta * this.timeScale;
     this.simTime += simDelta;
 
@@ -529,7 +542,14 @@ export class SimulationManager {
   }
 
   public getSimulationState() {
-    return { paused: this.isPaused, speed: this.timeScale, time: this.simTime };
+    const metrics = this.getGranularMetrics();
+    return {
+      paused: this.isPaused,
+      speed: this.timeScale,
+      time: this.simTime,
+      avgFrameMs: this.avgFrameMs,
+      computeBackend: metrics?.computeBackend || 'webgl2-glsl',
+    };
   }
 
   public getGranularMetrics() {
@@ -558,6 +578,9 @@ export class SimulationManager {
   }
 
   public dispose() {
+    if (typeof window !== 'undefined' && (window as any).__ORIGIN_SIM_MANAGER__ === this) {
+      delete (window as any).__ORIGIN_SIM_MANAGER__;
+    }
     this.audio?.dispose();
     this.isDisposed = true;
     if (this.animationFrameId !== null) {
