@@ -1,6 +1,6 @@
 # Origin Lab — Comprehensive Scientific Accuracy & Full-Project Audit Report
 
-**Audit Date:** December 3, 2026 · **Branch:** `argon` · **Verified Baseline:** `47/47` Vitest suites, `vite build` (`< 220 KiB` entry budget), 6-Lab Headless Chromium WebGL Smoke Gate (`0` uncaught / `0` shader errors), `0` runtime `CC-BY-NC` meshes.
+**Audit Date:** December 7, 2026 · **Branch:** `argon` · **Verified Baseline:** `50/50` Vitest suites, `vite build` (`< 220 KiB` entry budget), 12-Sweep Headless Chromium WebGL Smoke Gate (`0` uncaught / `0` shader errors / `0` overflow), `0` runtime `CC-BY-NC` meshes.
 
 > **Note:** This report is intentionally **unvarnished and candid**. Its goal is not to flatter the project, but to document the exact technical, scientific, pedagogical, and strategic state of Origin Lab—tracking both the **P0 "Professor-Proof" scientific accuracy fixes now resolved** and the remaining P1–P4 architectural and pedagogical upgrades.
 
@@ -10,16 +10,16 @@
 
 | Facet | Grade | Honest One-Line Assessment |
 | :--- | :---: | :--- |
-| **Cosmology & 3D Starship Cockpit** | **A** | Visually extraordinary raw Three.js + GLSL craft; narration ("eight planets"), Venus `177.4°` retrograde tilt, and BBN vs. stellar clock gating are now astrophysically aligned. |
-| **Particle, Nuclear & Quantum Physics** | **A-** | Complete 118-element IUPAC Periodic Table with Bohr/Aufbau icons, quark recipes, decay chains, `⁵⁶Ni → ⁵⁶Fe`, `A = 63` s-process `⁶³Cu`, lepton-flavor conservation, LHC Higgs branching, and `Lr` `7p¹` relativistic ground state. |
-| **Prebiotic & Semiconductor Chemistry** | **B+** | Rich reaction catalog, live Universal Ledger sync, and atom-balanced stoichiometry (`Si + O₂`, conserved `H₂SO₄` electrorefining, `Citric Acid + NH₃ → Glu + CO₂ + H₂O`, `2'-OH` DNA reduction); kinetics remain threshold-based rather than Arrhenius/equilibrium. |
-| **Molecular Biology & Organogenesis** | **A-** | Genuine EMBL-EBI AlphaFold DB v6 coordinates now 100% UniProt-aligned (`AF-P68871-F1` `HBB` for `HbS` Glu6Val, `AF-Q15858-F1` `SCN9A` for `NaV1.7`, monomeric preprocollagen note on `AF-P02452-F1`); 2D Darwinian engine (`useBioSimulation.js`) remains unmounted in UI. |
-| **Human Osteology & Biomechanics** | **A-** | Clinical LUMC 206-bone CT mesh + 8 sub-assemblies + MIT procedural kidneys (`0` `CC-BY-NC` meshes) + accurate chronic trabecular vs. `+Gz` G-LOC framing; cardiopulmonary physiology still uses linear blends rather than Hill/Frank-Starling curves. |
-| **Planetary Evolution & Evo-Devo** | **B-** | Strong geological arc & genome-cushioned catastrophes, but `evolveStep` is still a deterministic *scala naturae* ladder toward *Homo sapiens* rather than branching Darwinian niche contingency. |
-| **Engineering SDK & Modularity** | **A-** | Clean typed `createModuleBridge()` + namespaced artifacts; Phase 1 still executes modules on the main React thread (no untrusted Worker/iframe sandbox yet). |
-| **Software Engineering & Performance** | **A** | `-61%` entry bundle cut (`~181 KiB`), debounced persistence, shared Draco/GLB cache, `0` AudioContext leaks, 63 unused R3F packages pruned, and 6-lab Headless Chromium WebGL CI gate. |
-| **Game Design, Economy & UX** | **B** | Huge improvement after Sprint A–C cleanup & Periodic Table icon/inspector overhaul, but the split economy (`consumeResource` infinite-once-unlocked vs. `executeTransaction` depleting) still needs unification. |
-| **IP Hygiene & Academic Funding Readiness** | **A** | `0` runtime `CC-BY-NC` meshes + verified `CREDITS.md` / `CreditsModal` + all P0 professor-facing scientific catches resolved. |
+| **Cosmology & 3D Starship Cockpit** | **A** | Visually extraordinary raw Three.js + GLSL craft; Rayleigh/Mie/Aurora/Night-Lights shaders, NASA Bennu asteroid specimen, single Moon, Venus `177.4°` retrograde tilt, and BBN vs. stellar clock gating. |
+| **Particle, Nuclear & Quantum Physics** | **A** | Complete 118-element IUPAC Periodic Table with Bohr/Aufbau icons, NIST ASD `380–750 nm` optical spectra, nucleon-conserving `²⁸Si + ⁴He → ³¹P + ¹H`, `⁵⁶Ni → ⁵⁶Fe`, `⁶³Cu`, lepton-flavor conservation, LHC Higgs branching, and `Lr` `7p¹` relativistic ground state. |
+| **Prebiotic & Semiconductor Chemistry** | **A-** | Atom-balanced stoichiometry + exponential Arrhenius $k(T)$, `-35%` catalyst barrier reduction, Gibbs $\Delta G / K_{\text{eq}}$ reversible equilibria, 18 PubChem 3D MMFF94s conformers, Fume Hood & fractional distillation controls. |
+| **Molecular Biology & Organogenesis** | **A** | Genuine EMBL-EBI AlphaFold DB v6 coordinates (`AF-P68871-F1` `HBB`, `AF-Q15858-F1` `SCN9A`, `AF-P02452-F1` Collagen I) + mounted `DarwinianPetriDish` microbial evolution engine + real `THREE.Plane` Haversian cross-section. |
+| **Human Osteology & Biomechanics** | **A** | Clinical LUMC 206-bone CT mesh + NIH HuBMAP HRA v1.2 clinical 3D kidneys (`CC-BY 4.0`, MIT fallback) + nonlinear Hill ($n \approx 2.7$) & Frank-Starling cardiopulmonary physiology + standing `1.75 m` 23-subgroup drag-snap. |
+| **Planetary Evolution & Evo-Devo** | **A-** | Anoxic Archean start (`O₂: 0.15%, CO₂: 2.5%`), Snowball ice-albedo + volcanic `CO₂` thaw hysteresis, K-Pg branching Sauropsida/Synapsida niche contingency, and `1x/10x/25x` geological warp controls. |
+| **Engineering SDK & Modularity** | **A** | Typed Bridge SDK v1.1 (`getPolicy`, atomic `consumeBatch`, auto-disposed `subscribe`), blueprint prerequisite support, and flagship 7th module `cmos-alu-lab` (3D MOSFET die + 80T 4-bit Starship ALU). |
+| **Software Engineering & Performance** | **A** | `-61%` entry bundle cut (`< 220 KiB`), debounced persistence across 8 stores, complete Time-Capsule & Reset Triad, shared Draco/GLB cache, `0` AudioContext leaks, 63 unused R3F packages pruned, and 12-sweep WebGL CI gate. |
+| **Game Design, Economy & UX** | **A-** | Unified `ledgerMode` (`standard` / `strict` / `blueprint`) with atomic Campaign/Sandbox mode sync, zero sandbox leaks, and responsive desktop + mobile ergonomics. |
+| **IP Hygiene & Academic Funding Readiness** | **A** | `0` runtime `CC-BY-NC` meshes + verified `CREDITS.md` / `CreditsModal` attributing LUMC, NIH HuBMAP (`CC-BY 4.0`), NASA (`Public Domain`), EMBL-EBI AlphaFold (`CC-BY 4.0`), PubChem (`CC0`), and NIST ASD. |
 
 ---
 
@@ -89,7 +89,7 @@
 ---
 
 ### 1.6 Scale 6 & 7 — Planetary Biosphere & Engineering SDK
-*Files audited:* [planetaryStore.js](../src/store/planetaryStore.js), [createModuleBridge.ts](../src/core/bridge/createModuleBridge.ts), [SiliconLogicBench.jsx](../src/modules/_template/SiliconLogicBench.jsx).
+*Files audited:* [planetaryStore.js](../src/store/planetaryStore.js), [createModuleBridge.ts](../src/core/bridge/createModuleBridge.ts), [_template/index.tsx](../src/modules/_template/index.tsx), [cmos-alu-lab/index.tsx](../src/modules/cmos-alu-lab/index.tsx).
 
 * **Remaining Opportunities (P2 & SDK Phase 2):**
   * [planetaryStore.js](../src/store/planetaryStore.js) unlocks clades deterministically by `biomass` + `O₂` (*scala naturae*) rather than branching evolutionary contingency (e.g. K-Pg asteroid opening mammalian niches) and lacks carbonate-silicate weathering / ice-albedo hysteresis.

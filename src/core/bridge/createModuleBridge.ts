@@ -8,7 +8,9 @@ import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 import { useModuleSaveStore } from './moduleSaveStore';
 import { validateModuleManifest } from './moduleRegistry';
 import type {
+  LedgerBatchItem,
   LedgerCategory,
+  LedgerPolicy,
   ModuleBridge,
   OriginModuleManifest,
   SimulationMode,
@@ -55,6 +57,12 @@ export function createModuleBridge<TSave extends Record<string, unknown> = Recor
     },
 
     ledger: {
+      getPolicy: (): LedgerPolicy => {
+        const mode = (useInventory.getState() as Record<string, any>).ledgerMode;
+        if (mode === 'strict' || mode === 'blueprint') return mode;
+        return 'standard';
+      },
+
       getCount: (category: LedgerCategory, type: string): number => {
         const state = useInventory.getState() as Record<string, any>;
         return Number(state[category]?.[type] || 0);
@@ -75,6 +83,30 @@ export function createModuleBridge<TSave extends Record<string, unknown> = Recor
         return Boolean(
           useInventory.getState().executeTransaction([{ category, type, amount }], [])
         );
+      },
+
+      consumeBatch: (inputs: LedgerBatchItem[]): boolean => {
+        if (disposed || !Array.isArray(inputs) || inputs.length === 0) return false;
+        const validInputs = inputs.filter(
+          (item) => item && item.category && item.type && Number(item.amount) > 0
+        );
+        if (validInputs.length !== inputs.length) return false;
+        if (getActiveSimulationMode() === 'science_sandbox') {
+          return true;
+        }
+        return Boolean(useInventory.getState().executeTransaction(validInputs, []));
+      },
+
+      subscribe: (listener: () => void) => {
+        if (disposed || typeof listener !== 'function') return () => {};
+        const unsub = useInventory.subscribe(() => {
+          if (!disposed) listener();
+        });
+        cleanupFns.add(unsub);
+        return () => {
+          unsub();
+          cleanupFns.delete(unsub);
+        };
       },
 
       emitArtifact: (

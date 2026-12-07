@@ -32,10 +32,14 @@ jobs:
       - name: Enforce < 220 kB entry chunk budget
         run: node scripts/check-bundle-budget.mjs
 
-      - name: Install Chromium for Headless WebGL Smoke Gate
+      - name: Ensure Chromium is available for Headless WebGL Smoke Gate
         run: |
-          sudo apt-get update
-          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
+          if command -v google-chrome >/dev/null 2>&1 || command -v google-chrome-stable >/dev/null 2>&1 || command -v chromium >/dev/null 2>&1 || command -v chromium-browser >/dev/null 2>&1; then
+            echo "Browser already installed — skipping apt-get install."
+          else
+            sudo apt-get update
+            sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
+          fi
 
       - name: Run Headless Chromium WebGL & Console Smoke Check
         run: CI=true node scripts/webgl-smoke.mjs

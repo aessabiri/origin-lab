@@ -18,5 +18,5 @@ In the **Origin Lab Demiurge Architecture**, the Biology Lab acts as the **Genom
 * **5-Stop Bio-Assembly Studios (`src/biology-lab/components/assembly/`):**
   - Stop 1–5 unified drag-and-drop workflow spanning `ProteinSynthesisStudio.jsx` (live Central Dogma codon stepper + Ramachandran purity), `StageBioreactorStudio.jsx`, `BoneOssificationStudio.jsx`, and `OrganIncubatorChamber.jsx`.
 * **Molecular 3D & Impostor Rendering:** `src/biology-lab/utils/molecularImpostorEngine.js` (Cryo-EM SSS & Goodsell Ink shaders) and `src/biology-lab/utils/organelle3DFactory.js` (`InstancedMesh` B-DNA double helix).
-* **3D Protein Folder:** `src/biology-lab/components/ProteinFolder.jsx` (Raw Three.js WebGL viewport with Catmull-Rom ribbons and Ramachandran dihedral metrics).
+* **3D Protein Synthesis & Darwinian Simulation:** `src/biology-lab/components/assembly/ProteinSynthesisStudio.jsx` (EMBL-EBI AlphaFold DB v6 structures, live codon point-mutation physics, and Ramachandran $(\phi,\psi)$ purity) and `src/biology-lab/components/assembly/DarwinianPetriDish.jsx` (interactive 2D microbial predator-prey, metabolism, and mitosis engine).
 * **Genetic & Biophysics Engines:** `src/biology-lab/utils/geneticCode.js` (64-codon translation) and `src/biology-lab/utils/biophysicsFolding.js` ($\Delta G$ calculation and secondary structure prediction).

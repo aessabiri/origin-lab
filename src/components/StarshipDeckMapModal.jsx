@@ -6,6 +6,7 @@ import { useInventory } from '../store/inventory.js';
 import { useBioStore } from '../biology-lab/store.js';
 import { useAnatomyStore, computeSystemicHomeostasis } from '../anatomy-lab/store.js';
 import { usePlanetaryStore } from '../store/planetaryStore.js';
+import { useProgressionStore } from '../store/progressionStore.js';
 import { STARSHIP_DECKS, computeNextStarshipObjective } from '../constants/starshipDecks.js';
 import { getRegisteredModules, checkModulePrerequisites } from '../core/bridge/moduleRegistry';
 
@@ -33,7 +34,11 @@ const StarshipDeckMapModal = () => {
   const compiledGenome = useCosmicClockStore((s) => s.compiledGenome);
   const elements = useInventory((s) => s.elements);
   const compounds = useInventory((s) => s.compounds);
+  const artifacts = useInventory((s) => s.artifacts);
+  const quarks = useInventory((s) => s.quarks);
+  const ledgerMode = useInventory((s) => s.ledgerMode);
   const discoveredCount = useInventory((s) => s.discoveredItems?.length || 0);
+  const completedMilestones = useProgressionStore((s) => s.completedMilestones) || [];
 
   const foldedProteins = useBioStore((s) => s.foldedProteins) || [];
   const assembledOrganelles = useBioStore((s) => s.assembledOrganelles) || [];
@@ -391,17 +396,22 @@ const StarshipDeckMapModal = () => {
               </div>
             </div>
             <span className="text-[9px] px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-bold uppercase">
-              SDK Contract v1.0 • Monorepo PR Architecture
+              SDK Contract v1.1 • Monorepo PR Architecture
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {registeredModules.map((mod) => {
               const prereq = checkModulePrerequisites(mod, {
-                inventoryState: { elements, compounds },
+                inventoryState: { elements, compounds, artifacts, quarks, ledgerMode },
+                completedMilestones,
                 simulationMode,
               });
               const isModuleActive = currentView === `module:${mod.id}`;
+              const missingParts = [
+                ...prereq.missingResources.map((r) => `${r.required} ${r.type}`),
+                ...prereq.missingMilestones.map((m) => `Milestone: ${m}`),
+              ];
               return (
                 <div
                   key={mod.id}
@@ -440,7 +450,7 @@ const StarshipDeckMapModal = () => {
                     <span className="text-[9px] text-slate-400 truncate">
                       {prereq.unlocked
                         ? `Outputs: ${mod.outputs.artifacts.join(', ')}`
-                        : `Requires: ${prereq.missingResources.map((r) => `${r.required} ${r.type}`).join(', ')}`}
+                        : `Requires: ${missingParts.join(', ')}`}
                     </span>
                     <button
                       type="button"

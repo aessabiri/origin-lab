@@ -104,7 +104,26 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 - [x] **3D Monolith Modularization:** Split `CockpitSceneBuilder.js` (`2,200 → 1,081` lines via `cockpit/cockpitCanvasHud.js` & `cockpit/cockpitHolograms.js`), `organelle3DFactory.js` (`1,067 → 739` lines via `proceduralOrganModels.js`), and `chamberVisualEffects.js` (`1,047 → 357` lines via `chamberSpecimenModels.js`) with zero export regressions.
 - [x] **Automated CI Gates (`scripts/check-bundle-budget.mjs`, `scripts/webgl-smoke.mjs`, `.github/workflows/ci.yml`):** Enforces `< 220 KiB` entry chunk budget and runs a zero-dependency Headless Chromium WebGL + console-error smoke check on every PR/push.
 
-## 🔵 Phase 8: Next DevOps & Production Engineering Roadmap
+## 🟢 Phase 8: Unified Resource Economy, Darwinian Petri Dish, Cardiopulmonary Physiology & Planetary Contingency (2026-12-03)
+*Status: Completed & Verified ✅*
+- [x] **Unified Ledger Policy (`ledgerMode`):** `standard`, `strict` (hardcore conservation), and `blueprint` policies unified across Particle, Chemistry, Biology, Anatomy, and Community Modules.
+- [x] **Darwinian Petri Dish (`DarwinianPetriDish.jsx`):** Mounted live 2D microbial predator-prey, metabolism, and mitosis simulator into Biology Stop 3 (`Living Cell`).
+- [x] **Hill & Frank-Starling Physiology (`anatomy-lab/store.js`):** Nonlinear sigmoidal Hill `O₂`-hemoglobin dissociation ($n \approx 2.7$) and Frank-Starling cardiac output modeling.
+- [x] **Branching Planetary Contingency (`planetaryStore.js`):** Ice-albedo Snowball hysteresis, K-Pg asteroid contingency shifting Sauropsida/Synapsida niche dominance, and carbonate-silicate climate dynamics.
+
+## 🟢 Phase 9: Responsive Ergonomics & Dual-Viewport Stress Sweeps (2026-12-03)
+*Status: Completed & Verified ✅*
+- [x] **Responsive Shell & Labs:** Zero horizontal overflow across desktop (`1280×720`) and mobile (`390×844`) viewports verified by 12-sweep Headless Chromium WebGL smoke tests.
+
+## 🟢 Phase 10: Stabilization, Arrhenius Kinetics, Open-Science 3D Assets & Bridge SDK v1.1 (2026-12-07)
+*Status: Completed & Verified ✅ (50/50 test suites, < 220 KiB entry budget, 12/12 WebGL sweeps)*
+- [x] **P0 Stabilization & State Triad:** Decompressed `AnatomyCanvas.jsx` (`496/600` lines), aligned standing `1.75 m` `ANATOMICAL_DROP_ZONES` across all 23 `ALL_206_BONES` subgroups, eliminated `DarwinianPetriDish` colony wipeout race, completed `useAnatomyStore` / `timeCapsule.js` / `storeReset.js` persistence, and closed sandbox/strict economy leaks.
+- [x] **P1 Cosmic, Nuclear, Physiological & Planetary Accuracy:** Removed fictional 2nd moon & fixed `EarthStage` GPU disposal, balanced `²⁸Si + ⁴He → ³¹P + ¹H` + Campaign astrophysical gates, aligned `'alveolar_hypoxia'` Hill `52 mmHg` drop & Collagen I skeletal load, initialized anoxic Archean atmosphere & Snowball volcanic `CO₂` thaw + `1x/10x/25x` warp controls.
+- [x] **P2 Arrhenius Chemistry & Studio Polish:** Implemented exponential Arrhenius $k(T)$, `-35%` catalytic barrier reduction, Gibbs $\Delta G = \Delta H - T\Delta S$ / $K_{\text{eq}}$ reversible equilibria (`Haber`, `Carbonic Acid`, `Ammonium Hydroxide`), interactive Fume Hood toggle, fractional distillation cutoff, and real `THREE.Plane` Haversian cross-section clipping.
+- [x] **Open-Science 3D Assets & Shaders:** Integrated NIH HuBMAP HRA v1.2 clinical 3D kidneys (`CC-BY 4.0`, MIT procedural fallback preserved), NASA OSIRIS-REx Bennu asteroid (`Public Domain`), 18 PubChem 3D MMFF94s conformers (`CC0`, including 24-atom chair `α-D-Glucose` & 37-atom `AMP`), authentic NIST ASD `380–750 nm` emission spectra, and Rayleigh/Mie/Aurora/Night-Lights planetary shaders.
+- [x] **Bridge SDK v1.1 & Flagship 7th Module (`src/modules/cmos-alu-lab/`):** Added `ledger.getPolicy()`, atomic `ledger.consumeBatch()`, auto-disposed `ledger.subscribe()`, `blueprint` prerequisite checks, and shipped the **CMOS Semiconductor & 4-Bit Starship ALU** workbench (raw Three.js 3D MOSFET wafer cross-section + zero-contention PMOS/NMOS gate bench + 80T 4-bit ripple-carry ALU).
+
+## 🔵 Phase 11: Next DevOps & Production Engineering Roadmap
 *Status: Planned 📋*
 - [ ] **GPU Frame-Time & Shader Compilation CI Gate:** Headless Chromium WebGL telemetry harness asserting `0` shader/console errors, bounded `gl_PointSize` / draw calls, and sustained `≥ 55 FPS` / `< 16.6 ms` frame budget across `BIG_BANG` detonation, `PLASMA`, and `STELLAR_DAWN` camera sweeps.
 - [ ] **WebGPU Compute Shader Pipeline & Progressive Fallback:** Migrate particle advection (`PlasmaStage`, `BigBangStage`) to WebGPU compute buffers with automatic WebGL2 GLSL fallback on unsupported GPUs.

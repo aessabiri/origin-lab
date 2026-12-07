@@ -10,7 +10,15 @@ export type ModuleDiscipline =
 
 export type LedgerCategory = 'quarks' | 'elements' | 'compounds' | 'artifacts';
 
+export type LedgerPolicy = 'standard' | 'strict' | 'blueprint';
+
 export type SimulationMode = 'campaign' | 'science_sandbox';
+
+export interface LedgerBatchItem {
+  category: LedgerCategory;
+  type: string;
+  amount: number;
+}
 
 export interface ModuleResourceRequirement {
   category: LedgerCategory;
@@ -55,9 +63,12 @@ export interface ModuleBridge<TSave = Record<string, unknown>> {
     subscribe: (listener: (mode: SimulationMode) => void) => () => void;
   };
   ledger: {
+    getPolicy: () => LedgerPolicy;
     getCount: (category: LedgerCategory, type: string) => number;
     hasUnlocked: (category: LedgerCategory, type: string) => boolean;
     consumeStock: (category: LedgerCategory, type: string, amount?: number) => boolean;
+    consumeBatch: (inputs: LedgerBatchItem[]) => boolean;
+    subscribe: (listener: () => void) => () => void;
     emitArtifact: (
       artifactId: string,
       amount?: number,

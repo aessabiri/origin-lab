@@ -76,36 +76,26 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-07 18:36 CET`
-- **Active Branch & Git State:** `argon` — Wave 1 P0 stabilization verified & committed (`9` commits ahead of `origin/argon`, `187` ahead of `main`).
+- **Last Updated:** `2026-12-07 18:50 CET`
+- **Active Branch & Git State:** `argon` — All Phase 10 Waves 0–5 verified & committed locally (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
 - **Verified Health Baseline:**
-  - **Vitest:** `49/49` suites, `253/253` tests passing
-  - **Entry Chunk:** `185.12 kB < 220 kB`
-  - **WebGL Smoke:** `12/12` lab sweeps (`1280×720` & `1024×768`), `0` overflow, `0` shader/runtime errors
-  - **Guarded Line Headroom:** `AnatomyCanvas.jsx` **496/600**, `PlanetaryView.jsx` 297/310, `CockpitSceneBuilder.js` 1081/1100, `organelle3DFactory.js` 739/760, `chamberVisualEffects.js` 349/380
+  - **Vitest:** `50/50` suites, `260/260` tests passing
+  - **Vite Production Build:** `5.87s`, Entry Chunk `186.50 kB < 220 kB` (`pubchemConformers` lazy `13.08 kB`, `cmos-alu-lab` lazy `15.37 kB`)
+  - **WebGL Smoke:** `12/12` lab sweeps (`1280×720` & `1024×768`), `0` overflow (`maxOverflowPx: 0`), `0` uncaught errors, `0` shader errors
+  - **Guarded Line Headroom:** `AnatomyCanvas.jsx` **496/600**, `PlanetaryView.jsx` **299/310**, `CockpitSceneBuilder.js` **1080/1100**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**
 
 ### What Was Done This Session (`2026-12-06` → `2026-12-07`)
-- Established evergreen `start.md` session protocol & `gemini.md` trigger hook (`c028183`).
-- Completed **Wave 1 (P0 Stabilization)**: decompressed `AnatomyCanvas.jsx` (`599 → 496`), aligned 3D drop zones to `[0.0, 1.75]` + all 23 bone subgroups, fixed `DarwinianPetriDish` 100 ms wipeout race (`colonyNonce`), fixed State Triad persistence (`anatomy-lab/store.js`, `timeCapsule.js`, `storeReset.js`, `progressionStore.js`, `inventory.js`), and closed Campaign mode/economy leaks.
+- **Wave 0 (`c028183`):** Established evergreen `start.md` session protocol & `gemini.md` trigger hook.
+- **Wave 1 (`486ff38` — P0 Stabilization):** Decompressed `AnatomyCanvas.jsx` (`599 → 496`), aligned standing `1.75 m` `ANATOMICAL_DROP_ZONES` across all 23 `ALL_206_BONES` subgroups, fixed `DarwinianPetriDish` 100 ms wipeout race (`colonyNonce`), completed State Triad persistence (`anatomy-lab/store.js` `partialize`, `timeCapsule.js`, `storeReset.js`, `progressionStore.js`, `inventory.js`), and closed Campaign mode/economy leaks.
+- **Wave 2 (`5a534ef` — P1 Scientific & Cosmic/Planetary Accuracy):** Removed fictional 2nd moon & fixed `EarthStage.ts` GPU disposal, synced `UniverseSimulationView.jsx` purity/clock selectors, balanced `²⁸Si + ⁴He → ³¹P + ¹H` + Campaign astrophysical gates in `AlphaColliderPanel.jsx`, matched `'alveolar_hypoxia'` Hill `52 mmHg` drop & Collagen I skeletal load, initialized anoxic Archean air (`O₂: 0.15%, CO₂: 2.5%`) + Snowball volcanic `CO₂` thaw + `1x/10x/25x` warp controls.
+- **Wave 3 (`59bb3c8` — P2 Arrhenius Chemistry & Studio Polish):** Implemented exponential Arrhenius $k(T)$, `-35%` catalyst barrier reduction, and Gibbs $\Delta G / K_{\text{eq}}$ reversible equilibria (`Haber`, `Carbonic Acid`, `Ammonium Hydroxide`), wired Fume Hood toggle, `hasPressureControl`, fractional distillation cutoff, real `THREE.Plane` Haversian cross-section clipping, and removed orphaned `biology-lab/utils/renderer.js`.
+- **Wave 4 (`f79dad9` — Open-Science 3D Assets & Shaders):** Integrated NIH HuBMAP HRA v1.2 clinical 3D kidneys (`hubmap_kidney_l/r/vasculature.glb`, `CC-BY 4.0`, MIT procedural fallback preserved), NASA OSIRIS-REx Bennu asteroid (`nasa_bennu.glb`, Public Domain), 18 PubChem 3D MMFF94s conformers (`pubchemConformers.js`, `CC0`, including 24-atom chair `α-D-Glucose` & 37-atom `AMP`), authentic NIST ASD `380–750 nm` optical spectra (`nistSpectralLines.js`), Rayleigh/Mie/Aurora/Night-Lights planetary shaders in `EarthShaders.ts`, and updated `CREDITS.md` / `CreditsModal.jsx`.
+- **Wave 5 (SDK v1.1, Flagship CMOS Module, Docs, CI & Regression Suite):** Upgraded `createModuleBridge.ts` & `types.ts` (`getPolicy`, atomic `consumeBatch`, auto-disposed `subscribe`), added `blueprint` prerequisite checks & milestone display in `StarshipDeckMapModal.jsx`, built flagship 7th module `src/modules/cmos-alu-lab/` (raw Three.js 3D MOSFET die + zero-contention PMOS/NMOS gate bench + 80T 4-bit Ripple-Carry Starship ALU), synced `docs/` & `.github/workflows/ci.yml`, and added `src/test/phase10_stabilization_arrhenius_cmos.test.jsx`.
 
-### Remaining / Next-Session Goals (Prioritized Queue)
+### Remaining / Next-Session Goals (Phase 11 — DevOps & Production Engineering Backlog)
 
-1. **Wave 1 (P0 — Fix First: Campaign, Persistence & CI Headroom):** *(Completed ✅)*
-   - [x] Decompress `AnatomyCanvas.jsx` (`599/600` → `496` lines) to restore CI safety margin.
-   - [x] Fix 3D Anatomy drop-zone coordinates (`[-0.95, +0.85]` → `[0.0, 1.75]` standing rig) & bone `subgroup` mapping (`src/anatomy-lab/store.js`, `AnatomyWorkbench.jsx`).
-   - [x] Fix `DarwinianPetriDish` + `useBioSimulation.js` 100 ms microbe wipeout race on mount/re-inoculation.
-   - [x] Fix reload/save/reset data loss: add `bioprintedTissues`/`fabricatedOrgans` to `anatomy-lab/store.js` `partialize`; fix `timeCapsule.js` (`progressionStore` `xp/level/completedMilestones/completedQuests`, `ledgerMode`, `quarks`, `artifactMetadata`, `planetary.nicheDominance`); reset `useCosmicClockStore` in `storeReset.js`; preserve all element/compound keys in `inventory.js` resets.
-   - [x] Fix boot/reload `simulationMode` broadcast (`src/store.js`, `biology-lab/store.js`), gate `MoleculeViewer3D.jsx` `+5` button behind `isSandboxMode`, fix `autoSynthesizeBioOrder` double-credit, and align `addToVessel` / `AlphaColliderPanel` / `BIO_TISSUE_RECIPES` with `ledgerMode` & valid inventory IDs.
-2. **Wave 2 (P1 — Scientific & Cosmic/Planetary Accuracy):**
-   - [ ] `EarthStage.ts` & `UniverseSimulationView.jsx`: Remove fictional 2nd moon (`this.moon2`), fix `Lensflare`/meteor GPU leaks, fix Bridge `useBioStore` homeostasis selectors & Earth scan score (`88% → 51%`), and sync Cockpit Warp/Pause with `useCosmicClockStore`.
-   - [ ] `AlphaColliderPanel.jsx`: Fix `²⁸Si + ¹H → ³¹P` ($28+1 \neq 31$) → `²⁸Si + ⁴He → ³¹P + ¹H` and wire `cosmicEpochGating.js` in Campaign mode.
-   - [ ] `anatomy-lab/store.js` & `HumanBirthAwakeningModal.jsx`: Fix `'hypoxia'` → `'alveolar_hypoxia'` Hill $O_2$ check, emit `environmentalFitness` in `blueprintCompiler.js`, pass `targetPlanet` to Birth modal, and move `cosmic_ouroboros` milestone to actual Human Birth.
-   - [ ] `PlanetaryView.jsx` & `planetaryStore.js`: Add `1x / 10x / 50x` Time-Warp controls, start `seedPlanet()` with anoxic Archean air (`O₂ ≈ 0.1%, CO₂ ≈ 4%`), and fix Snowball `< 258 K` hysteresis + photosynthetic `CO₂` drain trap.
-3. **Wave 3 (P2 — Finish Half-Wired Lab Mechanics):**
-   - [ ] Upgrade `chemistry.js` from binary `tempMin` thresholds to true Arrhenius $k(T) = A\exp(-E_a/RT)$ + reversible $\Delta G$ multi-reaction equilibrium; fix uppercase `TOXIC_GASES` + wire Fume Hood toggle, `hasPressureControl`, `fractional_column` cutoffs, and `C₆H₁₂O₆` VSEPR atoms.
-   - [ ] Require `▶ Assemble` before Stop 2 marks organelles built; fix/remove `BoneOssificationStudio` no-op `Cross-Section` & `CambrianMorphogenesisLab` `unlockSubstage`; delete orphaned `biology-lab/utils/renderer.js`.
-4. **Wave 4 (P3 — Bridge SDK v1.1, Flagship CMOS Module & Docs/Remote Sync):**
-   - [ ] Add `consumeBatch()`, `getPolicy()`, and `ledger.subscribe()` to `createModuleBridge.ts`; pass `artifacts` + `completedMilestones` into `StarshipDeckMapModal.jsx`.
-   - [ ] Build flagship CMOS / Semiconductor module consuming `n-doped-silicon`, `p-doped-silicon`, and `refined-copper`.
-   - [ ] Sync `docs/ROADMAP.md`, `docs/SCIENTIFIC_AND_PROJECT_AUDIT.md`, fix 19 broken `docs/` links, add Wave 1 regression tests, and push `argon` when ready.
+1. **GPU Frame-Time & Shader Compilation CI Gate:** Extend Headless Chromium WebGL telemetry to assert sustained `≥ 55 FPS` / `< 16.6 ms` frame budgets across `BIG_BANG` detonation, `PLASMA`, and `STELLAR_DAWN` camera sweeps.
+2. **WebGPU Compute Shader Pipeline & Progressive WebGL2 Fallback:** Offload high-density MHD & relativistic inflation particle advection (`PlasmaStage`, `BigBangStage`) to WebGPU compute buffers with transparent WebGL2 GLSL fallback.
+3. **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deploy:** Automate atomic `dist/` release swap behind RedServer's self-healing `systemd` (`Restart=always`) service and Tailscale Funnel HTTPS ingress (`https://redserver.tail2cd01a.ts.net/`).
+4. **SDK Phase 2 Sandboxing & Remote Sync:** Design Worker/iframe isolation for untrusted third-party community modules, and run `git push origin argon` when requested by the user.
 <!-- DYNAMIC_STATE_END -->

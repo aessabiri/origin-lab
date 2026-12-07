@@ -4,6 +4,7 @@ import type {
   SimulationMode,
 } from './types';
 import { templateModuleManifest } from '../../modules/_template/manifest';
+import { cmosAluManifest } from '../../modules/cmos-alu-lab/manifest';
 
 const VALID_DISCIPLINES = new Set<ModuleDiscipline>([
   'physics',
@@ -121,7 +122,10 @@ export interface PrerequisiteCheckResult {
 export function checkModulePrerequisites(
   manifest: OriginModuleManifest<any>,
   context: {
-    inventoryState?: Record<string, Record<string, number>> & { discoveredItems?: string[] };
+    inventoryState?: Record<string, Record<string, number>> & {
+      discoveredItems?: string[];
+      ledgerMode?: 'standard' | 'strict' | 'blueprint';
+    };
     completedMilestones?: string[];
     simulationMode?: SimulationMode;
   } = {}
@@ -131,17 +135,19 @@ export function checkModulePrerequisites(
   }
 
   const inv = context.inventoryState || {};
+  const isBlueprint = inv.ledgerMode === 'blueprint';
   const completed = new Set(context.completedMilestones || []);
   const missingResources: PrerequisiteCheckResult['missingResources'] = [];
   const missingMilestones: string[] = [];
 
   for (const req of manifest.prerequisites?.resources || []) {
     const current = Number(inv[req.category]?.[req.type] || 0);
-    if (current < req.amount) {
+    const hasEnough = isBlueprint ? current > 0 : current >= req.amount;
+    if (!hasEnough) {
       missingResources.push({
         category: req.category,
         type: req.type,
-        required: req.amount,
+        required: isBlueprint ? 1 : req.amount,
         current,
       });
     }
@@ -160,7 +166,10 @@ export function checkModulePrerequisites(
   };
 }
 
-const REGISTERED_MODULES: OriginModuleManifest<any>[] = [templateModuleManifest];
+const REGISTERED_MODULES: OriginModuleManifest<any>[] = [
+  templateModuleManifest,
+  cmosAluManifest,
+];
 
 export function getRegisteredModules(): OriginModuleManifest<any>[] {
   return [...REGISTERED_MODULES];
