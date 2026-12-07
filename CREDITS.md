@@ -34,10 +34,17 @@ Origin Lab is built on open scientific data, clinical anatomical atlases, and op
   * Jumper, J. et al. *Highly accurate protein structure prediction with AlphaFold.* **Nature** 596, 583–589 (2021). https://doi.org/10.1038/s41586-021-03819-2
   * Varadi, M. et al. *AlphaFold Protein Structure Database in 2024: providing structure coverage for over 214 million protein sequences.* **Nucleic Acids Research** 52(D1), D368–D375 (2024).
 
-### RCSB Protein Data Bank (Cryo-EM Organelle Subunits)
-* **License:** `CC0 1.0` (Public Domain Dedication)
-* **Assets:** Cryo-EM structural meshes for the 80S Ribosome, F1Fo ATP Synthase, Voltage-Gated Sodium Channel (`NaV`), and Nuclear Pore Complex (`NPC`).
-* **Source:** RCSB Protein Data Bank (https://www.rcsb.org/).
+### RCSB Protein Data Bank & NIH/NLM PubChem 3D Conformers
+* **License:** `CC0 1.0` / U.S. Government Public Domain
+* **Assets:**
+  * `src/chemistry-lab/data/pubchemConformers.js` — 18 quantum-minimized (MMFF94s) 3D molecular conformers (including full 24-atom chair-conformation α-D-Glucose CID 5793, Glycine CID 750, Citric Acid CID 311, Adenine CID 190, and AMP CID 6083) from **NIH/NLM PubChem** (https://pubchem.ncbi.nlm.nih.gov/).
+  * Structural cryo-EM references from **RCSB Protein Data Bank** (https://www.rcsb.org/).
+
+### NIST Atomic Spectra Database (ASD) & NASA 3D Resources
+* **License:** U.S. Government Public Domain
+* **Assets:**
+  * `src/constants/nistSpectralLines.js` — Authentic visible emission/absorption wavelengths (`380–750 nm`, Fraunhofer & Balmer lines) from the **NIST Atomic Spectra Database** (https://physics.nist.gov/PhysRefData/ASD/).
+  * `public/models/nasa_bennu.glb` — OSIRIS-REx laser-altimetry 3D shape model of Asteroid `101955 Bennu` (`1999 RQ36`) from **NASA 3D Resources** (https://github.com/nasa/NASA-3D-Resources).
 
 ---
 
@@ -45,6 +52,7 @@ Origin Lab is built on open scientific data, clinical anatomical atlases, and op
 
 | Dataset / Source | License | Asset Files | Attribution |
 | :--- | :--- | :--- | :--- |
+| **NIH HuBMAP Human Reference Atlas (HRA v1.2)** | `CC-BY 4.0` | `public/models/hubmap_kidney_l.glb`, `hubmap_kidney_r.glb`, `hubmap_kidney_vasculature.glb` | NIH Common Fund Human BioMolecular Atlas Program (HuBMAP) CCF 3D Reference Object Library (Visible Human Male v1.2 Kidneys & Renal Vasculature; https://humanatlas.io/3d-reference-library). |
 | **LUMC AnatomyTOOL** | `CC-BY-SA 4.0` | `public/models/lumc_skeleton.glb` | Leiden University Medical Center (LUMC) / AnatomyTOOL (3D human skeletal CT dataset; Origin Lab uses its own MIT/custom Three.js renderer, no GPL viewer code). |
 | **BodyParts3D** | `CC-BY-SA 2.1 Japan` | `public/models/cardiovascular.glb`, `nervous.glb`, `visceral.glb`, `lymphatic.glb`, `joints.glb`, `fullbody.glb` | BodyParts3D — The Database Center for Life Science (DBCLS), University of Tokyo. |
 | **Z-Anatomy** | `CC-BY-SA 4.0` | Derivative meshes in `public/models/` | Z-Anatomy — The Open Source Atlas of Anatomy (Gauthier Kervyn), derived from BodyParts3D. |
@@ -62,4 +70,4 @@ An automated GLB node-level audit was performed across all shipped 3D anatomical
 
 1. **AlphaFold Protein Structures (`alphafold_structures.json`):** Verified **100% EMBL-EBI AlphaFold DB (`CC-BY-4.0`)** — cleared for both open-source and commercial use with attribution.
 2. **Upstream Z-Anatomy `Inner Ear` (`CC-BY-NC-SA 4.0`):** Verified **`0` inner-ear mesh nodes** exist in any shipped `.glb` file (`nervous.glb` contains only Cranial Nerve VIII / vestibulocochlear nerve tracts under `CC-BY 4.0`).
-3. **Upstream Z-Anatomy `Kidney` (`CC-BY-NC 4.0` by `lissiecowley`):** Filtered out at runtime in both the Biology Lab (`zAnatomyOrganLoader.js`) and 3D Anatomy Lab (`AnatomyCanvas.jsx`). Both labs now render Origin Lab's **MIT-licensed procedural 3D paired Kidney model** (`buildRealisticKidneyOrganModel()` — Renal Cortex, Medullary Pyramids, Renal Pelvis, Ureters, and Renal Artery/Vein hilum), achieving **`0` runtime `CC-BY-NC` meshes** across the entire application.
+3. **Upstream Z-Anatomy `Kidney` (`CC-BY-NC 4.0` by `lissiecowley`):** Filtered out at runtime in both the Biology Lab (`zAnatomyOrganLoader.js`) and 3D Anatomy Lab (`anatomyModelStreamer.js`). Both labs now render genuine **NIH HuBMAP HRA v1.2 (`CC-BY 4.0`) clinical 3D Left/Right Kidneys + Renal Blood Vasculature** (`hubmapKidneyLoader.js`, with Origin Lab's MIT procedural kidney model as synchronous offline fallback), achieving **`0` runtime `CC-BY-NC` meshes** across the entire application.

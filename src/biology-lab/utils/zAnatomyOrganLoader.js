@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TIER_1_ORGAN_SYSTEMS } from '../data/topDownBioHierarchy.js';
 import { loadCachedGLTF } from '../../utils/glbAssetCache.js';
+import { loadHuBMAPClinicalKidneys } from '../../anatomy-lab/utils/hubmapKidneyLoader.js';
 
 /**
  * Classifies a Z-Anatomy mesh name into one of the 4 organ sub-part IDs for part-by-part assembly.
@@ -222,13 +223,15 @@ export async function loadZAnatomyOrganModel(systemId) {
     }
   }
 
-  // Replace excluded CC-BY-NC Kidney.l / Kidney.r meshes with procedural commercial-clean renal pair
+  // Replace excluded CC-BY-NC Kidney.l / Kidney.r meshes with NIH HuBMAP Clinical 3D Kidneys (CC-BY 4.0)
   if (systemId === 'visceral_system') {
-    const procKidneys = buildRealisticKidneyOrganModel();
-    procKidneys.scale.setScalar(0.11);
-    procKidneys.position.set(0, 1.04, -0.055);
-    organGroup.add(procKidneys);
-    combinedBox.expandByObject(procKidneys);
+    const clinicalKidneys = await loadHuBMAPClinicalKidneys({ targetHeight: 0.135, isFocusedView: false });
+    if (clinicalKidneys.name === 'ProceduralRenalSystem') {
+      clinicalKidneys.scale.setScalar(0.11);
+    }
+    clinicalKidneys.position.set(0, 1.04, -0.055);
+    organGroup.add(clinicalKidneys);
+    combinedBox.expandByObject(clinicalKidneys);
   }
 
   if (organGroup.children.length > 0 && !combinedBox.isEmpty()) {
@@ -691,7 +694,7 @@ export async function loadFocusedSingleOrgan(organKey) {
     return buildRealisticSkinOrganModel();
   }
   if (organKey === 'kidneys') {
-    return buildRealisticKidneyOrganModel();
+    return loadHuBMAPClinicalKidneys({ isFocusedView: true });
   }
   const cfg = SINGLE_ORGAN_FILTERS[organKey];
   if (!cfg) return loadZAnatomyOrganModel('cardiovascular_system');

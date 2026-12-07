@@ -20,6 +20,18 @@ const CREDIT_SECTIONS = [
         detail:
           'Public-domain Cryo-EM structural meshes for the 80S Ribosome, F1Fo ATP Synthase, NaV Sodium Channel, and Nuclear Pore Complex.',
       },
+      {
+        name: 'NIH/NLM PubChem 3D Conformers & NIST Atomic Spectra Database (ASD)',
+        license: 'CC0 / Public Domain',
+        detail:
+          '18 MMFF94s quantum-minimized 3D molecular conformers (including full 24-atom α-D-Glucose CID 5793 & AMP CID 6083) plus authentic NIST 380–750 nm visible emission/Fraunhofer spectral lines.',
+      },
+      {
+        name: 'NASA 3D Resources (OSIRIS-REx Asteroid 101955 Bennu)',
+        license: 'Public Domain',
+        detail:
+          'Laser-altimetry 3D shape model of near-Earth asteroid 101955 Bennu (1999 RQ36) used in Solar System & Hadean Earth bombardment scenes.',
+      },
     ],
   },
   {
@@ -27,6 +39,12 @@ const CREDIT_SECTIONS = [
     Icon: Bone,
     accent: 'text-rose-300 border-rose-500/30 bg-rose-500/10',
     items: [
+      {
+        name: 'NIH HuBMAP Human Reference Atlas (HRA v1.2 Clinical 3D Kidneys)',
+        license: 'CC-BY 4.0',
+        detail:
+          'Visible Human Male v1.2 Left & Right Clinical Kidneys (capsule, cortex, Columns of Bertin, 9 medullary pyramids, papillae & renal vasculature) replacing excluded CC-BY-NC meshes.',
+      },
       {
         name: 'LUMC AnatomyTOOL (Human Skeletal CT Dataset)',
         license: 'CC-BY-SA 4.0',
@@ -152,7 +170,7 @@ const CreditsModal = () => {
             <strong className="font-mono text-emerald-200 uppercase text-[10px] tracking-wider">
               Commercial-Clean Runtime IP Audit:
             </strong>{' '}
-            All AlphaFold DB structures are <code>CC-BY-4.0</code>, Cryo-EM meshes are <code>CC0 1.0</code>, and upstream <code>CC-BY-NC</code> kidney nodes (<code>Kidney.l</code>, <code>Kidney.r</code>) are excluded at runtime and replaced by Origin Lab&apos;s MIT-licensed procedural 3D renal pair — <strong>0 runtime CC-BY-NC meshes</strong>. See <code>CREDITS.md</code>.
+            All AlphaFold DB &amp; NIH HuBMAP HRA clinical kidney models are <code>CC-BY-4.0</code>, PubChem 3D / NIST ASD / NASA Bennu assets are <code>CC0 / Public Domain</code>, and upstream <code>CC-BY-NC</code> kidney nodes (<code>Kidney.l</code>, <code>Kidney.r</code>) are excluded at runtime — <strong>0 runtime CC-BY-NC meshes</strong>. See <code>CREDITS.md</code>.
           </p>
         </div>
       </div>

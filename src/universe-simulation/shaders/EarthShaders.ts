@@ -160,10 +160,29 @@ export const EarthFragmentShader = `
     vec3 lighting = (diff + ambient) * finalColor;
     vec3 reflection = specularColor * spec * diff;
     vec3 emission = finalColor * emissive;
+
+    // Anthropocene Night-Side Civilization City Lights (evolution > 0.85, dark hemisphere over continents)
+    if (evolution > 0.82) {
+      float nightMask = smoothstep(0.08, -0.25, dot(vNormal, lightDir));
+      float landNoise = fbm(pos * 3.0) * 0.5 + 0.5;
+      float urbanCluster = smoothstep(0.64, 0.78, snoise(pos * 28.0) * 0.5 + 0.5);
+      float cityMask = step(0.51, landNoise) * (1.0 - smoothstep(0.55, 0.72, abs(pos.y))) * urbanCluster * nightMask * smoothstep(0.82, 0.98, evolution);
+      emission += vec3(1.0, 0.78, 0.38) * cityMask * 1.45;
+    }
+
+    // Polar Magnetospheric Aurora Borealis / Australis Curtains
+    if (evolution > 0.55) {
+      float lat = abs(pos.y);
+      float auroraBand = smoothstep(0.70, 0.80, lat) * (1.0 - smoothstep(0.84, 0.94, lat));
+      float curtain = smoothstep(0.35, 0.85, snoise(vec3(pos.x * 9.0 + time * 0.25, pos.y * 4.0, pos.z * 9.0 - time * 0.18)) * 0.5 + 0.5);
+      float nightBoost = mix(0.25, 1.0, smoothstep(0.2, -0.35, dot(vNormal, lightDir)));
+      vec3 auroraCol = mix(vec3(0.08, 0.95, 0.58), vec3(0.52, 0.25, 1.0), smoothstep(0.76, 0.86, lat));
+      emission += auroraCol * auroraBand * curtain * nightBoost * 0.65;
+    }
     
-    // Atmospheric Rim Fresnel
+    // Physical Rayleigh-Tinted Limb Fresnel
     float rim = pow(1.0 - max(dot(vNormal, vViewDir), 0.0), 4.0);
-    vec3 rimColor = mix(vec3(0.3, 0.6, 1.0), vec3(1.0, 0.4, 0.2), 1.0 - diff) * rim * diff * evolution;
+    vec3 rimColor = mix(vec3(0.22, 0.58, 1.0), vec3(1.0, 0.42, 0.16), 1.0 - diff) * rim * diff * evolution;
     
     gl_FragColor = vec4(lighting + emission + reflection + rimColor, 1.0);
   }
@@ -201,19 +220,23 @@ export const AtmosphereFragmentShader = `
     float rim = 1.0 - abs(viewDotNormal);
     float intensity = pow(clamp(rim, 0.0, 1.0), 6.0);
     
-    vec3 blueSky = vec3(0.2, 0.5, 1.0);
-    vec3 orangeSunset = vec3(1.0, 0.4, 0.1);
+    // Physical Rayleigh + Henyey-Greenstein Mie Atmospheric Phase Functions
+    float cosTheta = dot(-viewDir, lightDir);
+    float rayleighPhase = 0.75 * (1.0 + cosTheta * cosTheta);
+    float g = 0.76;
+    float g2 = g * g;
+    float miePhase = (1.0 - g2) / (4.0 * 3.14159 * pow(max(0.05, 1.0 + g2 - 2.0 * g * cosTheta), 1.5));
+
+    vec3 betaRayleigh = vec3(0.18, 0.48, 1.0) * rayleighPhase;
+    vec3 orangeSunset = vec3(1.0, 0.42, 0.12);
     vec3 spaceBlack = vec3(0.01, 0.02, 0.05);
     
-    float sunsetFactor = clamp(1.0 - abs(dotNL + 0.2) * 2.0, 0.0, 1.0);
-    vec3 scatterColor = mix(blueSky, orangeSunset, sunsetFactor);
+    float sunsetFactor = clamp(1.0 - abs(dotNL + 0.15) * 2.2, 0.0, 1.0);
+    vec3 scatterColor = mix(betaRayleigh, orangeSunset, sunsetFactor * 0.85);
+    scatterColor += orangeSunset * clamp(miePhase * 0.25, 0.0, 1.2) * (0.35 + sunsetFactor);
     
-    float dotVL = dot(viewDir, -lightDir);
-    float mie = pow(max(0.0, dotVL), 32.0) * 0.8;
-    scatterColor += orangeSunset * mie * sunsetFactor;
-    
-    float thickness = mix(0.2, 1.5, smoothstep(0.0, 0.5, evolution));
-    float shadow = smoothstep(-0.4, 0.4, dotNL);
+    float thickness = mix(0.25, 1.55, smoothstep(0.0, 0.5, evolution));
+    float shadow = smoothstep(-0.38, 0.35, dotNL);
     
     vec3 finalColor = mix(spaceBlack, scatterColor, shadow);
     gl_FragColor = vec4(finalColor, intensity * shadow * thickness);

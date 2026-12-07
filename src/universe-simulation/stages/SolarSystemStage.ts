@@ -3,6 +3,7 @@ import { Stage } from '../Stage';
 import { TextureUtils } from '../TextureUtils';
 import { MemoryUtils } from '../MemoryUtils';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare.js';
+import { cloneCachedGLTFScene } from '../../utils/glbAssetCache.js';
 import { PlanetVertexShader, PlanetFragmentShader } from '../shaders/PlanetShaders';
 
 interface MoonData {
@@ -38,6 +39,8 @@ export class SolarSystemStage extends Stage {
   private moonMeshes: { mesh: THREE.Mesh, pivot: THREE.Group, speed: number, distance: number }[] = [];
   private asteroidBelt: THREE.InstancedMesh | null = null;
   private kuiperBelt: THREE.InstancedMesh | null = null;
+  private bennuPivot: THREE.Group | null = null;
+  private isAlive = false;
   private sunPointLight: THREE.PointLight | null = null;
   private dummy = new THREE.Object3D();
   private focusIndex: number | null = null;
@@ -317,6 +320,27 @@ export class SolarSystemStage extends Stage {
           fragmentShader: `varying vec3 vColor; void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = vec4(vColor, 1.0); }`,
           vertexColors: true, transparent: true, blending: THREE.AdditiveBlending
       })));
+
+      // Mount NASA OSIRIS-REx Asteroid 101955 Bennu (Public Domain GLB) in the Main Asteroid Belt
+      this.isAlive = true;
+      const bPivot = this.register(new THREE.Group());
+      this.bennuPivot = bPivot;
+      this.scene.add(bPivot);
+      cloneCachedGLTFScene('/models/nasa_bennu.glb', { safe: true })
+        .then((gltf: any) => {
+          if (!this.isAlive || !gltf?.scene || !this.bennuPivot) return;
+          const bennu = gltf.scene;
+          bennu.traverse((c: any) => {
+            if (c.isMesh) {
+              c.userData.isCachedGeometry = true;
+              c.material = new THREE.MeshStandardMaterial({ color: 0x6b645c, roughness: 0.95, metalness: 0.08 });
+            }
+          });
+          bennu.scale.setScalar(0.65);
+          bennu.position.set(56, 0.8, 0);
+          this.bennuPivot.add(bennu);
+        })
+        .catch(() => {});
   }
 
   public getMetrics() {
@@ -349,6 +373,10 @@ export class SolarSystemStage extends Stage {
     this.moonMeshes.forEach(m => m.pivot.rotation.y += m.speed * 0.01);
     if (this.asteroidBelt) this.asteroidBelt.rotation.y += 0.00008;
     if (this.kuiperBelt) this.kuiperBelt.rotation.y += 0.00003;
+    if (this.bennuPivot) {
+      this.bennuPivot.rotation.y += 0.00045;
+      if (this.bennuPivot.children[0]) this.bennuPivot.children[0].rotation.y += 0.008;
+    }
   }
 
   public setFocusIndex(index: number | null) {
@@ -367,7 +395,8 @@ export class SolarSystemStage extends Stage {
     return this.targetVector;
   }
 
-  destroy() { 
+  destroy() {
+    this.isAlive = false;
     super.destroy();
     
     this.planetPivots = [];
@@ -375,6 +404,7 @@ export class SolarSystemStage extends Stage {
     this.moonMeshes = [];
     this.asteroidBelt = null;
     this.kuiperBelt = null;
+    this.bennuPivot = null;
     this.sun = null;
   }
 }

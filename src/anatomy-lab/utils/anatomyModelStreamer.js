@@ -9,7 +9,7 @@ import {
   createProceduralMicroBones,
   createSynapticParticleCloud,
 } from './anatomicalLayers.js';
-import { buildRealisticKidneyOrganModel } from '../../biology-lab/utils/zAnatomyOrganLoader.js';
+import { loadHuBMAPClinicalKidneys } from './hubmapKidneyLoader.js';
 import { cloneCachedGLTFScene } from '../../utils/glbAssetCache.js';
 import { useAnatomyStore } from '../store.js';
 
@@ -265,19 +265,22 @@ export async function streamAnatomyModels({
 
     ingestHDSystem(visceralGltf, layerOrgans, 'Visceral Organs (Splanchnology)');
 
-    // Mount Origin Lab's MIT procedural 3D renal pair (replacing excluded CC-BY-NC Kidney.l / Kidney.r)
-    const proceduralKidneys = buildRealisticKidneyOrganModel();
-    proceduralKidneys.scale.setScalar(0.11);
-    proceduralKidneys.position.set(0, 1.04, -0.055);
-    proceduralKidneys.traverse((child) => {
+    // Mount NIH HuBMAP Clinical 3D Kidneys (CC-BY 4.0, replacing excluded CC-BY-NC Kidney.l / Kidney.r)
+    const clinicalKidneys = await loadHuBMAPClinicalKidneys({ targetHeight: 0.135, isFocusedView: false });
+    if (!isMountedRef.current) return;
+    if (clinicalKidneys.name === 'ProceduralRenalSystem') {
+      clinicalKidneys.scale.setScalar(0.11);
+    }
+    clinicalKidneys.position.set(0, 1.04, -0.055);
+    clinicalKidneys.traverse((child) => {
       if (child.isMesh) {
-        child.userData.baseMaterial = child.material;
-        child.userData.system = 'Visceral Organs (Procedural Renal Pair)';
-        child.userData.meshKey = `proc_kidney_${child.name}_${child.uuid.slice(0, 6)}`;
+        child.userData.baseMaterial = child.userData.baseMaterial || child.material;
+        child.userData.system = child.userData.system || 'Visceral Organs (NIH HuBMAP Clinical Kidneys)';
+        child.userData.meshKey = child.userData.meshKey || `hubmap_kidney_${child.name}_${child.uuid.slice(0, 6)}`;
         allInteractiveMeshesRef.current.push(child);
       }
     });
-    layerOrgans.add(proceduralKidneys);
+    layerOrgans.add(clinicalKidneys);
     ingestHDSystem(lymphaticGltf, layerOrgans, 'Lymphatic & Immune Organs');
 
     if (cardiovascularGltf && cardiovascularGltf.scene) {

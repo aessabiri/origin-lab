@@ -3,6 +3,7 @@ import { Stage } from '../Stage';
 import { TextureUtils } from '../TextureUtils';
 import { MemoryUtils } from '../MemoryUtils';
 import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflare.js';
+import { cloneCachedGLTFScene } from '../../utils/glbAssetCache.js';
 import { EarthVertexShader, EarthFragmentShader, AtmosphereVertexShader, AtmosphereFragmentShader } from '../shaders/EarthShaders';
 import { CloudVertexShader, CloudFragmentShader } from '../shaders/CloudShaders';
 
@@ -16,6 +17,8 @@ export class EarthStage extends Stage {
   private lensflare: Lensflare | null = null;
   private flareTexMain: THREE.Texture | null = null;
   private flareTexGhost: THREE.Texture | null = null;
+  private bennuPrototype: THREE.Object3D | null = null;
+  private isAlive = false;
   
   private meteors: THREE.Object3D[] = [];
 
@@ -136,6 +139,15 @@ export class EarthStage extends Stage {
     this.sunLight.add(lensflare);
 
     this.camera.position.set(0, 0, 8);
+    this.isAlive = true;
+
+    // Preload NASA OSIRIS-REx Asteroid 101955 Bennu (Public Domain GLB) for Hadean bolides
+    cloneCachedGLTFScene('/models/nasa_bennu.glb', { safe: true })
+      .then((gltf: any) => {
+        if (!this.isAlive || !gltf?.scene) return;
+        this.bennuPrototype = gltf.scene;
+      })
+      .catch(() => {});
   }
 
   public setEvolution(val: number) {
@@ -164,7 +176,27 @@ export class EarthStage extends Stage {
     const phi = Math.random() * Math.PI * 2;
     const theta = Math.random() * Math.PI;
     const targetPos = new THREE.Vector3().setFromSphericalCoords(2, theta, phi);
-    const meteor = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffcc44 }));
+    let meteor: THREE.Object3D;
+    if (this.bennuPrototype) {
+      meteor = this.bennuPrototype.clone(true);
+      meteor.traverse((c: any) => {
+        if (c.isMesh) {
+          c.userData.isCachedGeometry = true;
+          c.material = new THREE.MeshStandardMaterial({
+            color: 0x9a7b5a,
+            emissive: 0xff6600,
+            emissiveIntensity: 0.65,
+            roughness: 0.9,
+          });
+        }
+      });
+      meteor.scale.setScalar(0.06);
+    } else {
+      meteor = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.035, 1),
+        new THREE.MeshBasicMaterial({ color: 0xffcc44 })
+      );
+    }
     const startPos = targetPos.clone().multiplyScalar(5).applyAxisAngle(new THREE.Vector3(0,1,0), (Math.random()-0.5)*2);
     meteor.position.copy(startPos);
     this.scene.add(meteor);
@@ -225,6 +257,8 @@ export class EarthStage extends Stage {
   }
 
   destroy() {
+    this.isAlive = false;
+    this.bennuPrototype = null;
     this.meteors.forEach(m => this.disposeMeteor(m));
     if (this.lensflare) {
       this.sunLight.remove(this.lensflare);

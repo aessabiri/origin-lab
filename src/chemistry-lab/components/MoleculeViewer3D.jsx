@@ -3,167 +3,26 @@ import * as THREE from 'three';
 import { Atom, Sparkles, Maximize2 } from 'lucide-react';
 import { useInventory } from '../../store/inventory';
 import { useStore } from '../../store';
+import { PUBCHEM_3D_CONFORMERS } from '../data/pubchemConformers';
 
 export const CPK_ELEMENT_STYLES = {
-  H: { color: 0xf8fafc, radius: 0.24, vdw: 0.52, name: 'Hydrogen' },
-  C: { color: 0x334155, emissive: 0x0f172a, radius: 0.38, vdw: 0.78, name: 'Carbon' },
-  N: { color: 0x3b82f6, emissive: 0x1d4ed8, radius: 0.36, vdw: 0.74, name: 'Nitrogen' },
-  O: { color: 0xf43f5e, emissive: 0x881337, radius: 0.35, vdw: 0.72, name: 'Oxygen' },
-  P: { color: 0xf97316, emissive: 0x7c2d12, radius: 0.44, vdw: 0.88, name: 'Phosphorus' },
-  Fe: { color: 0xef4444, emissive: 0x7f1d1d, radius: 0.48, vdw: 0.94, name: 'Iron (Fe²⁺)' }
+  H: { color: 0xf8fafc, radius: 0.22, vdw: 0.48, name: 'Hydrogen' },
+  B: { color: 0xfbbf24, emissive: 0x78350f, radius: 0.36, vdw: 0.72, name: 'Boron' },
+  C: { color: 0x334155, emissive: 0x0f172a, radius: 0.36, vdw: 0.74, name: 'Carbon' },
+  N: { color: 0x3b82f6, emissive: 0x1d4ed8, radius: 0.34, vdw: 0.70, name: 'Nitrogen' },
+  O: { color: 0xf43f5e, emissive: 0x881337, radius: 0.33, vdw: 0.68, name: 'Oxygen' },
+  Na: { color: 0xa855f7, emissive: 0x581c87, radius: 0.44, vdw: 0.88, name: 'Sodium' },
+  Si: { color: 0x64748b, emissive: 0x1e293b, radius: 0.44, vdw: 0.88, name: 'Silicon' },
+  P: { color: 0xf97316, emissive: 0x7c2d12, radius: 0.42, vdw: 0.84, name: 'Phosphorus' },
+  S: { color: 0xeab308, emissive: 0x713f12, radius: 0.42, vdw: 0.84, name: 'Sulfur' },
+  Cl: { color: 0x22c55e, emissive: 0x14532d, radius: 0.40, vdw: 0.80, name: 'Chlorine' },
+  Fe: { color: 0xef4444, emissive: 0x7f1d1d, radius: 0.46, vdw: 0.90, name: 'Iron (Fe²⁺)' },
+  Cu: { color: 0xd97706, emissive: 0x78350f, radius: 0.45, vdw: 0.88, name: 'Copper' },
 };
 
 export const VSEPR_MOLECULES = {
-  water: {
-    id: 'water',
-    formula: 'H₂O',
-    name: 'Water (Universal Solvent)',
-    geometry: 'Bent (sp³)',
-    bondAngle: '104.5°',
-    dipole: '1.85 D (Polar)',
-    atoms: [
-      { el: 'O', pos: [0, 0.15, 0] },
-      { el: 'H', pos: [-0.82, -0.48, 0] },
-      { el: 'H', pos: [0.82, -0.48, 0] }
-    ],
-    bonds: [
-      [0, 1, 1],
-      [0, 2, 1]
-    ]
-  },
-  ammonia: {
-    id: 'ammonia',
-    formula: 'NH₃',
-    name: 'Ammonia',
-    geometry: 'Trigonal Pyramidal (sp³)',
-    bondAngle: '107.0°',
-    dipole: '1.47 D (Polar)',
-    atoms: [
-      { el: 'N', pos: [0, 0.35, 0] },
-      { el: 'H', pos: [0.88, -0.28, 0] },
-      { el: 'H', pos: [-0.44, -0.28, 0.76] },
-      { el: 'H', pos: [-0.44, -0.28, -0.76] }
-    ],
-    bonds: [
-      [0, 1, 1],
-      [0, 2, 1],
-      [0, 3, 1]
-    ]
-  },
-  methane: {
-    id: 'methane',
-    formula: 'CH₄',
-    name: 'Methane',
-    geometry: 'Tetrahedral (sp³)',
-    bondAngle: '109.5°',
-    dipole: '0.00 D (Nonpolar)',
-    atoms: [
-      { el: 'C', pos: [0, 0, 0] },
-      { el: 'H', pos: [0.63, 0.63, 0.63] },
-      { el: 'H', pos: [-0.63, -0.63, 0.63] },
-      { el: 'H', pos: [-0.63, 0.63, -0.63] },
-      { el: 'H', pos: [0.63, -0.63, -0.63] }
-    ],
-    bonds: [
-      [0, 1, 1],
-      [0, 2, 1],
-      [0, 3, 1],
-      [0, 4, 1]
-    ]
-  },
-  glycine: {
-    id: 'glycine',
-    formula: 'NH₂-CH₂-COOH',
-    name: 'Glycine (Amino Acid)',
-    geometry: 'sp³ / Planar Carboxyl (sp²)',
-    bondAngle: '109.5° / 120°',
-    dipole: 'Zwitterion Precursor',
-    atoms: [
-      { el: 'N', pos: [-1.45, -0.25, 0.1] },
-      { el: 'C', pos: [-0.2, 0.35, 0] },
-      { el: 'C', pos: [1.05, -0.3, 0] },
-      { el: 'O', pos: [1.15, -1.45, 0.15] },
-      { el: 'O', pos: [2.1, 0.45, -0.15] },
-      { el: 'H', pos: [-1.5, -0.95, 0.75] },
-      { el: 'H', pos: [-2.15, 0.35, -0.2] },
-      { el: 'H', pos: [-0.2, 1.0, 0.8] },
-      { el: 'H', pos: [-0.2, 1.0, -0.8] },
-      { el: 'H', pos: [2.85, -0.05, -0.15] }
-    ],
-    bonds: [
-      [0, 1, 1],
-      [1, 2, 1],
-      [2, 3, 2],
-      [2, 4, 1],
-      [0, 5, 1],
-      [0, 6, 1],
-      [1, 7, 1],
-      [1, 8, 1],
-      [4, 9, 1]
-    ]
-  },
-  glucose: {
-    id: 'glucose',
-    formula: 'C₆H₁₂O₆',
-    name: 'α-D-Glucose (Pyranose)',
-    geometry: 'Chair Conformation Ring',
-    bondAngle: '111.5° Ring',
-    dipole: 'Polyhydroxyl Polar',
-    atoms: [
-      { el: 'C', pos: [1.2, 0.25, 0.25] },
-      { el: 'C', pos: [0.6, 1.15, -0.25] },
-      { el: 'C', pos: [-0.6, 1.15, 0.25] },
-      { el: 'C', pos: [-1.2, -0.25, -0.25] },
-      { el: 'C', pos: [-0.6, -1.15, 0.25] },
-      { el: 'O', pos: [0.6, -1.15, -0.25] },
-      { el: 'O', pos: [2.15, 0.45, 0.65] },
-      { el: 'O', pos: [1.15, 2.1, -0.65] },
-      { el: 'O', pos: [-1.15, 2.1, 0.65] },
-      { el: 'O', pos: [-2.15, -0.45, -0.65] }
-    ],
-    bonds: [
-      [0, 1, 1],
-      [1, 2, 1],
-      [2, 3, 1],
-      [3, 4, 1],
-      [4, 5, 1],
-      [5, 0, 1],
-      [0, 6, 1],
-      [1, 7, 1],
-      [2, 8, 1],
-      [3, 9, 1]
-    ]
-  },
-  rna: {
-    id: 'rna',
-    formula: 'RNA Monomer',
-    name: 'Ribonucleotide (PO₄-Ribose-Base)',
-    geometry: 'Phosphodiester + Furanose Ring',
-    bondAngle: 'C3′-endo Puckered',
-    dipole: 'Polyanionic Backbone',
-    atoms: [
-      { el: 'P', pos: [-1.8, 0.3, 0] },
-      { el: 'O', pos: [-2.6, 1.1, 0.5] },
-      { el: 'O', pos: [-2.4, -0.8, -0.5] },
-      { el: 'O', pos: [-0.6, 0.1, 0.3] },
-      { el: 'C', pos: [0.3, 0.8, 0] },
-      { el: 'C', pos: [1.2, 0.1, -0.4] },
-      { el: 'O', pos: [0.8, -1.0, 0.1] },
-      { el: 'N', pos: [2.1, 0.5, 0.3] },
-      { el: 'C', pos: [2.8, -0.2, 0.8] }
-    ],
-    bonds: [
-      [0, 1, 2],
-      [0, 2, 1],
-      [0, 3, 1],
-      [3, 4, 1],
-      [4, 5, 1],
-      [5, 6, 1],
-      [6, 4, 1],
-      [5, 7, 1],
-      [7, 8, 2]
-    ]
-  },
+  ...PUBCHEM_3D_CONFORMERS,
+  rna: { ...PUBCHEM_3D_CONFORMERS['nucleotide-a'], id: 'rna', formula: 'AMP / RNA', name: 'Ribonucleotide (PubChem CID 6083)' },
   heme: {
     id: 'heme',
     formula: 'Fe²⁺-Porphyrin',
@@ -313,7 +172,7 @@ const MoleculeViewer3D = ({ temperature = 20, radiation = 0 }) => {
         const len = dir.length();
         const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
 
-        const offsets = order === 2 ? [-0.07, 0.07] : [0];
+        const offsets = order === 3 ? [-0.09, 0, 0.09] : order === 2 ? [-0.065, 0.065] : [0];
         offsets.forEach((off) => {
           const cylGeo = new THREE.CylinderGeometry(0.055, 0.055, len, 12);
           const bondMesh = new THREE.Mesh(cylGeo, bondMat);
@@ -419,8 +278,8 @@ const MoleculeViewer3D = ({ temperature = 20, radiation = 0 }) => {
         </button>
       </div>
 
-      {/* Molecule Tabs */}
-      <div className="grid grid-cols-6 gap-1">
+      {/* Molecule Tabs (scrollable 20-compound PubChem 3D MMFF94s Atlas) */}
+      <div className="grid grid-cols-5 gap-1 max-h-20 overflow-y-auto custom-scrollbar pr-0.5">
         {Object.values(VSEPR_MOLECULES).map((m) => {
           const isSelected = m.id === selectedId;
           const count = compounds?.[m.id] || 0;
