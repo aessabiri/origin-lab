@@ -79,6 +79,10 @@ export function compileAnatomyToGenome(
   const c4 = CODON_TABLE[integrityScore % 16];
   const codonSignature = `ATG-${c1}-${c2}-${c3}-${c4}-TAA`;
 
+  const structuralStrength = Math.max(20, Math.min(100, Math.round(skeletalCompletionPct * 0.75 + posturalHarmonyScore * 0.25)));
+  const radiationTolerance = Math.max(20, Math.min(100, Math.round(integrityScore * 0.8 + (axialCount / 80) * 20)));
+  const thermalRange = Math.max(20, Math.min(100, Math.round(stabilityBonus * 0.6 + metabolismBonus * 0.4)));
+
   return {
     boneCount,
     axialCount,
@@ -89,6 +93,11 @@ export function compileAnatomyToGenome(
     metabolismBonus,
     stabilityBonus,
     speedMultiplier,
+    environmentalFitness: {
+      structuralStrength,
+      radiationTolerance,
+      thermalRange,
+    },
     morphotypeClass,
     codonSignature,
     compiledAt: Date.now()

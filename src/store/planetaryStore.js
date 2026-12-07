@@ -50,14 +50,15 @@ export function computeGeochemicalThermostat(
 ) {
   let nextIce = iceAlbedoFraction;
 
-  // 1. Snowball Earth Ice-Albedo Hysteresis
-  if (temperature < 258) {
-    nextIce = Math.min(0.78, iceAlbedoFraction + 0.04 * deltaTime);
-  } else if (iceAlbedoFraction >= 0.55) {
-    // Locked in high-albedo Snowball state until volcanic CO2 >= 0.8% or T >= 278K breaks hysteresis
+  // 1. Snowball Earth Ice-Albedo Hysteresis (volcanic CO2 >= 0.8% breaks lock even below 258K)
+  if (iceAlbedoFraction >= 0.55) {
     if (co2 >= 0.8 || temperature >= 278) {
       nextIce = Math.max(0.12, iceAlbedoFraction - 0.08 * deltaTime);
+    } else if (temperature < 258) {
+      nextIce = Math.min(0.78, iceAlbedoFraction + 0.04 * deltaTime);
     }
+  } else if (temperature < 258) {
+    nextIce = Math.min(0.78, iceAlbedoFraction + 0.04 * deltaTime);
   } else {
     nextIce = Math.max(0.12, iceAlbedoFraction - 0.03 * deltaTime);
   }
@@ -314,6 +315,15 @@ export const usePlanetaryStore = create(
           cladogram: initialCladogram,
           nicheDominance: { ...INITIAL_NICHE_DOMINANCE },
           era: state.era === 'HADEAN' ? 'ARCHEAN' : state.era,
+          // Initialize anoxic primordial Archean atmosphere so Cyanobacteria genuinely earn the Great Oxidation Event
+          atmosphere: {
+            ...state.atmosphere,
+            nitrogen: 78,
+            oxygen: 0.15,
+            co2: 2.5,
+            methane: 0.05,
+          },
+          ph: 7.4,
           ecoMetrics: {
             ...state.ecoMetrics,
             biodiversityIndex: 1,
@@ -352,19 +362,20 @@ export const usePlanetaryStore = create(
         // Combined ecological growth factor
         const ecoFactor = Math.max(0.05, tempHabitability * phHabitability);
 
-        // 2. Atmospheric Carbon-Oxygen Cycle
+        // 2. Atmospheric Carbon-Oxygen Cycle (attenuated under Snowball sea-ice blockade so volcanic CO2 can thaw)
+        const prevNiche = state.nicheDominance || INITIAL_NICHE_DOMINANCE;
         const hasPhototroph = state.species.some(s => s.traits?.phototroph) || state.cladogram.some(n => n.unlocked && n.trophicRole.includes('Photo'));
         let newO2 = state.atmosphere.oxygen;
         let newCO2 = state.atmosphere.co2;
+        const icePhoticFactor = (prevNiche.iceAlbedoFraction ?? 0.12) >= 0.55 ? 0.08 : 1.0;
 
         if (hasPhototroph && state.atmosphere.co2 > 0.005) {
-          const conversion = deltaTime * 0.08 * ecoFactor;
+          const conversion = deltaTime * 0.08 * ecoFactor * icePhoticFactor;
           newO2 = Math.min(25, newO2 + conversion);
           newCO2 = Math.max(0.01, newCO2 - conversion * 0.4);
         }
 
         // 2b. Walker Carbonate-Silicate Weathering & Snowball Ice-Albedo Hysteresis
-        const prevNiche = state.nicheDominance || INITIAL_NICHE_DOMINANCE;
         const geo = computeGeochemicalThermostat(
           {
             temperature: tempK,

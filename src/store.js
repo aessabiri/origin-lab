@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { broadcastSimulationMode } from './store/modeSyncRegistry.js';
+import { useProgressionStore } from './store/progressionStore.js';
 
 const DEFAULT_TARGET_PLANET = {
   name: 'Earth (Sol-III)',
@@ -110,6 +111,10 @@ export const useStore = create(
           isBirthModalOpen: true,
           universeMilestones: { ...s.universeMilestones, lifePlanted: true },
         }));
+        // Award Cosmic Ouroboros milestone before transitioning into Sovereign Science Sandbox
+        try {
+          useProgressionStore.getState().completeMilestone('cosmic_ouroboros');
+        } catch (e) {}
         get().setSimulationMode('science_sandbox');
         get().showMessage(
           `🌟 HUMAN BIRTH ACHIEVED on ${certificate.planetName}! Sovereign Science Sandbox permanently unlocked across all 6 decks.`

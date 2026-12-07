@@ -167,7 +167,11 @@ export function computeSystemicHomeostasis(state = {}) {
       ? Number((0.7 + 0.3 * (Math.max(0, Math.min(100, hbRaw)) / 100)).toFixed(2))
       : 1.0;
 
-  const alveolarPO2 = hasLungsLiver ? (state.activePathology === 'hypoxia' ? 52 : 95) : 45;
+  const alveolarPO2 = hasLungsLiver
+    ? state.activePathology === 'alveolar_hypoxia' || state.activePathology === 'hypoxia'
+      ? 52
+      : 95
+    : 45;
   const bloodPh = state.activePathology ? 7.22 : 7.4;
   const hill = computeHillOxygenSaturation({
     pO2MmHg: alveolarPO2,
@@ -177,7 +181,12 @@ export function computeSystemicHomeostasis(state = {}) {
   });
 
   const boneMineralNorm = Math.max(0, Math.min(100, state.boneMineralDensityScore ?? 100)) / 100;
-  const skeletalLoadCapacityG = Number((0.4 + boneRatio * 1.6 * boneMineralNorm).toFixed(2));
+  const colRaw = state.proteinPurityScores?.collagen_i;
+  const collagenFactor =
+    colRaw !== undefined
+      ? 0.85 + 0.15 * (Math.max(0, Math.min(100, colRaw)) / 100)
+      : 1.0;
+  const skeletalLoadCapacityG = Number((0.4 + boneRatio * 1.6 * boneMineralNorm * collagenFactor).toFixed(2));
   const gravityG = state.targetPlanet?.gravityG ?? 1.0;
   const gravitySafe = skeletalLoadCapacityG >= gravityG;
 
@@ -356,7 +365,6 @@ export const useAnatomyStore = create(
 
         if (isComplete) {
           useProgressionStore.getState().completeMilestone('complete_human_osteogenesis');
-          useProgressionStore.getState().completeMilestone('cosmic_ouroboros');
           useStore
             .getState()
             .showMessage('🏆 All 206 Human Bones Assembled via 8 Functional Sub-Assemblies!');
@@ -402,7 +410,6 @@ export const useAnatomyStore = create(
         // Check Milestone Progress (All 206 Bones)
         if (nextAssembled.length === TOTAL_BONE_COUNT) {
           useProgressionStore.getState().completeMilestone('complete_human_osteogenesis');
-          useProgressionStore.getState().completeMilestone('cosmic_ouroboros');
           useStore.getState().showMessage('🏆 All 206 Human Bones Assembled! Full HD Anatomical Systems Awakened (100%).');
           set({
             layerVisibility: {
@@ -454,7 +461,6 @@ export const useAnatomyStore = create(
           },
         });
         useProgressionStore.getState().completeMilestone('complete_human_osteogenesis');
-        useProgressionStore.getState().completeMilestone('cosmic_ouroboros');
         useStore.getState().showMessage('🏆 All 206 Bones & 6 HD Anatomical Systems Assembled!');
       },
 
@@ -571,6 +577,7 @@ export const useAnatomyStore = create(
           nextVis.skeleton = true;
           nextVis.ligaments = true;
           nextBones = ALL_206_BONES.map(b => b.id);
+          useProgressionStore.getState().completeMilestone('complete_human_osteogenesis');
           msg = '🦴 Bio-Printed Calcified Osteoid & Hyaline Matrix: All 206 Bones Materialized!';
         } else if (tissueType === 'myofibril') {
           nextVis.muscles = true;

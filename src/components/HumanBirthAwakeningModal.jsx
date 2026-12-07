@@ -57,8 +57,9 @@ const HumanBirthAwakeningModal = () => {
         activePathology,
         proteinPurityScores,
         boneMineralDensityScore,
+        targetPlanet,
       }),
-    [bioprintedTissues, assembledBones, activePathology, proteinPurityScores, boneMineralDensityScore]
+    [bioprintedTissues, assembledBones, activePathology, proteinPurityScores, boneMineralDensityScore, targetPlanet]
   );
 
   if (!isOpen) return null;

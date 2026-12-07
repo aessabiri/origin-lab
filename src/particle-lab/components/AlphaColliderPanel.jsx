@@ -4,6 +4,8 @@ import { useInventory } from '../../store/inventory.js';
 import { useStore } from '../../store.js';
 import { useParticleStore } from '../store.js';
 import { useProgressionStore } from '../../store/progressionStore.js';
+import { useCosmicClockStore } from '../../store/cosmicClockStore.js';
+import { checkAstrophysicalElementGate } from '../../constants/cosmicEpochGating.js';
 import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 
 export const ALPHA_COLLIDER_CHANNELS = [
@@ -61,14 +63,17 @@ export const ALPHA_COLLIDER_CHANNELS = [
   },
   {
     id: 'phosphorus_proton',
-    name: 'Proton Capture → P',
-    equation: '²⁸Si + ¹H → ³¹P',
-    energyMeV: 'n-Dopant',
+    name: 'Alpha-Proton Capture → ³¹P',
+    equation: '²⁸Si + ⁴He → ³¹P + ¹H',
+    energyMeV: 'n-Dopant (A=32)',
     inputs: [
       { category: 'elements', type: 'silicon', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 1 },
+    ],
+    outputs: [
+      { category: 'elements', type: 'phosphorus', amount: 1 },
       { category: 'elements', type: 'hydrogen', amount: 1 },
     ],
-    outputs: [{ category: 'elements', type: 'phosphorus', amount: 1 }],
   },
   {
     id: 'calcium_shell',
@@ -105,12 +110,22 @@ export const ALPHA_COLLIDER_CHANNELS = [
   },
 ];
 
-export function executeColliderChannel(channelId) {
+export function executeColliderChannel(channelId, options = {}) {
   const channel = ALPHA_COLLIDER_CHANNELS.find((c) => c.id === channelId);
   if (!channel) return false;
 
   const isSandbox = useStore.getState().isSandboxMode;
   const inv = useInventory.getState();
+
+  if (!isSandbox && options.enforceEpochGate) {
+    const age = useCosmicClockStore.getState().cosmicAgeYears || 0;
+    const primaryOut = channel.outputs?.[0]?.type;
+    const gate = primaryOut ? checkAstrophysicalElementGate(primaryOut, age) : { unlocked: true };
+    if (!gate.unlocked) {
+      useStore.getState().showMessage(`🔒 ${gate.reason}`);
+      return false;
+    }
+  }
 
   if (isSandbox) {
     channel.outputs.forEach((o) => inv.addResource(o.category, o.type, o.amount));
@@ -154,6 +169,7 @@ const AlphaColliderPanel = () => {
   const elements = useInventory((s) => s.elements);
   const isSandboxMode = useStore((s) => s.isSandboxMode);
   const ledgerMode = useInventory((s) => s.ledgerMode || 'standard');
+  const cosmicAgeYears = useCosmicClockStore((s) => s.cosmicAgeYears);
 
   return (
     <div className="argon-panel rounded-2xl p-3.5 flex flex-col gap-2.5 text-white w-80 max-h-[420px] pointer-events-auto border border-amber-500/35 shadow-2xl">
@@ -173,13 +189,18 @@ const AlphaColliderPanel = () => {
 
       <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
         {ALPHA_COLLIDER_CHANNELS.map((ch) => {
-          const canRun =
+          const primaryOut = ch.outputs?.[0]?.type;
+          const epochGate = isSandboxMode || !primaryOut
+            ? { unlocked: true }
+            : checkAstrophysicalElementGate(primaryOut, cosmicAgeYears);
+          const hasStock =
             isSandboxMode ||
             ch.inputs.every((inp) =>
               ledgerMode === 'blueprint'
                 ? (elements?.[inp.type] || 0) > 0
                 : (elements?.[inp.type] || 0) >= inp.amount
             );
+          const canRun = epochGate.unlocked && hasStock;
           return (
             <div
               key={ch.id}
@@ -188,12 +209,15 @@ const AlphaColliderPanel = () => {
               <div className="min-w-0">
                 <div className="text-[10px] font-bold text-slate-100 truncate">{ch.name}</div>
                 <div className="text-[9px] font-mono text-cyan-300">{ch.equation}</div>
-                <div className="text-[8px] font-mono text-slate-500">{ch.energyMeV}</div>
+                <div className="text-[8px] font-mono text-slate-500">
+                  {epochGate.unlocked ? ch.energyMeV : `🔒 ${epochGate.eraRequired}`}
+                </div>
               </div>
               <button
                 type="button"
                 disabled={!canRun}
-                onClick={() => executeColliderChannel(ch.id)}
+                title={epochGate.unlocked ? ch.equation : epochGate.reason}
+                onClick={() => executeColliderChannel(ch.id, { enforceEpochGate: true })}
                 className={`px-2.5 py-1.5 rounded-lg font-mono text-[9.5px] font-black uppercase shrink-0 transition-all cursor-pointer ${
                   canRun
                     ? 'bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 active:scale-95'

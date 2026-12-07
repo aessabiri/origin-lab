@@ -11,11 +11,13 @@ export class EarthStage extends Stage {
   private clouds: THREE.Mesh | null = null;
   private atmosphere: THREE.Mesh | null = null;
   private moon: THREE.Mesh | null = null;
-  private moon2: THREE.Mesh | null = null;
   private sun: THREE.Mesh | null = null;
   private stars: THREE.Points | null = null;
+  private lensflare: Lensflare | null = null;
+  private flareTexMain: THREE.Texture | null = null;
+  private flareTexGhost: THREE.Texture | null = null;
   
-  private meteors: THREE.Mesh[] = [];
+  private meteors: THREE.Object3D[] = [];
 
   private uniforms = {
     time: { value: 0 },
@@ -109,14 +111,10 @@ export class EarthStage extends Stage {
     ));
     this.scene.add(this.atmosphere);
 
-    // 5. Moons
+    // 5. Moon (Luna)
     this.moon = this.register(new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.9 })));
     this.moon.position.set(8, 0, 0);
     this.scene.add(this.moon);
-
-    this.moon2 = this.register(new THREE.Mesh(new THREE.SphereGeometry(0.25, 32, 32), new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 1.0 })));
-    this.moon2.position.set(-11, 2, 0);
-    this.scene.add(this.moon2);
 
     // 6. Sun & Lensflare
     this.sun = this.register(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 32), new THREE.MeshBasicMaterial({ color: 0xffffff })));
@@ -126,6 +124,9 @@ export class EarthStage extends Stage {
     const lensflare = new Lensflare();
     const textureMain = TextureUtils.createSunHueTexture();
     const textureGhost = TextureUtils.createFlareGhostTexture();
+    this.lensflare = lensflare;
+    this.flareTexMain = textureMain;
+    this.flareTexGhost = textureGhost;
     
     lensflare.addElement(new LensflareElement(textureMain, 800, 0, new THREE.Color(0xffffff)));
     lensflare.addElement(new LensflareElement(textureGhost, 60, 0.6, new THREE.Color(0xffffff)));
@@ -173,6 +174,19 @@ export class EarthStage extends Stage {
     this.meteors.push(meteor);
   }
 
+  private disposeMeteor(m: THREE.Object3D) {
+    this.scene.remove(m);
+    m.traverse((child: any) => {
+      if (child.geometry && !child.userData?.isCachedGeometry) {
+        child.geometry.dispose();
+      }
+      if (child.material) {
+        if (Array.isArray(child.material)) child.material.forEach((mat: THREE.Material) => mat.dispose());
+        else child.material.dispose();
+      }
+    });
+  }
+
   private updateMeteors(time: number, delta: number) {
     for (let i = this.meteors.length - 1; i >= 0; i--) {
         const m = this.meteors[i];
@@ -182,7 +196,7 @@ export class EarthStage extends Stage {
             const pos = (m as any).targetPos;
             const slot = this.uniforms.impacts.value.findIndex((v: THREE.Vector4) => v.w <= 0.01);
             if (slot !== -1) this.uniforms.impacts.value[slot].set(pos.x, pos.y, pos.z, 1.0);
-            this.scene.remove(m);
+            this.disposeMeteor(m);
             this.meteors.splice(i, 1);
         } else {
             m.position.lerpVectors((m as any).startPos, (m as any).targetPos, progress);
@@ -202,18 +216,24 @@ export class EarthStage extends Stage {
         this.uniforms.impacts.value.forEach((v: THREE.Vector4) => { if (v.w > 0) v.w -= delta * 0.4; });
     } else {
         this.uniforms.impacts.value.forEach((v: THREE.Vector4) => v.w = 0);
-        this.meteors.forEach(m => this.scene.remove(m));
+        this.meteors.forEach(m => this.disposeMeteor(m));
         this.meteors = [];
     }
     if (this.earth) this.earth.rotation.y += 0.03 * delta;
     if (this.clouds) this.clouds.rotation.y += 0.05 * delta;
     if (this.moon) { this.moon.position.x = Math.cos(t * 0.08) * 8; this.moon.position.z = Math.sin(t * 0.08) * 8; }
-    if (this.moon2) { this.moon2.position.x = Math.cos(t * 0.12) * 11; this.moon2.position.z = Math.sin(t * 0.12) * 11; this.moon2.position.y = Math.sin(t * 0.12) * 3; }
   }
 
-  destroy() { 
-    this.meteors.forEach(m => this.scene.remove(m));
+  destroy() {
+    this.meteors.forEach(m => this.disposeMeteor(m));
+    if (this.lensflare) {
+      this.sunLight.remove(this.lensflare);
+      this.lensflare.dispose();
+      this.lensflare = null;
+    }
+    if (this.flareTexMain) { this.flareTexMain.dispose(); this.flareTexMain = null; }
+    if (this.flareTexGhost) { this.flareTexGhost.dispose(); this.flareTexGhost = null; }
     super.destroy();
-    this.earth = null; this.clouds = null; this.atmosphere = null; this.moon = null; this.moon2 = null; this.sun = null; this.stars = null; this.meteors = [];
+    this.earth = null; this.clouds = null; this.atmosphere = null; this.moon = null; this.sun = null; this.stars = null; this.meteors = [];
   }
 }

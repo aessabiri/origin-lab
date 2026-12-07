@@ -137,6 +137,8 @@ export const PlanetaryRightColumn = ({
   ecoMetrics,
   species,
   compiledGenome,
+  timeWarp = 1,
+  setTimeWarp,
 }) => {
   const nicheDominance = usePlanetaryStore((s) => s.nicheDominance) || {
     dominantBranch: 'microbial',
@@ -179,17 +181,40 @@ export const PlanetaryRightColumn = ({
       <div className="flex-1 flex flex-col min-h-0">
         {/* Branching Ecological Niches & Geochemical Thermostat Telemetry */}
         <div className="mb-3 p-2.5 rounded-2xl bg-[#070b14] border border-cyan-500/20 space-y-2 shrink-0">
-          <div className="flex items-center justify-between text-[9px] font-mono">
-            <span className="text-cyan-300 font-bold uppercase tracking-wider">
-              🌿 Niche Competition & Thermostat
+          <div className="flex items-center justify-between text-[9px] font-mono gap-2">
+            <span className="text-cyan-300 font-bold uppercase tracking-wider truncate">
+              🌿 Niche & Thermostat
             </span>
-            <span className="text-slate-400">
-              Albedo: <strong className={nicheDominance.iceAlbedoFraction >= 0.55 ? 'text-sky-300' : 'text-emerald-300'}>
-                {Math.round((nicheDominance.iceAlbedoFraction ?? 0.12) * 100)}%
-              </strong>
-              {' · '}Weathering: <strong className="text-cyan-300">{(nicheDominance.silicateWeatheringFlux || 0).toFixed(4)}</strong>
-            </span>
+            {typeof setTimeWarp === 'function' && (
+              <div className="flex items-center gap-0.5 bg-[#040812] border border-white/10 rounded-lg p-0.5 shrink-0">
+                {[1, 10, 25].map((spd) => (
+                  <button
+                    key={spd}
+                    type="button"
+                    onClick={() => setTimeWarp(spd)}
+                    className={`px-1.5 py-0.5 rounded text-[8.5px] font-mono font-bold transition-all cursor-pointer ${
+                      timeWarp === spd
+                        ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40'
+                        : 'text-slate-500 hover:text-slate-300'
+                    }`}
+                  >
+                    {spd}x
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+          <div className="text-[8.5px] font-mono text-slate-400">
+            Albedo: <strong className={nicheDominance.iceAlbedoFraction >= 0.55 ? 'text-sky-300' : 'text-emerald-300'}>
+              {Math.round((nicheDominance.iceAlbedoFraction ?? 0.12) * 100)}%
+            </strong>
+            {' · '}Weathering: <strong className="text-cyan-300">{(nicheDominance.silicateWeatheringFlux || 0).toFixed(4)}</strong>
+          </div>
+          {nicheDominance.iceAlbedoFraction >= 0.55 && (
+            <div className="text-[8.5px] font-mono text-sky-200 bg-sky-950/60 border border-sky-400/40 rounded-lg px-2 py-1">
+              ❄️ Snowball Earth Ice-Albedo Lock active — outgas volcanic CO₂ ≥ 0.8% to thaw.
+            </div>
+          )}
           {nicheDominance.sauropsidaShare > 0 || nicheDominance.synapsidaShare > 0 ? (
             <div className="space-y-1">
               <div className="flex justify-between text-[8.5px] font-mono">
@@ -207,11 +232,11 @@ export const PlanetaryRightColumn = ({
               )}
             </div>
           ) : (
-            <div className="text-[8.5px] font-mono text-slate-400">
-              {nicheDominance.iceAlbedoFraction >= 0.55
-                ? '❄️ Snowball Earth Ice-Albedo Lock active — outgas volcanic CO₂ ≥ 0.8% to thaw.'
-                : 'Walker Carbonate-Silicate Thermostat stabilizing liquid oceans.'}
-            </div>
+            nicheDominance.iceAlbedoFraction < 0.55 && (
+              <div className="text-[8.5px] font-mono text-slate-400">
+                Walker Carbonate-Silicate Thermostat stabilizing liquid oceans.
+              </div>
+            )
           )}
         </div>
 

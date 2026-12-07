@@ -42,6 +42,7 @@ const PlanetaryView = () => {
   const [activeTab, setActiveTab] = useState(TABS.CLADOGRAM);
   const [selectedClade, setSelectedClade] = useState(null);
   const [globeMode, setGlobeMode] = useState('3d');
+  const [timeWarp, setTimeWarp] = useState(1);
   const setIsBirthModalOpen = useStore((s) => s.setIsBirthModalOpen);
   const setCurrentView = useStore((s) => s.setCurrentView);
   const isHomininiUnlocked = Boolean(cladogram?.some((c) => c.id === 'hominini' && c.unlocked));
@@ -84,9 +85,9 @@ const PlanetaryView = () => {
 
   useEffect(() => {
     if (!seededOrganism) return;
-    const interval = setInterval(() => evolveStep(1, {}), 1000);
+    const interval = setInterval(() => evolveStep(timeWarp, {}), 1000);
     return () => clearInterval(interval);
-  }, [seededOrganism, evolveStep]);
+  }, [seededOrganism, evolveStep, timeWarp]);
 
   useEffect(() => {
     if (temperature < 350 && era === 'HADEAN' && seededOrganism) {
@@ -286,6 +287,8 @@ const PlanetaryView = () => {
             ecoMetrics={ecoMetrics}
             species={species}
             compiledGenome={compiledGenome}
+            timeWarp={timeWarp}
+            setTimeWarp={setTimeWarp}
           />
         </div>
       )}

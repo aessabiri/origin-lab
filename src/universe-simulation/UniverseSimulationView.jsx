@@ -43,9 +43,9 @@ const UniverseSimulationView = () => {
 
   const assembledBones = useAnatomyStore((state) => state.assembledBones) || [];
   const bioprintedTissues = useAnatomyStore((state) => state.bioprintedTissues) || {};
-  const proteinPurityScores = useAnatomyStore((state) => state.proteinPurityScores);
-  const boneMineralDensityScore = useAnatomyStore((state) => state.boneMineralDensityScore);
-  const postureState = useAnatomyStore((state) => state.postureState);
+  const proteinPurityScores = useBioStore((state) => state.proteinPurityScores);
+  const boneMineralDensityScore = useBioStore((state) => state.boneMineralDensityScore);
+  const activePathology = useAnatomyStore((state) => state.activePathology);
 
   const era = usePlanetaryStore((state) => state.era);
   const setPlanetaryEra = usePlanetaryStore((state) => state.setEra);
@@ -71,17 +71,17 @@ const UniverseSimulationView = () => {
       computeSystemicHomeostasis({
         assembledBones,
         bioprintedTissues,
+        activePathology,
         proteinPurityScores,
         boneMineralDensityScore,
-        postureState,
         targetPlanet
       }),
     [
       assembledBones,
       bioprintedTissues,
+      activePathology,
       proteinPurityScores,
       boneMineralDensityScore,
-      postureState,
       targetPlanet
     ]
   );
@@ -249,13 +249,17 @@ const UniverseSimulationView = () => {
     if (!managerRef.current) return;
     const paused = managerRef.current.togglePause();
     setIsPaused(paused);
-  }, []);
+    useCosmicClockStore.getState().setTimeScale(paused ? 0 : speed >= 25 ? 100 : speed >= 5 ? 10 : 1);
+  }, [speed]);
 
   const handleSpeedChange = useCallback((newSpeed) => {
     if (!managerRef.current) return;
     managerRef.current.setTimeScale(newSpeed);
     setSpeed(newSpeed);
-  }, []);
+    if (!isPaused) {
+      useCosmicClockStore.getState().setTimeScale(newSpeed >= 25 ? 100 : newSpeed >= 5 ? 10 : 1);
+    }
+  }, [isPaused]);
 
   const handleSelectPlanet = useCallback((index) => {
     if (!managerRef.current) return;
@@ -267,7 +271,8 @@ const UniverseSimulationView = () => {
       if (stage && stage.planets && stage.planets[index]) {
         const planet = stage.planets[index];
         const scan = planet.scanData;
-        const score = scan ? Math.round((scan.o2 * 2 + scan.h2o) / 2.5) : 0;
+        const rawScore = scan ? Math.round((scan.o2 * 2 + scan.h2o) / 2.5) : 0;
+        const score = planet.name === 'Earth' ? Math.max(88, rawScore) : rawScore;
         const gravityMap = {
           Mercury: 0.38,
           Venus: 0.9,
