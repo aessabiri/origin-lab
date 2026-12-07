@@ -70,13 +70,14 @@ Before closing any coding session or handing off, the AI **must**:
 1. Run `npm test -- --run && npm run build && node scripts/check-bundle-budget.mjs` (plus `node scripts/webgl-smoke.mjs` if UI/WebGL changed).
 2. Verify `git status --ignored -s` (clean working tree or intentional staged state; private ignored files untouched).
 3. **Update Section 5 (`Current Session State`) below** to reflect the exact date/time, HEAD commit, verified metrics, work completed today, and remaining/next-session goals.
+4. **Append to [`CHANGELOG.md`](./CHANGELOG.md):** Prepend a concise dated entry (commit hash, scope, key files/techniques, and verified metrics) under the top milestone section whenever a phase, wave, or feature lands—keeping Section 5 below ultra-lean (rolling state only) while `CHANGELOG.md` preserves permanent project history.
 
 ---
 
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-07 20:11 CET`
+- **Last Updated:** `2026-12-07 20:20 CET`
 - **Active Branch & Git State:** `argon` — Phase 10 & Phase 11 (Waves 1–5) verified, committed, and pushed to `origin/argon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
 - **Verified Health Baseline:**
   - **Vitest:** `51/51` suites, `264/264` tests passing
@@ -91,6 +92,7 @@ Before closing any coding session or handing off, the AI **must**:
 - **Phase 11 Wave 3 (`453e933` — WebGPU Compute & Frame-Budget CI Gate):** Added progressive WGSL compute particle advection (`WebGPUParticleCompute.ts`) for `PlasmaStage` & `BigBangStage` with automatic WebGL2 GLSL fallback, and upgraded `scripts/webgl-smoke.mjs` with cosmic epoch & Deck 7 module sweeps + dual-tier frame-time enforcement.
 - **Phase 11 Wave 4 (`5a96051` — SDK Phase 2 Isolated Web Worker Sandbox):** Built `workerSandbox.ts` (64 KB payload cap, 60 msg/s rate limit, 3 s watchdog termination, XSS-free schema sanitization, bridge RPC mediation), `SandboxedModuleView.jsx`, and reference Worker-sandboxed module `src/modules/orbital-mechanics-worker/`.
 - **Phase 11 Wave 5 (Regression Suite, Docs & Remote Push):** Added `phase11_organs_cpu_webgpu_sandbox.test.jsx`, fixed `CpuWaferBus3D.tsx` light position assignment, synced `ROADMAP.md` & `COMMUNITY_HUB_ARCHITECTURE.md`, verified `51/51` suites + build + WebGL smoke, and pushed `argon` to `origin/argon`.
+- **Master Engineering Chronicle (`CHANGELOG.md`):** Reconstructed the complete 15-month, 200-commit R&D timeline (`2025-09-11` → `2026-12-07`, Eras 1–5 & Phases 1–11) into `CHANGELOG.md`, indexed it in `docs/README.md`, and wired automatic append-only updates into `start.md` §4.
 
 ### Remaining / Next-Session Goals (Deferred Backlog)
 1. **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deploy:** Deferred per user note until RedServer (`192.168.178.109`) is powered back on; automate atomic `dist/` release swap behind `systemd` (`Restart=always`) and `https://redserver.tail2cd01a.ts.net/`.
