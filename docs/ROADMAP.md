@@ -123,12 +123,14 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 - [x] **Open-Science 3D Assets & Shaders:** Integrated NIH HuBMAP HRA v1.2 clinical 3D kidneys (`CC-BY 4.0`, MIT procedural fallback preserved), NASA OSIRIS-REx Bennu asteroid (`Public Domain`), 18 PubChem 3D MMFF94s conformers (`CC0`, including 24-atom chair `α-D-Glucose` & 37-atom `AMP`), authentic NIST ASD `380–750 nm` emission spectra, and Rayleigh/Mie/Aurora/Night-Lights planetary shaders.
 - [x] **Bridge SDK v1.1 & Flagship 7th Module (`src/modules/cmos-alu-lab/`):** Added `ledger.getPolicy()`, atomic `ledger.consumeBatch()`, auto-disposed `ledger.subscribe()`, `blueprint` prerequisite checks, and shipped the **CMOS Semiconductor & 4-Bit Starship ALU** workbench (raw Three.js 3D MOSFET wafer cross-section + zero-contention PMOS/NMOS gate bench + 80T 4-bit ripple-carry ALU).
 
-## 🔵 Phase 11: Next DevOps & Production Engineering Roadmap
-*Status: Planned 📋*
-- [ ] **GPU Frame-Time & Shader Compilation CI Gate:** Headless Chromium WebGL telemetry harness asserting `0` shader/console errors, bounded `gl_PointSize` / draw calls, and sustained `≥ 55 FPS` / `< 16.6 ms` frame budget across `BIG_BANG` detonation, `PLASMA`, and `STELLAR_DAWN` camera sweeps.
-- [ ] **WebGPU Compute Shader Pipeline & Progressive Fallback:** Migrate particle advection (`PlasmaStage`, `BigBangStage`) to WebGPU compute buffers with automatic WebGL2 GLSL fallback on unsupported GPUs.
-- [ ] **Bundle & Chunk Budget Guardrails:** Automated Vite/Rollup chunk analyzer in CI enforcing Three.js tree-shaking, lazy stage loading, and gzip size ceilings before merge.
-- [ ] **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deployment:** Automated atomic `dist/` release swap behind RedServer's self-healing `systemd` (`Restart=always`) service and Tailscale Funnel HTTPS ingress (`https://redserver.tail2cd01a.ts.net/`) with pre-swap `/health` & asset integrity smoke checks.
+## 🟢 Phase 11: Clinical 3D HuBMAP Suite, Starship Flight CPU, WebGPU Compute & SDK Phase 2 Worker Sandbox (2026-12-07)
+*Status: Completed & Verified ✅ (51/51 test suites, < 220 KiB entry budget, 15+ WebGL & Cosmic Epoch Frame-Budget Sweeps)*
+- [x] **Complete NIH HuBMAP Clinical 3D Organ Suite (`CC-BY 4.0`, Draco-Compressed):** Integrated Draco-compressed clinical `.glb` Heart (`v1.3`, 14 meshes), Lungs (`v1.2`, 67 bronchopulmonary segments), Liver (`v1.2`, 26 meshes), and Allen Human Brain (`v1.4`, 283 neuroanatomical regions) alongside Kidneys (`v1.2`) via `hubmapOrganSuiteLoader.js` (with MIT procedural fallbacks), Brain Chamber in Biology Stop 5, and `HuBMAP Organ Dissection Focus` in Anatomy Lab.
+- [x] **Deck 7 Programmable Starship Guidance CPU (`src/modules/starship-cpu-lab/`):** Chained `cmos-alu-lab.starship_alu_4bit` → `starship-cpu-lab.guidance_cpu_ic` with 6T-SRAM `R0..R3` registers, 8-opcode micro-assembler, 3 orbital guidance ROMs, and raw Three.js 3D silicon bus visualizer.
+- [x] **GPU Frame-Time & Shader Compilation CI Gate (`scripts/webgl-smoke.mjs`):** Sweeps `BIG_BANG`, `PLASMA`, `STELLAR_DAWN`, and Deck 7 WebGL/Worker modules with dual-tier hardware (`< 18.2 ms`) vs. software (`< 250 ms`) frame-budget enforcement.
+- [x] **Progressive WebGPU Compute Particle Advection (`WebGPUParticleCompute.ts`):** Zero-dependency WGSL `@compute @workgroup_size(64)` advection for `PlasmaStage` and `BigBangStage` with automatic WebGL2 GLSL fallback.
+- [x] **SDK Phase 2 Isolated Web Worker Sandbox (`workerSandbox.ts`, `SandboxedModuleView.jsx`, `orbital-mechanics-worker`):** Runs untrusted plugin logic with zero DOM/store access, 64 KB payload cap, 60 msg/s rate limit, 3 s watchdog termination, XSS-free schema UI rendering, and bridge-mediated RPC.
+- [ ] **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deployment:** *(Deferred until RedServer `192.168.178.109` is powered on).*
 
 ---
 

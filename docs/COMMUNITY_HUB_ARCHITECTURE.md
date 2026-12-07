@@ -109,9 +109,14 @@ export interface OriginModuleManifest<TSave = Record<string, unknown>> {
 * **`bridge.ledger.hasUnlocked(category, type)`** — Dual-mode unlock check (always `true` in `science_sandbox`, or when stock > 0 / discovered in `campaign`).
 * **`bridge.ledger.consumeStock(category, type, amount)`** — Non-depleting in `science_sandbox`; executes atomic stock deduction via `useInventory.executeTransaction` in `campaign` mode.
 * **`bridge.ledger.emitArtifact(artifactId, amount, metadata)`** — Enforces strict `<moduleId>.*` namespace prefix and manifest output declaration before writing to `useInventory.artifacts`.
+* **`bridge.ledger.getPolicy()` / `bridge.ledger.consumeBatch(inputs)` / `bridge.ledger.subscribe(cb)`** — SDK v1.1 policy inspection (`standard` / `strict` / `blueprint`), atomic multi-input transactions, and auto-disposed reactive ledger subscriptions.
 * **`bridge.clock.getCosmicAgeYears()` / `bridge.clock.subscribe(cb)`** — Subscribes to `cosmicClockStore` with automatic leak-free cleanup on unmount.
 * **`bridge.audio.playChime(...)` / `bridge.audio.playSynthesisChord()`** — Routes audio safely through `cosmicAudioBus`.
 * **`bridge.save.getState()` / `bridge.save.setState(patchOrUpdater)`** — Reads/writes namespaced module state persisted in `timeCapsule.js` (`.origin.json`).
+
+### Phase 2 Worker-Sandboxed Execution (`executionMode: 'worker-sandbox'`)
+
+Untrusted or external plugins can set `executionMode: 'worker-sandbox'` and provide `workerFactory: () => new Worker(...)` (implemented in `src/core/bridge/workerSandbox.ts` and `src/components/SandboxedModuleView.jsx`, demonstrated by `src/modules/orbital-mechanics-worker/`). Worker modules run with zero `window`/`document`/`localStorage` access, emit strictly sanitized declarative JSON UI schemas (zero raw HTML/XSS), and are protected by a 64 KB payload cap, 60 msg/s rate limiter, and 3 s watchdog `terminate()` circuit-breaker.
 
 ---
 

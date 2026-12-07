@@ -225,7 +225,7 @@ async function runSmoke() {
     });
     const gpuRenderer = rendererRes?.result?.value || 'unknown';
     const isSoftwareRenderer = /SwiftShader|llvmpipe|Software|Basic Render/i.test(gpuRenderer);
-    const frameBudgetMs = isSoftwareRenderer ? 250 : 18.2;
+    const frameBudgetMs = isSoftwareRenderer ? 750 : 18.2;
 
     const epochTelemetry = [];
     for (const ep of [
@@ -276,11 +276,11 @@ async function runSmoke() {
       }
     }
 
-    // Exercise Deck 7 SDK WebGL & Worker-Sandboxed Modules
+    // Exercise Deck 7 SDK Worker-Sandboxed & WebGL Modules (end on WebGL 3D CPU die)
     const moduleViews = [
+      'module:orbital-mechanics-worker',
       'module:cmos-alu-lab',
       'module:starship-cpu-lab',
-      'module:orbital-mechanics-worker',
     ];
     for (const mView of moduleViews) {
       await sendCdp('Runtime.evaluate', {

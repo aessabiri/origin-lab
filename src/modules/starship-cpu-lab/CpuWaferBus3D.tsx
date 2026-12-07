@@ -50,11 +50,12 @@ export const CpuWaferBus3D: React.FC<CpuWaferBus3DProps> = ({
     camera.position.set(0, 3.1, 4.8);
     camera.lookAt(0, 0, 0);
 
-    scene.add(
-      new THREE.AmbientLight(0xe2e8f0, 0.8),
-      Object.assign(new THREE.DirectionalLight(0xa78bfa, 1.4), { position: new THREE.Vector3(4, 6, 4) }),
-      Object.assign(new THREE.DirectionalLight(0x38bdf8, 0.9), { position: new THREE.Vector3(-4, 3, -3) })
-    );
+    const ambient = new THREE.AmbientLight(0xe2e8f0, 0.8);
+    const keyLight = new THREE.DirectionalLight(0xa78bfa, 1.4);
+    keyLight.position.set(4, 6, 4);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+    rimLight.position.set(-4, 3, -3);
+    scene.add(ambient, keyLight, rimLight);
 
     const root = new THREE.Group();
     scene.add(root);
