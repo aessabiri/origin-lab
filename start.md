@@ -77,12 +77,14 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-07 23:45 CET`
-- **Active Branch & Git State:** `argon` — Phases 10, 11, and 12 (Waves 1–4) verified, committed, and pushed to `origin/argon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
+- **Last Updated:** `2026-12-08 00:24 CET`
+- **Active Branch & Git State:** `carbon` (branched cleanly from up-to-date `argon @ 9764ac6`) — Phase 13 (Waves 1–5) verified, committed, and pushed to `origin/carbon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
 - **Verified Health Baseline:**
-  - **Vitest:** `52/52` suites, `268/268` tests passing
-  - **Vite Production Build:** `5.79s`, Entry Chunk `187.23 kB < 220 kB` (`ChemistryApp` lazy chunk `132.13 kB`, `pubchemConformers` `13.08 kB`, `starship-cpu-lab` `13.99 kB`, `cmos-alu-lab` `15.37 kB`)
-  - **WebGL & Epoch Frame-Budget Smoke:** `15` view sweeps (`1280×720` & `1024×768` + 3 Deck 7 modules) + `3` cosmic epochs (`BIG_BANG` `133.3 ms`, `PLASMA` `207.6 ms`, `STELLAR_DAWN` `418.2 ms` on SwiftShader; `< 18.2 ms` hardware GPU gate), `0` overflow, `0` uncaught errors, `0` shader errors
+  - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors across all `40` `.ts`/`.tsx` files
+  - **Binary IP & Stoichiometry Judges:** `scripts/check-glb-licenses.mjs` (`0` `CC-BY-NC` nodes across `15` `.glb` files on disk) + `scripts/check-stoichiometry.mjs` (`88/88` reactions `Δ = 0`)
+  - **Vitest:** `53/53` suites, `272/272` tests passing
+  - **Vite Production Build:** `5.74s`, Entry Chunk `187.24 kB < 220 kB` (`ChemistryApp` `132.26 kB`, `Universe` `153.40 kB`, `planetUniformBridge` `15.64 kB`)
+  - **WebGL & Causal Smoke:** `15` view sweeps (`1280×720` & `1024×768` + 3 Deck 7 modules) + `4`-deck causal biosphere stability sweep (`canvases: 1 <= 2`) + `3` cosmic epochs (`BIG_BANG` `133.3 ms`, `PLASMA` `203.0 ms`, `STELLAR_DAWN` `407.6 ms` on SwiftShader; `< 18.2 ms` hardware GPU gate), `0` overflow, `0` uncaught errors, `0` shader errors
   - **Guarded Line Headroom:** `AnatomyCanvas.jsx` **517/600**, `PlanetaryView.jsx` **299/310**, `CockpitSceneBuilder.js` **1080/1100**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `VesselVisuals.jsx` **57/100**
 
 ### What Was Done This Session (`2026-12-06` → `2026-12-07`)
@@ -98,8 +100,14 @@ Before closing any coding session or handing off, the AI **must**:
   - **Wave 2 (`1efcb30`):** Raw Three.js 3D PBR borosilicate glassware (`Vessel3DCanvas.jsx`) with `LatheGeometry` vessels, `InstancedMesh` bubbles, Miller-Urey 3D lightning, electrodes & heater coil; decompressed `VesselVisuals.jsx` (`704 → 57` lines via `visuals/svgGlasswareShapes.jsx`); added live `VAC / atm` pressure badge.
   - **Wave 3 (`0a7d686`):** Built `nistIrSpectra.js` (NIST SRD 69 FTIR `4000–500 cm⁻¹` Lorentzian evaluator) and `ReactionSpectraPanel.jsx` (`⚡ Ea/ΔG` reaction-coordinate oscilloscope, `🌈 NIST FTIR`, `📈 Titration` S-curve), auto-synced `MoleculeViewer3D.jsx` to the selected vessel, docked both in `ChemistryApp.jsx`, and credited NIST SRD 69.
   - **Wave 4 (Regression Suite & Docs Sync):** Added `src/test/phase12_chemistry_3d_titration_ftir.test.jsx` (`52/52` suites / `268/268` tests), synced `CHANGELOG.md`, `docs/ROADMAP.md`, and `start.md` §5, and pushed `argon` to `origin/argon`.
+- **Phase 13 (`carbon`, `f77442a`, `32e7e80`, `07f959a`, `92e5651` + Wave 5 — Causal Closure, Binary IP Cleanroom & Compiler/Sandbox Hardening):**
+  - **Wave 1 (`f77442a`):** Physically stripped `Kidney.l` & `Kidney.r` (`CC-BY-NC 4.0`, `18.7 KB`) from `public/models/visceral.glb` via `scripts/prune-glb-ip.mjs` and wired `scripts/check-glb-licenses.mjs` into CI (`0` NC nodes on disk).
+  - **Wave 2 (`32e7e80`):** Added `sodium-acetate` & `ammonium-chloride`, created `speciesFormulaRegistry.js`, balanced all `88/88` reactions (`Δatoms = 0`), blocked 1-step elemental shortcuts in `strict` mode, upgraded `data.test.js`, and wired `scripts/check-stoichiometry.mjs` into CI.
+  - **Wave 3 (`07f959a`):** Decoupled `uIceFraction`, `uCivLights`, `uO2Atm`, `uCO2Atm` in `EarthShaders.ts` via `planetUniformBridge.js` (fixing frozen warm Proterozoic & Phanerozoic dinosaur city lights), synced Deck 1 `EarthStage.ts` live to `planetaryStore.js`, and disposed all 6 geometries + 6 materials in `PlanetGlobe3D.jsx`.
+  - **Wave 4 (`92e5651`):** Added strict `tsconfig.json` + `tsc --noEmit` CI gate (`0` errors across 40 `.ts`/`.tsx` files) and hardened `workerSandbox.ts` (production Worker-only enforcement, $O(\text{limit})$ `estimatePayloadBytes`, deny-by-default manifest RPC `permissions`).
+  - **Wave 5 (Causal Smoke, RedServer Deployer & Docs Sync):** Upgraded `scripts/webgl-smoke.mjs` with cross-deck canvas stability check, added `scripts/deploy-redserver.sh` (verified via `--dry-run`), added `src/test/phase13_ip_stoichiometry_planet_sandbox.test.jsx` (`53/53` suites / `272` tests), synced `CHANGELOG.md`/`ROADMAP.md`/`start.md`, and pushed `origin/carbon`.
 
 ### Remaining / Next-Session Goals (Deferred Backlog)
-1. **Phase 13 Candidate — Deck 6 Live 3D Planetary Biosphere Globe:** Upgrade Planetary Evolution view with an interactive raw Three.js 3D atmospheric/hydrosphere globe driven by Snowball/O₂/K-Pg contingency states.
-2. **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deploy:** Deferred per user note until RedServer (`192.168.178.109`) is powered back on; automate atomic `dist/` release swap behind `systemd` (`Restart=always`) and `https://redserver.tail2cd01a.ts.net/`.
+1. **Phase 14 Candidate — Standalone SDK Verifier CLI (`npx origin-sdk verify`) & WebGPU Morphogenesis:** Portable contract/sandbox verifier for external Deck 7 module authors + reaction-diffusion Turing patterns on Deck 6.
+2. **Zero-Downtime RedServer (`:8080`) Live Cutover:** Activate `bash scripts/deploy-redserver.sh` once OptiPlex 5060 RedServer (`192.168.178.109`) is powered back on.
 <!-- DYNAMIC_STATE_END -->

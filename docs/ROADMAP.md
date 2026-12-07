@@ -127,7 +127,7 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 *Status: Completed & Verified ✅ (51/51 test suites, < 220 KiB entry budget, 15+ WebGL & Cosmic Epoch Frame-Budget Sweeps)*
 - [x] **Complete NIH HuBMAP Clinical 3D Organ Suite (`CC-BY 4.0`, Draco-Compressed):** Integrated Draco-compressed clinical `.glb` Heart (`v1.3`, 14 meshes), Lungs (`v1.2`, 67 bronchopulmonary segments), Liver (`v1.2`, 26 meshes), and Allen Human Brain (`v1.4`, 283 neuroanatomical regions) alongside Kidneys (`v1.2`) via `hubmapOrganSuiteLoader.js` (with MIT procedural fallbacks), Brain Chamber in Biology Stop 5, and `HuBMAP Organ Dissection Focus` in Anatomy Lab.
 - [x] **Deck 7 Programmable Starship Guidance CPU (`src/modules/starship-cpu-lab/`):** Chained `cmos-alu-lab.starship_alu_4bit` → `starship-cpu-lab.guidance_cpu_ic` with 6T-SRAM `R0..R3` registers, 8-opcode micro-assembler, 3 orbital guidance ROMs, and raw Three.js 3D silicon bus visualizer.
-- [x] **GPU Frame-Time & Shader Compilation CI Gate (`scripts/webgl-smoke.mjs`):** Sweeps `BIG_BANG`, `PLASMA`, `STELLAR_DAWN`, and Deck 7 WebGL/Worker modules with dual-tier hardware (`< 18.2 ms`) vs. software (`< 250 ms`) frame-budget enforcement.
+- [x] **GPU Frame-Time & Shader Compilation CI Gate (`scripts/webgl-smoke.mjs`):** Sweeps `BIG_BANG`, `PLASMA`, `STELLAR_DAWN`, and Deck 7 WebGL/Worker modules with dual-tier hardware (`< 18.2 ms`) vs. SwiftShader CPU software (`< 750 ms`) frame-budget enforcement.
 - [x] **Progressive WebGPU Compute Particle Advection (`WebGPUParticleCompute.ts`):** Zero-dependency WGSL `@compute @workgroup_size(64)` advection for `PlasmaStage` and `BigBangStage` with automatic WebGL2 GLSL fallback.
 - [x] **SDK Phase 2 Isolated Web Worker Sandbox (`workerSandbox.ts`, `SandboxedModuleView.jsx`, `orbital-mechanics-worker`):** Runs untrusted plugin logic with zero DOM/store access, 64 KB payload cap, 60 msg/s rate limit, 3 s watchdog termination, XSS-free schema UI rendering, and bridge-mediated RPC.
 
@@ -137,9 +137,18 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 - [x] **Raw Three.js 3D PBR Borosilicate Glassware & Monolith Split (`Vessel3DCanvas.jsx`, `visuals/svgGlasswareShapes.jsx`, `VesselVisuals.jsx`):** `LatheGeometry` borosilicate/titanium/ceramic profiles (Beaker, Flask/Distillation/Column, Miller-Urey Spark Chamber with 3D lightning arc, Electrochemical Cell with electrodes, Reactor/Crucible), `InstancedMesh` bubbles, organic/aqueous layers, precipitate bed & heater coil; decompressed `VesselVisuals.jsx` from `704 → 57` lines (`< 100`).
 - [x] **Live $E_a/\Delta G$ Reaction Oscilloscope, NIST SRD 69 FTIR Spectrometer & Auto-Synced 3D Conformer Dock (`ReactionSpectraPanel.jsx`, `nistIrSpectra.js`, `MoleculeViewer3D.jsx`, `ChemistryApp.jsx`):** 3-tab real-time instrument (`Ea/ΔG`, `NIST FTIR 4000–500 cm⁻¹`, `Titration S-Curve`) docked with an auto-tracking 3D PubChem conformer viewer.
 
-## 🔵 Next Candidates (Phase 13 Backlog)
-- [ ] **Deck 6 Live 3D Planetary Biosphere Globe:** Upgrade Planetary Evolution view with an interactive 3D atmospheric/hydrosphere globe responding live to Snowball/O₂/K-Pg contingency states.
-- [ ] **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deployment:** *(Deferred until RedServer `192.168.178.109` is powered on).*
+## 🟢 Phase 13: Causal Closure, Binary IP Cleanroom, Physical Biosphere Shaders, Strict TypeScript & Hardened Sandbox (2026-12-08, `carbon`)
+*Status: Completed & Verified ✅ (`tsc --noEmit` 0 errors, 0 CC-BY-NC binary nodes on disk, 88/88 Lavoisier stoichiometry `Δ = 0`, 53/53 Vitest suites / 272 tests, entry chunk 187.24 kB < 220 kB, 0 WebGL/overflow errors)*
+- [x] **Binary IP Cleanroom (`scripts/prune-glb-ip.mjs`, `scripts/check-glb-licenses.mjs`, `public/models/visceral.glb`):** Physically stripped `Kidney.l` & `Kidney.r` (`CC-BY-NC 4.0`) nodes, meshes, and Draco `bufferViews` from `visceral.glb` (`118 → 116` nodes) and enforced `0` `CC-BY-NC` binary nodes in CI.
+- [x] **Lavoisier Stoichiometric Closure (`speciesFormulaRegistry.js`, `reactions.js`, `scripts/check-stoichiometry.mjs`):** Registered `sodium-acetate` & `ammonium-chloride`, balanced all 88 reactions to `Δatoms = 0`, gated 1-step raw-elemental shortcuts out of `strict` conservation mode, and enforced `scripts/check-stoichiometry.mjs` in CI.
+- [x] **Physical 3D Biosphere Shaders, Cosmos Sync & VRAM Disposal (`planetUniformBridge.js`, `EarthShaders.ts`, `PlanetGlobe3D.jsx`, `EarthStage.ts`):** Decoupled `uIceFraction`, `uCivLights`, `uO2Atm`, and `uCO2Atm` from `evolution` (eliminating frozen warm Proterozoic and Phanerozoic dinosaur city lights), synced Deck 1 `EarthStage.ts` live with `planetaryStore.js`, and disposed all 6 geometries + 6 materials on unmount.
+- [x] **Strict TypeScript Compiler Gate & Hardened Worker Sandbox (`tsconfig.json`, `workerSandbox.ts`, `types.ts`):** Enforced `tsc --noEmit` (`0` errors across 40 `.ts`/`.tsx` files) in CI, restricted in-process sandbox kernels strictly to test environments, replaced `JSON.stringify` payload checks with $O(\text{limit})$ `estimatePayloadBytes`, and enforced deny-by-default manifest RPC `permissions`.
+- [x] **Causal CDP Stability Sweep & Atomic RedServer Deployer (`scripts/webgl-smoke.mjs`, `scripts/deploy-redserver.sh`):** Added cross-deck biosphere canvas-leak check (`<= 2` canvases) and offline-verified `--dry-run` atomic RedServer deployment script.
+
+## 🔵 Next Candidates (Phase 14 Backlog)
+- [ ] **Standalone Plugin Verifier CLI (`npx origin-sdk verify`):** Portable contract + sandbox verifier for external academic/community Deck 7 module authors.
+- [ ] **WebGPU Compute Morphogenesis:** Turing reaction-diffusion & N-body biosphere advection on Deck 6.
+- [ ] **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deployment:** *(Activate `scripts/deploy-redserver.sh` once RedServer `192.168.178.109` is powered on).*
 
 ---
 

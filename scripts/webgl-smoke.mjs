@@ -291,6 +291,18 @@ async function runSmoke() {
       visited.push(`1280x720-laptop:${mView}`);
     }
 
+    // Cross-Deck Causal Biosphere & WebGL Canvas Stability Sweep (planetary -> universe -> chemistry -> universe)
+    const causalSweepViews = ['planetary', 'universe', 'chemistry', 'universe'];
+    for (const cView of causalSweepViews) {
+      await sendCdp('Runtime.evaluate', {
+        returnByValue: true,
+        expression: `window.__ORIGIN_STORE__?.getState?.()?.setCurrentView?.(${JSON.stringify(cView)})`,
+      });
+      await new Promise((r) => setTimeout(r, 320));
+    }
+
+    const maxP95FrameMs = Math.max(0, ...epochTelemetry.map((e) => e.p95FrameMs || 0));
+
     const evalRes = await sendCdp('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
@@ -308,6 +320,7 @@ async function runSmoke() {
           maxOverflowPx: ${maxOverflowPx},
           gpuRenderer: ${JSON.stringify(gpuRenderer)},
           frameBudgetMs: ${frameBudgetMs},
+          maxP95FrameMs: ${maxP95FrameMs},
           epochTelemetry: ${JSON.stringify(epochTelemetry)},
         };
       })()`,
@@ -324,6 +337,9 @@ async function runSmoke() {
     }
     if (info.canvases < 1) {
       throw new Error('Expected at least 1 rendered Three.js <canvas> element.');
+    }
+    if (info.canvases > 2) {
+      throw new Error(`Unexpected leaked WebGL canvases at rest: ${info.canvases} > 2`);
     }
     if (overflowViolations.length > 0) {
       throw new Error(`Responsive horizontal overflow detected:\n${overflowViolations.join('\n')}`);
