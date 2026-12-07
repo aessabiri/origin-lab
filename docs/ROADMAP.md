@@ -130,6 +130,15 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 - [x] **GPU Frame-Time & Shader Compilation CI Gate (`scripts/webgl-smoke.mjs`):** Sweeps `BIG_BANG`, `PLASMA`, `STELLAR_DAWN`, and Deck 7 WebGL/Worker modules with dual-tier hardware (`< 18.2 ms`) vs. software (`< 250 ms`) frame-budget enforcement.
 - [x] **Progressive WebGPU Compute Particle Advection (`WebGPUParticleCompute.ts`):** Zero-dependency WGSL `@compute @workgroup_size(64)` advection for `PlasmaStage` and `BigBangStage` with automatic WebGL2 GLSL fallback.
 - [x] **SDK Phase 2 Isolated Web Worker Sandbox (`workerSandbox.ts`, `SandboxedModuleView.jsx`, `orbital-mechanics-worker`):** Runs untrusted plugin logic with zero DOM/store access, 64 KB payload cap, 60 msg/s rate limit, 3 s watchdog termination, XSS-free schema UI rendering, and bridge-mediated RPC.
+
+## 🟢 Phase 12: Flagship Chemistry Lab Overhaul — Titration, Clausius-Clapeyron, 3D PBR Glassware & NIST FTIR (2026-12-07)
+*Status: Completed & Verified ✅ (52/52 test suites, 268/268 tests, entry chunk 187.23 kB < 220 kB, VesselVisuals.jsx 57/100 lines, 0 WebGL/overflow errors)*
+- [x] **Physical Chemistry Engine & Zero-Modal Ergonomics (`titrationEngine.js`, `phaseChanges.js`, `Vessel.jsx`, `Workstation.jsx`, `ChemistrySidebar.jsx`):** Henderson-Hasselbalch + charge-balance buffered pH solver, Universal / Phenolphthalein / Bromothymol Blue colorimetric indicators, Clausius-Clapeyron pressure-dependent boiling points (`0.1 atm` vacuum distillation → hyperbaric pressure), Quick-Dose (`1 mol / 5 mol / Stoich`), 1-click `+ Pour` dosing, and dockable `💧 Titration Burette`.
+- [x] **Raw Three.js 3D PBR Borosilicate Glassware & Monolith Split (`Vessel3DCanvas.jsx`, `visuals/svgGlasswareShapes.jsx`, `VesselVisuals.jsx`):** `LatheGeometry` borosilicate/titanium/ceramic profiles (Beaker, Flask/Distillation/Column, Miller-Urey Spark Chamber with 3D lightning arc, Electrochemical Cell with electrodes, Reactor/Crucible), `InstancedMesh` bubbles, organic/aqueous layers, precipitate bed & heater coil; decompressed `VesselVisuals.jsx` from `704 → 57` lines (`< 100`).
+- [x] **Live $E_a/\Delta G$ Reaction Oscilloscope, NIST SRD 69 FTIR Spectrometer & Auto-Synced 3D Conformer Dock (`ReactionSpectraPanel.jsx`, `nistIrSpectra.js`, `MoleculeViewer3D.jsx`, `ChemistryApp.jsx`):** 3-tab real-time instrument (`Ea/ΔG`, `NIST FTIR 4000–500 cm⁻¹`, `Titration S-Curve`) docked with an auto-tracking 3D PubChem conformer viewer.
+
+## 🔵 Next Candidates (Phase 13 Backlog)
+- [ ] **Deck 6 Live 3D Planetary Biosphere Globe:** Upgrade Planetary Evolution view with an interactive 3D atmospheric/hydrosphere globe responding live to Snowball/O₂/K-Pg contingency states.
 - [ ] **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deployment:** *(Deferred until RedServer `192.168.178.109` is powered on).*
 
 ---

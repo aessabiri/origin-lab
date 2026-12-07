@@ -77,13 +77,13 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-07 20:20 CET`
-- **Active Branch & Git State:** `argon` — Phase 10 & Phase 11 (Waves 1–5) verified, committed, and pushed to `origin/argon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
+- **Last Updated:** `2026-12-07 23:45 CET`
+- **Active Branch & Git State:** `argon` — Phases 10, 11, and 12 (Waves 1–4) verified, committed, and pushed to `origin/argon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
 - **Verified Health Baseline:**
-  - **Vitest:** `51/51` suites, `264/264` tests passing
-  - **Vite Production Build:** `6.09s`, Entry Chunk `186.65 kB < 220 kB` (`orbitalWorker` `4.13 kB`, `pubchemConformers` `13.08 kB`, `starship-cpu-lab` `13.99 kB`, `cmos-alu-lab` `15.37 kB`)
-  - **WebGL & Epoch Frame-Budget Smoke:** `15` view sweeps (`1280×720` & `1024×768` + 3 Deck 7 modules) + `3` cosmic epochs (`BIG_BANG` `134.8 ms`, `PLASMA` `201.5 ms`, `STELLAR_DAWN` `413.6 ms` on SwiftShader; `< 18.2 ms` hardware GPU gate), `0` overflow, `0` uncaught errors, `0` shader errors
-  - **Guarded Line Headroom:** `AnatomyCanvas.jsx` **517/600**, `PlanetaryView.jsx` **299/310**, `CockpitSceneBuilder.js` **1080/1100**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**
+  - **Vitest:** `52/52` suites, `268/268` tests passing
+  - **Vite Production Build:** `5.79s`, Entry Chunk `187.23 kB < 220 kB` (`ChemistryApp` lazy chunk `132.13 kB`, `pubchemConformers` `13.08 kB`, `starship-cpu-lab` `13.99 kB`, `cmos-alu-lab` `15.37 kB`)
+  - **WebGL & Epoch Frame-Budget Smoke:** `15` view sweeps (`1280×720` & `1024×768` + 3 Deck 7 modules) + `3` cosmic epochs (`BIG_BANG` `133.3 ms`, `PLASMA` `207.6 ms`, `STELLAR_DAWN` `418.2 ms` on SwiftShader; `< 18.2 ms` hardware GPU gate), `0` overflow, `0` uncaught errors, `0` shader errors
+  - **Guarded Line Headroom:** `AnatomyCanvas.jsx` **517/600**, `PlanetaryView.jsx` **299/310**, `CockpitSceneBuilder.js` **1080/1100**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `VesselVisuals.jsx` **57/100**
 
 ### What Was Done This Session (`2026-12-06` → `2026-12-07`)
 - **Phase 10 (`c028183`..`a47bf35`):** Evergreen `start.md` protocol, P0 stabilization (`AnatomyCanvas` decompression, standing `1.75 m` 23-subgroup drag-snap, `DarwinianPetriDish` `colonyNonce`, State Triad persistence), P1 cosmic/nuclear/Hill/Archean-Snowball accuracy, P2 Arrhenius $k(T)$ & reversible $\Delta G$ chemistry, NIH HuBMAP kidneys + NASA Bennu + 18 PubChem 3D conformers + NIST spectra + Rayleigh/Aurora shaders, and SDK v1.1 + `cmos-alu-lab`.
@@ -92,8 +92,14 @@ Before closing any coding session or handing off, the AI **must**:
 - **Phase 11 Wave 3 (`453e933` — WebGPU Compute & Frame-Budget CI Gate):** Added progressive WGSL compute particle advection (`WebGPUParticleCompute.ts`) for `PlasmaStage` & `BigBangStage` with automatic WebGL2 GLSL fallback, and upgraded `scripts/webgl-smoke.mjs` with cosmic epoch & Deck 7 module sweeps + dual-tier frame-time enforcement.
 - **Phase 11 Wave 4 (`5a96051` — SDK Phase 2 Isolated Web Worker Sandbox):** Built `workerSandbox.ts` (64 KB payload cap, 60 msg/s rate limit, 3 s watchdog termination, XSS-free schema sanitization, bridge RPC mediation), `SandboxedModuleView.jsx`, and reference Worker-sandboxed module `src/modules/orbital-mechanics-worker/`.
 - **Phase 11 Wave 5 (Regression Suite, Docs & Remote Push):** Added `phase11_organs_cpu_webgpu_sandbox.test.jsx`, fixed `CpuWaferBus3D.tsx` light position assignment, synced `ROADMAP.md` & `COMMUNITY_HUB_ARCHITECTURE.md`, verified `51/51` suites + build + WebGL smoke, and pushed `argon` to `origin/argon`.
-- **Master Engineering Chronicle (`CHANGELOG.md`):** Reconstructed the complete 15-month, 200-commit R&D timeline (`2025-09-11` → `2026-12-07`, Eras 1–5 & Phases 1–11) into `CHANGELOG.md`, indexed it in `docs/README.md`, and wired automatic append-only updates into `start.md` §4.
+- **Master Engineering Chronicle (`50a5835`):** Reconstructed the complete 15-month, 200-commit R&D timeline (`2025-09-11` → `2026-12-07`, Eras 1–5 & Phases 1–11) into `CHANGELOG.md`, indexed it in `docs/README.md`, and wired automatic append-only updates into `start.md` §4.
+- **Phase 12 (`6721b3b`, `1efcb30`, `0a7d686` + Wave 4 — Flagship Chemistry Lab Overhaul):**
+  - **Wave 1 (`6721b3b`):** Henderson-Hasselbalch buffered pH + colorimetric indicators (`titrationEngine.js`), Clausius-Clapeyron pressure-dependent boiling points (`phaseChanges.js` + `0.1 atm` vacuum dial), Quick-Dose (`1 mol / 5 mol / Stoich`), 1-click `+ Pour` sidebar dosing, and dockable `💧 Titration Burette`.
+  - **Wave 2 (`1efcb30`):** Raw Three.js 3D PBR borosilicate glassware (`Vessel3DCanvas.jsx`) with `LatheGeometry` vessels, `InstancedMesh` bubbles, Miller-Urey 3D lightning, electrodes & heater coil; decompressed `VesselVisuals.jsx` (`704 → 57` lines via `visuals/svgGlasswareShapes.jsx`); added live `VAC / atm` pressure badge.
+  - **Wave 3 (`0a7d686`):** Built `nistIrSpectra.js` (NIST SRD 69 FTIR `4000–500 cm⁻¹` Lorentzian evaluator) and `ReactionSpectraPanel.jsx` (`⚡ Ea/ΔG` reaction-coordinate oscilloscope, `🌈 NIST FTIR`, `📈 Titration` S-curve), auto-synced `MoleculeViewer3D.jsx` to the selected vessel, docked both in `ChemistryApp.jsx`, and credited NIST SRD 69.
+  - **Wave 4 (Regression Suite & Docs Sync):** Added `src/test/phase12_chemistry_3d_titration_ftir.test.jsx` (`52/52` suites / `268/268` tests), synced `CHANGELOG.md`, `docs/ROADMAP.md`, and `start.md` §5, and pushed `argon` to `origin/argon`.
 
 ### Remaining / Next-Session Goals (Deferred Backlog)
-1. **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deploy:** Deferred per user note until RedServer (`192.168.178.109`) is powered back on; automate atomic `dist/` release swap behind `systemd` (`Restart=always`) and `https://redserver.tail2cd01a.ts.net/`.
+1. **Phase 13 Candidate — Deck 6 Live 3D Planetary Biosphere Globe:** Upgrade Planetary Evolution view with an interactive raw Three.js 3D atmospheric/hydrosphere globe driven by Snowball/O₂/K-Pg contingency states.
+2. **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deploy:** Deferred per user note until RedServer (`192.168.178.109`) is powered back on; automate atomic `dist/` release swap behind `systemd` (`Restart=always`) and `https://redserver.tail2cd01a.ts.net/`.
 <!-- DYNAMIC_STATE_END -->
