@@ -6,6 +6,7 @@ import type {
 import { templateModuleManifest } from '../../modules/_template/manifest';
 import { cmosAluManifest } from '../../modules/cmos-alu-lab/manifest';
 import { starshipCpuManifest } from '../../modules/starship-cpu-lab/manifest';
+import { orbitalMechanicsWorkerManifest } from '../../modules/orbital-mechanics-worker/manifest';
 
 const VALID_DISCIPLINES = new Set<ModuleDiscipline>([
   'physics',
@@ -57,7 +58,11 @@ export function validateModuleManifest(
     errors.push('Manifest "saveSchemaVersion" must be a positive integer >= 1.');
   }
 
-  if (typeof manifest.entryPoint !== 'function') {
+  if (manifest.executionMode === 'worker-sandbox') {
+    if (typeof manifest.workerFactory !== 'function' && typeof manifest.sandboxKernel !== 'function') {
+      errors.push('Worker-sandboxed manifest must define "workerFactory" or "sandboxKernel".');
+    }
+  } else if (typeof manifest.entryPoint !== 'function') {
     errors.push('Manifest "entryPoint" must be a lazy dynamic import function.');
   }
 
@@ -171,6 +176,7 @@ const REGISTERED_MODULES: OriginModuleManifest<any>[] = [
   templateModuleManifest,
   cmosAluManifest,
   starshipCpuManifest,
+  orbitalMechanicsWorkerManifest,
 ];
 
 export function getRegisteredModules(): OriginModuleManifest<any>[] {

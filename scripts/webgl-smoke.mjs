@@ -277,7 +277,11 @@ async function runSmoke() {
     }
 
     // Exercise Deck 7 SDK WebGL & Worker-Sandboxed Modules
-    const moduleViews = ['module:cmos-alu-lab', 'module:starship-cpu-lab'];
+    const moduleViews = [
+      'module:cmos-alu-lab',
+      'module:starship-cpu-lab',
+      'module:orbital-mechanics-worker',
+    ];
     for (const mView of moduleViews) {
       await sendCdp('Runtime.evaluate', {
         returnByValue: true,

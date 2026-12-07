@@ -3,6 +3,7 @@ import { Puzzle, Rocket, AlertTriangle } from 'lucide-react';
 import { useStore } from '../store.js';
 import { getModuleById } from '../core/bridge/moduleRegistry';
 import { createModuleBridge } from '../core/bridge/createModuleBridge';
+import SandboxedModuleView from './SandboxedModuleView.jsx';
 
 class ModuleErrorBoundary extends Component {
   constructor(props) {
@@ -59,10 +60,12 @@ const CommunityModuleHost = ({ moduleId }) => {
     return createModuleBridge(manifest);
   }, [manifest]);
 
+  const isWorkerSandbox = manifest?.executionMode === 'worker-sandbox';
+
   const LazyModuleComponent = useMemo(() => {
-    if (!manifest) return null;
+    if (!manifest || isWorkerSandbox || typeof manifest.entryPoint !== 'function') return null;
     return lazy(manifest.entryPoint);
-  }, [manifest]);
+  }, [manifest, isWorkerSandbox]);
 
   useEffect(() => {
     return () => {
@@ -70,7 +73,7 @@ const CommunityModuleHost = ({ moduleId }) => {
     };
   }, [bridgeHandle]);
 
-  if (!manifest || !bridgeHandle || !LazyModuleComponent) {
+  if (!manifest || !bridgeHandle || (!isWorkerSandbox && !LazyModuleComponent)) {
     return (
       <div className="w-full h-full bg-[#03060e] flex flex-col items-center justify-center gap-3 font-mono text-slate-300 p-6">
         <Puzzle className="w-8 h-8 text-cyan-400" />
@@ -93,7 +96,7 @@ const CommunityModuleHost = ({ moduleId }) => {
       <div className="h-9 px-3 bg-[#060b17] border-b border-cyan-500/25 flex items-center justify-between gap-2 font-mono text-[10px] shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-bold uppercase">
-            🧩 Payload Module
+            {isWorkerSandbox ? '🔒 WORKER SANDBOX' : '🧩 Payload Module'}
           </span>
           <span className="font-bold text-white truncate">
             {manifest.badge} {manifest.name}
@@ -115,15 +118,19 @@ const CommunityModuleHost = ({ moduleId }) => {
           moduleId={manifest.id}
           onReturnToCockpit={() => setCurrentView('universe')}
         >
-          <Suspense
-            fallback={
-              <div className="w-full h-full flex items-center justify-center font-mono text-xs text-cyan-300">
-                Loading {manifest.name}...
-              </div>
-            }
-          >
-            <LazyModuleComponent manifest={bridgeHandle.manifest} bridge={bridgeHandle.bridge} />
-          </Suspense>
+          {isWorkerSandbox ? (
+            <SandboxedModuleView manifest={bridgeHandle.manifest} bridge={bridgeHandle.bridge} />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="w-full h-full flex items-center justify-center font-mono text-xs text-cyan-300">
+                  Loading {manifest.name}...
+                </div>
+              }
+            >
+              <LazyModuleComponent manifest={bridgeHandle.manifest} bridge={bridgeHandle.bridge} />
+            </Suspense>
+          )}
         </ModuleErrorBoundary>
       </div>
     </div>
