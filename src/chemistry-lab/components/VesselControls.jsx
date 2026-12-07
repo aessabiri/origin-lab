@@ -47,11 +47,11 @@ const VesselControls = ({ id, hasTempControl, hasPressureControl = false, vessel
           />
         )}
         
-        {/* Pressure Gauge Dial (Interactive on Autoclaves / Pressurized Reactors) */}
+        {/* Pressure Gauge Dial (Interactive on Autoclaves / Vacuum Distillation) */}
         <AnalogueDial 
           label="PRESSURE" 
           value={vessel.pressure ?? 1} 
-          min={0} 
+          min={0.1} 
           max={currentStats.maxPress + 20} 
           unit="atm"
           color="#a855f7" // Purple

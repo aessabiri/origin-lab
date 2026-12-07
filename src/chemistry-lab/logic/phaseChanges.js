@@ -1,6 +1,33 @@
 import { MATTER_DEFINITIONS } from '../../constants/matterRegistry';
 import { useChemistryStore } from '../store';
 
+const NIST_DHVAP_J_MOL = {
+    water: 40650,
+    ethanol: 38560,
+    methanol: 35210,
+    ammonia: 23350,
+    benzene: 30720,
+    'ethyl-acetate': 31940,
+};
+
+/**
+ * Clausius-Clapeyron pressure-dependent boiling point (°C).
+ * Exact identity at P = 1 atm (water === 100°C), lowers boiling point under vacuum
+ * (e.g., 0.2 atm -> ~60°C), and raises it in hyperbaric autoclaves (5 atm -> ~152°C).
+ */
+export const computeEffectiveBoilingPoint = (chem, pressureAtm = 1, chemId = '') => {
+    if (!chem || chem.boilingPoint === undefined || chem.boilingPoint === null) return undefined;
+    const P = Math.max(0.05, Number(pressureAtm ?? 1) || 1);
+    if (Math.abs(P - 1) < 1e-4) return chem.boilingPoint;
+
+    const tbK = chem.boilingPoint + 273.15;
+    if (tbK <= 1) return chem.boilingPoint;
+    const dHvap = NIST_DHVAP_J_MOL[chemId || chem.id] || 88.0 * tbK; // Trouton's rule fallback
+    const invT = 1 / tbK - (8.31446 * Math.log(P)) / dHvap;
+    if (invT <= 1e-6) return chem.boilingPoint + 400;
+    return Number((1 / invT - 273.15).toFixed(1));
+};
+
 export const processPhaseChanges = (vessel, timeSpeed) => {
     // Return object with deltas to apply to contents
     const changes = {}; 
@@ -14,6 +41,7 @@ export const processPhaseChanges = (vessel, timeSpeed) => {
     const state = useChemistryStore.getState();
     const isConnectedToCondenser = state.condenser.connectedTo === vessel.id;
     const isCondenserActive = state.condenser.isActive;
+    const vesselPressure = vessel.pressure ?? 1;
     
     // Effective "Venting" happens if:
     // 1. Vessel Lid is Open
@@ -26,8 +54,9 @@ export const processPhaseChanges = (vessel, timeSpeed) => {
         Object.entries(vessel.contents || {}).forEach(([cid, amt]) => {
             if (amt <= 0) return;
             const c = MATTER_DEFINITIONS[cid];
-            if (c?.state === 'liquid' && c.boilingPoint !== undefined && vessel.temp >= c.boilingPoint) {
-                lowestVolatileBp = Math.min(lowestVolatileBp, c.boilingPoint);
+            const effBp = computeEffectiveBoilingPoint(c, vesselPressure, cid);
+            if (c?.state === 'liquid' && effBp !== undefined && vessel.temp >= effBp) {
+                lowestVolatileBp = Math.min(lowestVolatileBp, effBp);
             }
         });
     }
@@ -57,10 +86,11 @@ export const processPhaseChanges = (vessel, timeSpeed) => {
             if (amountToRemove > 0) visualEffect = 'fume';
         }
 
-        // 2. Boiling (Liquid -> Gas) — Fractional column selectively distills the lowest-BP fraction (±25°C)
-        if (chem.state === 'liquid' && chem.boilingPoint && vessel.temp >= chem.boilingPoint) {
+        // 2. Boiling (Liquid -> Gas) — Clausius-Clapeyron pressure-adjusted BP + Fractional column cutoff
+        const effBp = computeEffectiveBoilingPoint(chem, vesselPressure, chemId);
+        if (chem.state === 'liquid' && effBp !== undefined && vessel.temp >= effBp) {
             if (canGasEscape) {
-                const passesFractionGate = !isFractional || chem.boilingPoint <= lowestVolatileBp + 25;
+                const passesFractionGate = !isFractional || effBp <= lowestVolatileBp + 25;
                 if (passesFractionGate) {
                     amountToRemove = Math.min(amount, BOIL_RATE);
                     if (amountToRemove > 0) visualEffect = 'steam';

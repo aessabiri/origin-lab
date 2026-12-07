@@ -3,6 +3,8 @@ import { MATTER_DEFINITIONS } from '../../constants/matterRegistry';
 import { PHYSICS_CONSTANTS } from '../data/constants';
 import { getCandidateReactions } from './reactionRegistry';
 import { useInventory } from '../../store/inventory';
+import { computeBufferedPH, resolveIndicatorColor } from './titrationEngine';
+import { computeEffectiveBoilingPoint } from './phaseChanges';
 
 // Helper to calculate dissolved vs precipitate
 export const calculatePrecipitates = (contents, temp) => {
@@ -215,49 +217,26 @@ export const processReactions = (vessel, timeSpeed) => {
     return result;
 };
 
-export const calculatePH = (contents) => {
-    let totalVol = 0;
-    let molesH = 0;
-    let molesOH = 0;
+export const calculatePH = (contents) => computeBufferedPH(contents);
 
-    Object.entries(contents).forEach(([id, amount]) => {
-        const chem = MATTER_DEFINITIONS[id];
-        if (!chem) return;
-        totalVol += amount;
+/**
+ * Computes the exact stoichiometric dose of `newChemId` to match existing reactants
+ * in `vesselContents` across the REACTIONS catalog, falling back to `fallbackDose`.
+ */
+export const resolveStoichiometricDose = (vesselContents = {}, newChemId, fallbackDose = 25) => {
+    const existingKeys = Object.keys(vesselContents || {}).filter((k) => (vesselContents[k] || 0) > 0);
+    if (!newChemId || existingKeys.length === 0) return fallbackDose;
 
-        const ph = chem.ph !== undefined ? chem.ph : 7.0;
-        
-        // Moles = Vol * Concentration (M). 
-        // [H+] = 10^-pH
-        // [OH-] = 10^-(14-pH)
-        
-        if (ph < 7) {
-            molesH += amount * Math.pow(10, -ph);
-        } else if (ph > 7) {
-            molesOH += amount * Math.pow(10, -(14 - ph));
-        } else {
-            // Neutral water contributes 10^-7 of both, negligible for strong acid/base mixing usually,
-            // but important for dilution.
-            molesH += amount * 1e-7;
-            molesOH += amount * 1e-7;
+    for (const rxn of REACTIONS) {
+        if (!rxn.inputs || !rxn.inputs[newChemId]) continue;
+        const partner = existingKeys.find((k) => k !== newChemId && rxn.inputs[k] > 0);
+        if (partner) {
+            const ratio = rxn.inputs[newChemId] / rxn.inputs[partner];
+            const needed = Math.round((vesselContents[partner] || 0) * ratio);
+            if (needed >= 1 && needed <= 250) return needed;
         }
-    });
-
-    if (totalVol === 0) return 7.0;
-
-    // Neutralization
-    const netH = molesH - molesOH;
-
-    if (netH > 0) {
-        // Acidic: [H+] = netH / totalVol
-        return -Math.log10(netH / totalVol);
-    } else if (netH < 0) {
-        // Basic: [OH-] = netOH / totalVol
-        const pOH = -Math.log10(Math.abs(netH) / totalVol);
-        return 14 - pOH;
-    } else {
-        return 7.0;
     }
+    return fallbackDose;
 };
 
 // Color Blending Utility
@@ -265,6 +244,11 @@ export const calculateMixtureColor = (contents, currentPH) => {
     let r = 0, g = 0, b = 0, totalWeight = 0;
     const entries = Object.entries(contents);
     if (entries.length === 0) return 'transparent';
+
+    const indicatorHit = resolveIndicatorColor(contents, currentPH);
+    if (indicatorHit?.color && indicatorHit.indicatorId !== 'universal-indicator') {
+        return indicatorHit.color;
+    }
 
     entries.forEach(([id, amount]) => {
         const chem = MATTER_DEFINITIONS[id];
@@ -331,7 +315,8 @@ export const calculateMultiPhase = (contents = {}, temp = 20, pressure = 1) => {
     if (amount <= 0.01) return;
     const chem = MATTER_DEFINITIONS[id];
     const isPrecipitate = (precipitates[id] || 0) > 0;
-    const isGas = chem?.state === 'gas' || (chem?.boilingPoint !== undefined && temp >= chem.boilingPoint) || HEADSPACE_GAS_IDS.has(id);
+    const effBp = computeEffectiveBoilingPoint(chem, pressure, id);
+    const isGas = chem?.state === 'gas' || (effBp !== undefined && temp >= effBp) || HEADSPACE_GAS_IDS.has(id);
 
     if (isPrecipitate) {
       precipitateVol += precipitates[id];

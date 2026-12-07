@@ -4,6 +4,7 @@ import { useInventory } from '../../store/inventory.js';
 import { useStore } from '../../store.js';
 import { EQUIPMENT } from '../data/equipment';
 import { REACTIONS } from '../data/reactions';
+import { resolveStoichiometricDose } from '../logic/chemistry';
 import ResourceExchange from '../../components/ResourceExchange.jsx';
 import ChemicalIcon from './ChemicalIcon.jsx';
 import { MATTER_DEFINITIONS } from '../../constants/matterRegistry.js';
@@ -53,6 +54,23 @@ const ChemistrySidebar = () => {
   const seedPrimordialFeedstock = useChemistryStore(state => state.seedPrimordialFeedstock);
   const setActiveBioOrder = useChemistryStore(state => state.setActiveBioOrder);
   const autoSynthesizeBioOrder = useChemistryStore(state => state.autoSynthesizeBioOrder);
+  const vessels = useChemistryStore(state => state.vessels);
+  const selectedVesselId = useChemistryStore(state => state.selectedVesselId);
+  const quickDoseMode = useChemistryStore(state => state.quickDoseMode);
+  const addToVessel = useChemistryStore(state => state.addToVessel);
+
+  const handleQuickPour = (chemicalId) => {
+    const target =
+      (selectedVesselId && vessels?.[selectedVesselId]) ||
+      Object.values(vessels || {}).find((v) => v.status !== 'broken' && v.isOpen) ||
+      Object.values(vessels || {})[0];
+    if (!target || target.status === 'broken') return;
+    const amt =
+      quickDoseMode === 'stoich'
+        ? resolveStoichiometricDose(target.contents, chemicalId, 25)
+        : Number(quickDoseMode) || 25;
+    addToVessel(target.id, chemicalId, amt);
+  };
 
   const handleImport = (itemId, amount) => {
     addToLocalInventory(itemId, amount);
@@ -315,6 +333,18 @@ const ChemistrySidebar = () => {
                             {chemical.formula || 'Available'}
                           </div>
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleQuickPour(id);
+                          }}
+                          className="w-full mt-0.5 py-0.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-[9px] font-mono font-bold text-emerald-300 cursor-pointer transition-colors"
+                          title={`Pour ${chemical.name} directly into selected vessel`}
+                        >
+                          + Pour {quickDoseMode === 'stoich' ? '⚖️' : `${Number(quickDoseMode) || 25}mL`}
+                        </button>
                       </div>
                     );
                   })}

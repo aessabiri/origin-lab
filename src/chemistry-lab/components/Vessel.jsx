@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useChemistryStore } from '../store';
 import { MATTER_DEFINITIONS } from '../../constants/matterRegistry';
 import { VESSEL_STATS } from '../data/constants';
-import { calculatePH, calculateMixtureColor, calculatePrecipitates, calculateMultiPhase } from '../logic/chemistry';
+import { calculatePH, calculateMixtureColor, calculatePrecipitates, calculateMultiPhase, resolveStoichiometricDose } from '../logic/chemistry';
 import QuantityModal from './QuantityModal';
 import Condenser from './Condenser';
 import VesselVisuals from './VesselVisuals';
@@ -15,6 +15,15 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
   const bottleVessel = useChemistryStore(state => state.bottleVessel);
   const repairVessel = useChemistryStore(state => state.repairVessel);
   const upgradeVessel = useChemistryStore(state => state.upgradeVessel);
+  const selectedVesselId = useChemistryStore(state => state.selectedVesselId);
+  const setSelectedVesselId = useChemistryStore(state => state.setSelectedVesselId);
+  const quickDoseMode = useChemistryStore(state => state.quickDoseMode);
+  const use3DGlassware = useChemistryStore(state => state.use3DGlassware);
+  const buretteTitrant = useChemistryStore(state => state.buretteTitrant);
+  const setBuretteTitrant = useChemistryStore(state => state.setBuretteTitrant);
+  const dripTitrant = useChemistryStore(state => state.dripTitrant);
+
+  const isSelected = selectedVesselId === id;
 
   const [modalState, setModalState] = useState({ isOpen: false, chemicalId: null });
   const [showUpgradeMenu, setShowUpgradeMenu] = useState(false);
@@ -31,7 +40,16 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
     if (!vessel.isOpen) return; 
     const chemicalId = e.dataTransfer.getData('chemicalId');
     if (chemicalId) {
-      setModalState({ isOpen: true, chemicalId });
+      setSelectedVesselId(id);
+      if (quickDoseMode === 'custom') {
+        setModalState({ isOpen: true, chemicalId });
+      } else {
+        const amt =
+          quickDoseMode === 'stoich'
+            ? resolveStoichiometricDose(vessel.contents, chemicalId, 25)
+            : Number(quickDoseMode) || 25;
+        addToVessel(id, chemicalId, amt);
+      }
     }
   };
 
@@ -231,9 +249,12 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
 
         {/* Main Station Pedestal & Vessel Shell */}
         <div 
-          className={`flex flex-col items-center gap-3 p-4 bg-[#0a1020]/90 backdrop-blur-2xl rounded-3xl border-2 transition-all duration-300 shadow-[0_15px_40px_rgba(0,0,0,0.7)] min-w-[240px] z-10 relative group ${
+          onClick={() => setSelectedVesselId(id)}
+          className={`flex flex-col items-center gap-3 p-4 bg-[#0a1020]/90 backdrop-blur-2xl rounded-3xl border-2 transition-all duration-300 shadow-[0_15px_40px_rgba(0,0,0,0.7)] min-w-[240px] z-10 relative group cursor-pointer ${
             isDragOver 
               ? 'border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.4)] bg-[#0d1830]' 
+              : isSelected
+              ? 'border-cyan-400/70 shadow-[0_0_24px_rgba(34,211,238,0.2)]'
               : 'border-slate-800 hover:border-slate-700'
           }`}
         >
@@ -257,6 +278,8 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
                 temp={vessel.temp}
                 activeVisual={vessel.activeVisual}
                 multiPhase={multiPhase}
+                isSelected={isSelected}
+                use3DGlassware={use3DGlassware}
               >
                 {/* Floating Harvest / Bottle Action Overlay */}
                 {totalVolume > 0 && vessel.isOpen && (
@@ -288,6 +311,41 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
             {/* Attached Distillation Condenser */}
             {hasCondenser && <Condenser />}
           </div>
+
+          {/* Compact Precision Titration Burette Strip (Selected Open Vessel) */}
+          {isSelected && vessel.isOpen && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full rounded-xl bg-[#050a16] border border-cyan-500/25 px-2.5 py-1.5 flex items-center justify-between gap-1.5 text-[9.5px] font-mono"
+            >
+              <select
+                aria-label="Titration Burette Titrant"
+                value={buretteTitrant}
+                onChange={(e) => setBuretteTitrant(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5 text-[9.5px] text-cyan-200 cursor-pointer"
+              >
+                <option value="sodium-hydroxide">NaOH (Base)</option>
+                <option value="hydrochloric-acid">HCl (Acid)</option>
+                <option value="ammonia">NH₃ (Weak)</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => dripTitrant(id, 2)}
+                className="px-2 py-0.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 font-bold cursor-pointer"
+                title="Drip 2 mL titrant from precision burette"
+              >
+                💧 +2mL
+              </button>
+              <button
+                type="button"
+                onClick={() => addToVessel(id, 'bromothymol-blue', 1)}
+                className="px-1.5 py-0.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-bold cursor-pointer"
+                title="Add Bromothymol Blue pH indicator"
+              >
+                +Ind
+              </button>
+            </div>
+          )}
 
           {/* Bottom Hardware Controls Console */}
           <VesselControls 

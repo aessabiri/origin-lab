@@ -56,7 +56,7 @@ export const EQUIPMENT = [
     icon: 'condenser',
     cost: 0,
     stats: { maxTemp: 800, maxPress: 10, maxVol: 500, isOpen: false },
-    features: { hasTempControl: true, hasPressureControl: false, hasCondenser: true }, // Special flag
+    features: { hasTempControl: true, hasPressureControl: true, hasCondenser: true }, // Vacuum/pressure distillation enabled
     description: 'Reaction flask with an attached Liebig condenser for separation.'
   },
   {
@@ -86,7 +86,7 @@ export const EQUIPMENT = [
     icon: 'column',
     cost: 0,
     stats: { maxTemp: 800, maxPress: 20, maxVol: 600, isOpen: false },
-    features: { hasTempControl: true, hasPressureControl: false, hasCondenser: true, hasFractionalColumn: true },
+    features: { hasTempControl: true, hasPressureControl: true, hasCondenser: true, hasFractionalColumn: true },
     description: 'Vigreux column with fractionating stages for high-purity prebiotic separation.'
   }
 ];

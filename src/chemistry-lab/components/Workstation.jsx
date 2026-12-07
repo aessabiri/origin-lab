@@ -7,6 +7,10 @@ const Workstation = () => {
   const vessels = useChemistryStore(state => state.vessels);
   const isFumeHoodOn = useChemistryStore(state => state.isFumeHoodOn);
   const toggleFumeHood = useChemistryStore(state => state.toggleFumeHood);
+  const quickDoseMode = useChemistryStore(state => state.quickDoseMode);
+  const setQuickDoseMode = useChemistryStore(state => state.setQuickDoseMode);
+  const use3DGlassware = useChemistryStore(state => state.use3DGlassware);
+  const toggle3DGlassware = useChemistryStore(state => state.toggle3DGlassware);
   const createVessel = useChemistryStore(state => state.createVessel);
   const removeVessel = useChemistryStore(state => state.removeVessel);
 
@@ -44,6 +48,44 @@ const Workstation = () => {
       
       {/* Ambient Floor Glow */}
       <div className="absolute bottom-0 left-0 right-0 h-80 bg-gradient-to-t from-emerald-500/8 via-teal-500/3 to-transparent pointer-events-none" />
+
+      {/* Bench Quick-Dose & 3D PBR Glassware Toolbar */}
+      <div className="absolute top-16 left-6 z-40 flex flex-wrap items-center gap-1.5 bg-[#08101e]/90 border border-slate-700/80 rounded-full px-3 py-1 backdrop-blur-md text-[10px] font-mono">
+        <span className="text-slate-400 font-bold uppercase mr-1">Dose:</span>
+        {[
+          { val: 10, label: '10mL' },
+          { val: 25, label: '25mL' },
+          { val: 50, label: '50mL' },
+          { val: 'stoich', label: '⚖️ Stoich' },
+          { val: 'custom', label: 'Custom…' },
+        ].map((opt) => (
+          <button
+            key={String(opt.val)}
+            type="button"
+            onClick={() => setQuickDoseMode(opt.val)}
+            className={`px-2 py-0.5 rounded-full font-bold transition-all cursor-pointer ${
+              quickDoseMode === opt.val
+                ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+        <span className="w-px h-3 bg-slate-700 mx-1" />
+        <button
+          type="button"
+          onClick={toggle3DGlassware}
+          className={`px-2 py-0.5 rounded-full font-bold border transition-all cursor-pointer ${
+            use3DGlassware
+              ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : 'bg-slate-900 border-slate-700 text-slate-400'
+          }`}
+          title="Toggle raw Three.js 3D PBR borosilicate glassware on selected vessel"
+        >
+          {use3DGlassware ? '🧊 3D PBR' : '📐 2D SVG'}
+        </button>
+      </div>
 
       {/* Interactive Fume Hood Toggle Control */}
       <button

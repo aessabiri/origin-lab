@@ -42,6 +42,10 @@ export const useChemistryStore = create(
       inspectedChemical: null,
       isHintVisible: false,
       activeBioOrder: null,
+      selectedVesselId: 'beaker',
+      quickDoseMode: 25, // 10 | 25 | 50 | 'stoich' | 'custom'
+      use3DGlassware: true,
+      buretteTitrant: 'sodium-hydroxide',
 
       // --- Actions ---
       setTimeSpeed: (speed) => set({ timeSpeed: speed }),
@@ -50,6 +54,32 @@ export const useChemistryStore = create(
       toggleFumeHood: () => set((state) => ({ isFumeHoodOn: !state.isFumeHoodOn })),
       toggleHint: () => set((state) => ({ isHintVisible: !state.isHintVisible })),
       setActiveBioOrder: (order) => set({ activeBioOrder: order }),
+      setSelectedVesselId: (id) => set({ selectedVesselId: id }),
+      setQuickDoseMode: (mode) => set({ quickDoseMode: mode }),
+      toggle3DGlassware: () => set((state) => ({ use3DGlassware: !state.use3DGlassware })),
+      setBuretteTitrant: (titrantId) => set({ buretteTitrant: titrantId }),
+      dripTitrant: (vesselId, amountMl = 2) => {
+        const state = get();
+        const titrant = state.buretteTitrant || 'sodium-hydroxide';
+        const vessel = state.vessels[vesselId];
+        if (!vessel || vessel.status === 'broken') return;
+        set((s) => {
+          const v = s.vessels[vesselId];
+          if (!v) return s;
+          return {
+            vessels: {
+              ...s.vessels,
+              [vesselId]: {
+                ...v,
+                contents: {
+                  ...v.contents,
+                  [titrant]: (v.contents[titrant] || 0) + amountMl,
+                },
+              },
+            },
+          };
+        });
+      },
 
       seedPrimordialFeedstock: () => set((state) => {
         const feedstock = {
@@ -253,6 +283,7 @@ export const useChemistryStore = create(
 
               return {
                   ...condenserUpdate,
+                  selectedVesselId: newId,
                   vessels: {
                       ...state.vessels,
                       [newId]: {
@@ -446,7 +477,11 @@ export const useChemistryStore = create(
         set((state) => ({
           vessels: {
             ...state.vessels,
-            [vesselId]: { ...state.vessels[vesselId], [property]: value },
+            [vesselId]: {
+              ...state.vessels[vesselId],
+              [property]: value,
+              ...(property === 'pressure' ? { manualPressureAtm: value } : {}),
+            },
           },
         }));
       },
