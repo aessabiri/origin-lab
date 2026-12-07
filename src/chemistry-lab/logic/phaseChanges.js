@@ -20,15 +20,23 @@ export const processPhaseChanges = (vessel, timeSpeed) => {
     // 2. OR Vessel is connected to ACTIVE condenser (gas leaves vessel to go to condenser)
     const canGasEscape = vessel.isOpen || (isConnectedToCondenser && isCondenserActive);
 
+    const isFractional = Boolean(vessel.features?.hasFractionalColumn || vessel.variant === 'fractional');
+    let lowestVolatileBp = Infinity;
+    if (isFractional && canGasEscape) {
+        Object.entries(vessel.contents || {}).forEach(([cid, amt]) => {
+            if (amt <= 0) return;
+            const c = MATTER_DEFINITIONS[cid];
+            if (c?.state === 'liquid' && c.boilingPoint !== undefined && vessel.temp >= c.boilingPoint) {
+                lowestVolatileBp = Math.min(lowestVolatileBp, c.boilingPoint);
+            }
+        });
+    }
+
     let isAnySolidified = false;
 
       Object.entries(vessel.contents).forEach(([chemId, amount]) => {
 
         const chem = MATTER_DEFINITIONS[chemId];
-
-        if (!chem) return;
-
-    
         if (!chem) return;
 
         let amountToRemove = 0;
@@ -49,12 +57,14 @@ export const processPhaseChanges = (vessel, timeSpeed) => {
             if (amountToRemove > 0) visualEffect = 'fume';
         }
 
-        // 2. Boiling (Liquid -> Gas)
+        // 2. Boiling (Liquid -> Gas) — Fractional column selectively distills the lowest-BP fraction (±25°C)
         if (chem.state === 'liquid' && chem.boilingPoint && vessel.temp >= chem.boilingPoint) {
-            // Boiling happens if Open OR Connected (distillation)
             if (canGasEscape) {
-                amountToRemove = Math.min(amount, BOIL_RATE);
-                if (amountToRemove > 0) visualEffect = 'steam';
+                const passesFractionGate = !isFractional || chem.boilingPoint <= lowestVolatileBp + 25;
+                if (passesFractionGate) {
+                    amountToRemove = Math.min(amount, BOIL_RATE);
+                    if (amountToRemove > 0) visualEffect = 'steam';
+                }
             } else {
                 if (amount > 0) visualEffect = 'bubble';
             }

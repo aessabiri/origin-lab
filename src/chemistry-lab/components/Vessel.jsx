@@ -293,6 +293,7 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
           <VesselControls 
             id={id}
             hasTempControl={hasTempControl}
+            hasPressureControl={hasPressureControl}
             vessel={vessel}
             currentStats={currentStats}
           />

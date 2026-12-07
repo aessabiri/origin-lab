@@ -13,5 +13,5 @@ export const PHYSICS_CONSTANTS = {
 };
 
 export const SAFETY_CONSTANTS = {
-  TOXIC_GASES: ['CHLORINE', 'SO2', 'AMMONIA', 'HYDROGEN']
+  TOXIC_GASES: ['chlorine', 'sulfur-dioxide', 'ammonia', 'hydrogen', 'carbon-monoxide', 'hydrogen-cyanide']
 };

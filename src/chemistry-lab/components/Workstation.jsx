@@ -6,6 +6,7 @@ import { EQUIPMENT } from '../data/equipment';
 const Workstation = () => {
   const vessels = useChemistryStore(state => state.vessels);
   const isFumeHoodOn = useChemistryStore(state => state.isFumeHoodOn);
+  const toggleFumeHood = useChemistryStore(state => state.toggleFumeHood);
   const createVessel = useChemistryStore(state => state.createVessel);
   const removeVessel = useChemistryStore(state => state.removeVessel);
 
@@ -44,14 +45,24 @@ const Workstation = () => {
       {/* Ambient Floor Glow */}
       <div className="absolute bottom-0 left-0 right-0 h-80 bg-gradient-to-t from-emerald-500/8 via-teal-500/3 to-transparent pointer-events-none" />
 
+      {/* Interactive Fume Hood Toggle Control */}
+      <button
+        type="button"
+        onClick={toggleFumeHood}
+        className={`absolute top-4 right-6 z-40 text-xs font-mono font-black flex items-center gap-2 px-3.5 py-1.5 rounded-full border backdrop-blur-md transition-all cursor-pointer active:scale-95 ${
+          isFumeHoodOn
+            ? 'bg-[#08101e]/90 border-teal-500/50 text-teal-300 shadow-[0_0_20px_rgba(20,184,166,0.3)]'
+            : 'bg-[#08101e]/85 border-slate-700 text-slate-400 hover:border-teal-500/40 hover:text-teal-200'
+        }`}
+      >
+        <span className={`w-2 h-2 rounded-full ${isFumeHoodOn ? 'bg-teal-400 animate-ping' : 'bg-slate-600'}`} />
+        <span>{isFumeHoodOn ? '💨 FUME HOOD: ON' : '💨 FUME HOOD: OFF'}</span>
+      </button>
+
       {/* Fume Hood Visual Effect & Air-Curtain */}
       {isFumeHoodOn && (
         <div className="absolute inset-0 pointer-events-none z-30">
           <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-teal-500/20 via-teal-500/5 to-transparent animate-pulse" />
-          <div className="absolute top-4 right-6 text-teal-300 text-xs font-mono font-black flex items-center gap-2 bg-[#08101e]/90 px-3.5 py-1.5 rounded-full border border-teal-500/40 shadow-[0_0_20px_rgba(20,184,166,0.3)] backdrop-blur-md">
-            <span className="w-2 h-2 bg-teal-400 rounded-full animate-ping" />
-            VENTILATION SYSTEM ACTIVE
-          </div>
         </div>
       )}
 

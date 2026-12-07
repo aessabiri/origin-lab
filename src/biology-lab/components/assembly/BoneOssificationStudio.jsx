@@ -114,7 +114,7 @@ const BoneOssificationStudio = ({
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.localClippingEnabled = false;
+      renderer.localClippingEnabled = true;
     } catch {
       return;
     }
@@ -232,7 +232,9 @@ const BoneOssificationStudio = ({
       loadedBoneRef.current = { key: null, glb: null };
     }
 
-    const clipPlane = null;
+    const clipPlane = sim.crossSectionCut
+      ? new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.02)
+      : null;
 
     const overallProgress = Math.min(
       1,

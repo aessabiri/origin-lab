@@ -2,7 +2,7 @@ import React from 'react';
 import { useChemistryStore } from '../store';
 import AnalogueDial from './AnalogueDial';
 
-const VesselControls = ({ id, hasTempControl, vessel, currentStats }) => {
+const VesselControls = ({ id, hasTempControl, hasPressureControl = false, vessel, currentStats }) => {
   const toggleVesselLid = useChemistryStore(state => state.toggleVesselLid);
   const setVesselControl = useChemistryStore(state => state.setVesselControl);
   const clearVessel = useChemistryStore(state => state.clearVessel);
@@ -47,7 +47,7 @@ const VesselControls = ({ id, hasTempControl, vessel, currentStats }) => {
           />
         )}
         
-        {/* Pressure Gauge Dial (Physics Governed) */}
+        {/* Pressure Gauge Dial (Interactive on Autoclaves / Pressurized Reactors) */}
         <AnalogueDial 
           label="PRESSURE" 
           value={vessel.pressure ?? 1} 
@@ -55,7 +55,8 @@ const VesselControls = ({ id, hasTempControl, vessel, currentStats }) => {
           max={currentStats.maxPress + 20} 
           unit="atm"
           color="#a855f7" // Purple
-          disabled={true}
+          disabled={!hasPressureControl}
+          onChange={hasPressureControl ? (val) => setVesselControl(id, 'pressure', val) : undefined}
         />
       </div>
 

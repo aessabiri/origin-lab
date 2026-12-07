@@ -15,8 +15,11 @@ const ChemistryApp = () => {
   const message = useChemistryStore((state) => state.message);
   const setMessage = useChemistryStore((state) => state.setMessage);
   const vessels = useChemistryStore((state) => state.vessels);
-  const temperature = useChemistryStore((state) => state.temperature || 20);
-  const radiation = useChemistryStore((state) => state.radiation || 0);
+  const vesselValues = Object.values(vessels || {});
+  const activeVesselTemp = vesselValues.length > 0
+    ? Math.max(...vesselValues.map((v) => Number(v?.temp ?? 20)))
+    : 20;
+  const radiation = 0;
   const activeBioOrder = useChemistryStore((state) => state.activeBioOrder);
   const setActiveBioOrder = useChemistryStore((state) => state.setActiveBioOrder);
   const autoSynthesizeBioOrder = useChemistryStore((state) => state.autoSynthesizeBioOrder);
@@ -159,7 +162,7 @@ const ChemistryApp = () => {
             </button>
 
             {showVsepr3D && (
-              <MoleculeViewer3D temperature={temperature} radiation={radiation} />
+              <MoleculeViewer3D temperature={activeVesselTemp} radiation={radiation} />
             )}
           </div>
         </div>

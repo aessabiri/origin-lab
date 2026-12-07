@@ -241,6 +241,9 @@ const StageBioreactorStudio = ({
         if (next >= 100) {
           setRunningByItem((r) => ({ ...r, [item.id]: false }));
           setRegrowingByItem((g) => ({ ...g, [item.id]: false }));
+          if (mode === 'organelle') {
+            components.forEach((c) => useBioStore.getState().snapOrganellePart(item.id, c.id));
+          }
           onComplete?.(item.id);
         }
         return { ...prev, [item.id]: next };
@@ -397,11 +400,8 @@ const StageBioreactorStudio = ({
       useStore.getState().showMessage(`🔒 Craft ${comp.refId} in an earlier Stop first (Survival Mode)!`);
       return;
     }
-    if (mode === 'organelle') {
-      if (!effectivelyBuilt) {
-        setRegrowingByItem((p) => ({ ...p, [item.id]: true }));
-      }
-      useBioStore.getState().snapOrganellePart(item.id, compId);
+    if (mode === 'organelle' && !effectivelyBuilt) {
+      setRegrowingByItem((p) => ({ ...p, [item.id]: true }));
     }
     setLoadedByItem((prev) => {
       const cur = prev[item.id] || [];
@@ -417,11 +417,8 @@ const StageBioreactorStudio = ({
       useStore.getState().showMessage(`🔒 Craft ${blocked.refId} in an earlier Stop first (Survival Mode)!`);
       return;
     }
-    if (mode === 'organelle') {
-      if (!effectivelyBuilt) {
-        setRegrowingByItem((p) => ({ ...p, [item.id]: true }));
-      }
-      components.forEach((c) => useBioStore.getState().snapOrganellePart(item.id, c.id));
+    if (mode === 'organelle' && !effectivelyBuilt) {
+      setRegrowingByItem((p) => ({ ...p, [item.id]: true }));
     }
     setLoadedByItem((prev) => ({
       ...prev,

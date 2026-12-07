@@ -26,19 +26,28 @@ const MANUAL_REACTIONS = [
     visual: 'fume',
     heat: 50
   },
-  // Hydrogen + Nitrogen -> Ammonia (Haber Process)
+  // Hydrogen + Nitrogen <=> Ammonia (Reversible Haber-Bosch Equilibrium)
   {
     inputs: { 'hydrogen': 3, 'nitrogen': 1 },
     conditions: { tempMin: 200, pressureMin: 50 },
     outputs: { 'ammonia': 2 },
+    catalyst: 'iron',
+    reversible: true,
+    eaKjMol: 68,
+    deltaHKjMol: -92.4,
+    deltaSJmolK: -198.8,
     visual: 'steam',
     heat: 40
   },
-  // Water + CO2 -> Carbonic Acid
+  // Water + CO2 <=> Carbonic Acid (Reversible Ocean Buffer Equilibrium)
   {
     inputs: { 'water': 1, 'carbon-dioxide': 1 },
     conditions: { pressureMin: 5 },
     outputs: { 'carbonic-acid': 1 },
+    reversible: true,
+    eaKjMol: 24,
+    deltaHKjMol: -20.4,
+    deltaSJmolK: -85,
     visual: 'dissolve',
     heat: 5
   },
@@ -82,11 +91,15 @@ const MANUAL_REACTIONS = [
     visual: 'solidify',
     heat: 0
   },
-  // Ammonia + Water -> Ammonium Hydroxide
+  // Ammonia + Water <=> Ammonium Hydroxide (Reversible Weak Base Equilibrium)
   {
     inputs: { 'ammonia': 1, 'water': 1 },
     conditions: {}, // Spontaneous dissolving
     outputs: { 'ammonium-hydroxide': 1 },
+    reversible: true,
+    eaKjMol: 16,
+    deltaHKjMol: -35.0,
+    deltaSJmolK: -110,
     visual: 'dissolve',
     heat: 10
   },
@@ -179,14 +192,6 @@ const MANUAL_REACTIONS = [
     catalyst: 'polymerase',
     visual: 'solidify',
     heat: -50 // Endothermic
-  },
-  // Miller-Urey inspired Glycine Synthesis: Methane + Ammonia + Water -> Glycine + Hydrogen
-  {
-    inputs: { 'methane': 2, 'ammonia': 1, 'water': 2 },
-    conditions: { tempMin: 400, pressureMin: 40 }, // High energy/lightning simulation
-    outputs: { 'glycine': 1, 'hydrogen': 5 },
-    visual: 'solidify',
-    heat: -30
   },
   // Neutralization: HCl + NaOH -> NaCl + H2O
   {

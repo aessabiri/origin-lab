@@ -58,29 +58,81 @@ export const calculatePrecipitates = (contents, temp) => {
     return { dissolved, precipitates };
 };
 
+const GAS_CONSTANT_R = 8.314462; // J/(mol·K)
+
+/**
+ * Computes physical Arrhenius rate constant k(T) = A * exp(-Ea / RT) and
+ * Gibbs free-energy equilibrium ΔG = ΔH - TΔS, Keq = exp(-ΔG / RT).
+ */
+export function computeReactionThermodynamics(
+  reaction,
+  tempC = 20,
+  pressureAtm = 1,
+  hasCatalyst = false
+) {
+  const tempK = Math.max(1, Number(tempC) + 273.15);
+  const tempMin = reaction?.conditions?.tempMin;
+  const baseEa =
+    reaction?.eaKjMol !== undefined
+      ? Number(reaction.eaKjMol)
+      : tempMin === undefined || tempMin <= 25
+      ? 18
+      : Math.min(110, 22 + tempMin * 0.14);
+
+  // Catalysts lower the activation barrier by 35%, exponentially accelerating k(T)
+  const effectiveEa = hasCatalyst ? baseEa * 0.65 : baseEa;
+  const onsetK = Math.max(293.15, (tempMin !== undefined ? tempMin : 20) + 273.15);
+  const exponent =
+    (baseEa * 1000) / (GAS_CONSTANT_R * onsetK) -
+    (effectiveEa * 1000) / (GAS_CONSTANT_R * tempK);
+  const rawK = PHYSICS_CONSTANTS.BASE_REACTION_RATE * Math.exp(Math.max(-8, Math.min(6, exponent)));
+  const rateConstantK = Number(Math.max(0.02, Math.min(2.0, rawK)).toFixed(4));
+
+  const deltaHKjMol =
+    reaction?.deltaHKjMol !== undefined
+      ? Number(reaction.deltaHKjMol)
+      : -(Number(reaction?.heat) || 0);
+  const deltaSJmolK =
+    reaction?.deltaSJmolK !== undefined
+      ? Number(reaction.deltaSJmolK)
+      : reaction?.reversible
+      ? -120
+      : 25;
+  const deltaGKjMol = Number((deltaHKjMol - (tempK * deltaSJmolK) / 1000).toFixed(2));
+  const keqExp = Math.max(-25, Math.min(25, -(deltaGKjMol * 1000) / (GAS_CONSTANT_R * tempK)));
+  const equilibriumKeq = Number(Math.exp(keqExp).toPrecision(4));
+  const pressureBoost = Math.max(0.25, Math.min(50, Number(pressureAtm) || 1));
+
+  return {
+    eaKjMol: Number(effectiveEa.toFixed(1)),
+    rateConstantK,
+    deltaHKjMol,
+    deltaSJmolK,
+    deltaGKjMol,
+    equilibriumKeq,
+    effectiveKeq: equilibriumKeq * pressureBoost,
+    spontaneous: deltaGKjMol < 0,
+  };
+}
+
 export const processReactions = (vessel, timeSpeed) => {
     let result = { 
         inputsToRemove: null, 
         outputsToAdd: null, 
         visual: null,
-        heatGenerated: 0 
+        heatGenerated: 0,
+        kinetics: null,
     };
 
-    // Calculate effective available reactants (Dissolved only)
-    // Reacting solids (like Iron + Oxygen) is a surface area reaction, 
-    // but for "Solution Chemistry" we usually need dissolved ions.
-    // For now, we will enforce solubility limits for solution reactions.
-    // However, some reactions (Combustion) happen with raw materials.
-    // We need a flag in reactions? Or just assume if solvent is present, limit applies.
-    
     const { dissolved } = calculatePrecipitates(vessel.contents, vessel.temp);
     
     // Fallback: If no solvent, reaction happens with raw materials (e.g. Iron + Sulfur powder)
     const hasSolvent = (vessel.contents['water'] || 0) > 0 || (vessel.contents['ethanol'] || 0) > 0;
-    const availableIngredients = hasSolvent ? dissolved : vessel.contents;
+    const availableIngredients = { ...(hasSolvent ? dissolved : vessel.contents) };
 
     // Optimization: Only check relevant reactions
     const candidates = getCandidateReactions(availableIngredients);
+    const totalVolume = Object.values(vessel.contents || {}).reduce((a, b) => a + b, 0) || 1;
 
     for (const reaction of candidates) {
         const tempOk = vessel.temp >= (reaction.conditions.tempMin || -Infinity) && 
@@ -94,15 +146,27 @@ export const processReactions = (vessel, timeSpeed) => {
         if (reaction.conditions?.requiresSpark && !vessel.features?.hasSpark && vessel.variant !== 'spark') continue;
         if (reaction.conditions?.requiresVoltage && !vessel.features?.hasVoltageControl && vessel.variant !== 'electrochemical') continue;
 
-        let RATE_MULTIPLIER = PHYSICS_CONSTANTS.BASE_REACTION_RATE * timeSpeed;
+        const catalystPresent = Boolean(reaction.catalyst && (vessel.contents[reaction.catalyst] || 0) > 0);
+        const thermo = computeReactionThermodynamics(reaction, vessel.temp, vessel.pressure, catalystPresent);
+        let RATE_MULTIPLIER = thermo.rateConstantK * timeSpeed;
 
-        // --- Catalyst Check (Feedback Loop) ---
-        if (reaction.catalyst) {
-            // Check elements or compounds for the catalyst in local vessel
-            const catalystPresent = (vessel.contents[reaction.catalyst] || 0) > 0;
-            if (catalystPresent) {
-                RATE_MULTIPLIER *= 2; 
-            }
+        // Reversible Gibbs Free-Energy Equilibrium damping (Le Chatelier + Q vs Keq)
+        if (reaction.reversible) {
+            const prodConc = Object.keys(reaction.outputs).reduce(
+                (acc, k) => acc + Math.max(0, availableIngredients[k] || 0),
+                0
+            ) / totalVolume;
+            const reactConc = Math.max(
+                0.001,
+                Object.keys(reaction.inputs).reduce(
+                    (acc, k) => acc + Math.max(0, availableIngredients[k] || 0),
+                    0
+                ) / totalVolume
+            );
+            const reactionQuotientQ = prodConc / reactConc;
+            const eqDrive = Math.max(0, 1 - reactionQuotientQ / Math.max(0.05, thermo.effectiveKeq));
+            if (eqDrive <= 0.01) continue;
+            RATE_MULTIPLIER *= eqDrive;
         }
 
         let limitingRatio = 1.0;
@@ -122,33 +186,29 @@ export const processReactions = (vessel, timeSpeed) => {
 
         if (hasAllIngredients) {
             const effectiveMultiplier = RATE_MULTIPLIER * limitingRatio;
-            const inputsToRemove = {};
+            if (effectiveMultiplier <= 0) continue;
+
+            if (!result.inputsToRemove) result.inputsToRemove = {};
+            if (!result.outputsToAdd) result.outputsToAdd = {};
+
             let totalReactedMass = 0;
-            
             Object.entries(reaction.inputs).forEach(([k, v]) => {
                 const amount = v * effectiveMultiplier;
-                inputsToRemove[k] = amount;
-                totalReactedMass += amount; // Simplified mass calculation
+                result.inputsToRemove[k] = (result.inputsToRemove[k] || 0) + amount;
+                availableIngredients[k] = Math.max(0, (availableIngredients[k] || 0) - amount);
+                totalReactedMass += amount;
             });
-            
-            const outputsToAdd = {};
-            Object.entries(reaction.outputs).forEach(([k, v]) => outputsToAdd[k] = v * effectiveMultiplier);
 
-            result.inputsToRemove = inputsToRemove;
-            result.outputsToAdd = outputsToAdd;
-            result.visual = reaction.visual;
-            
-            // Calculate Heat: (Reaction Heat * Amount Reacted)
-            // Divide by total vessel mass (approx volume) to get Temp Delta
-            const totalVolume = Object.values(vessel.contents).reduce((a, b) => a + b, 0) || 1;
+            Object.entries(reaction.outputs).forEach(([k, v]) => {
+                const amount = v * effectiveMultiplier;
+                result.outputsToAdd[k] = (result.outputsToAdd[k] || 0) + amount;
+            });
+
+            if (!result.visual) result.visual = reaction.visual;
+            result.kinetics = thermo;
+
             const heatVal = reaction.heat || 0;
-            
-            // Heat is usually per mole/unit. We scale it by how much reaction happened vs total thermal mass.
-            // Simplified: Delta T = (Heat * ReactedAmount) / TotalMass
-            // Increased thermal mass factor to 2.0 to simulate water's high heat capacity and prevent instant boiling
-            result.heatGenerated = (heatVal * totalReactedMass) / (totalVolume * 2.0); 
-
-            return result; // Return first match
+            result.heatGenerated += (heatVal * totalReactedMass) / (totalVolume * 2.0);
         }
     }
     

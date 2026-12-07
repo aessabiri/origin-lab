@@ -256,12 +256,12 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
       if (planetary.unlockClade) planetary.unlockClade(id);
     });
 
-    // If Notochord or Endoskeleton is evolved, unlock axial/appendicular bones in 3D Anatomy Lab
+    // If Notochord or Endoskeleton is evolved, unlock axial/appendicular sub-assemblies in 3D Anatomy Lab
     const anatomy = useAnatomyStore.getState();
-    if (anatomy.unlockSubstage) {
-      anatomy.unlockSubstage('stage1_axial');
+    if (anatomy.assembleSubAssembly) {
+      anatomy.assembleSubAssembly('vertebral_column');
       if (morphogenesisConfig.locomotion === 'pentadactyl_limbs') {
-        anatomy.unlockSubstage('stage2_appendicular');
+        anatomy.assembleSubAssembly('pelvic_girdle');
       }
     }
 
