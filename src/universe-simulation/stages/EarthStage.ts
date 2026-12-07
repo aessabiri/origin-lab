@@ -6,6 +6,8 @@ import { Lensflare, LensflareElement } from 'three/examples/jsm/objects/Lensflar
 import { cloneCachedGLTFScene } from '../../utils/glbAssetCache.js';
 import { EarthVertexShader, EarthFragmentShader, AtmosphereVertexShader, AtmosphereFragmentShader } from '../shaders/EarthShaders';
 import { CloudVertexShader, CloudFragmentShader } from '../shaders/CloudShaders';
+import { usePlanetaryStore } from '../../store/planetaryStore.js';
+import { computePhysicalPlanetUniforms } from '../planetUniformBridge.js';
 
 export class EarthStage extends Stage {
   private earth: THREE.Mesh | null = null;
@@ -26,11 +28,16 @@ export class EarthStage extends Stage {
     time: { value: 0 },
     seedTime: { value: -1.0 }, 
     evolution: { value: 1.0 },
+    uIceFraction: { value: 0.0 },
+    uCivLights: { value: 0.0 },
+    uO2Atm: { value: 1.0 },
+    uCO2Atm: { value: 0.01 },
     sunPosition: { value: new THREE.Vector3() },
     impacts: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }
   };
 
   private targetEvolution = 1.0;
+  private manualEvolutionOverride: number | null = null;
 
   constructor(scene: THREE.Scene, camera: THREE.PerspectiveCamera, container: HTMLElement, sunLight: THREE.DirectionalLight) {
     super(scene, camera, container, sunLight);
@@ -151,6 +158,7 @@ export class EarthStage extends Stage {
   }
 
   public setEvolution(val: number) {
+    this.manualEvolutionOverride = val;
     this.targetEvolution = val;
     if (val < 0.9) this.uniforms.seedTime.value = -1.0;
   }
@@ -160,6 +168,16 @@ export class EarthStage extends Stage {
   }
 
   public getMetrics() {
+    const pState = usePlanetaryStore.getState?.();
+    if (pState?.seededOrganism && this.manualEvolutionOverride === null) {
+      return {
+        phase: `${pState.era} Eon`,
+        temp: `${Math.round(pState.temperature)} K`,
+        atmo: `O2 ${pState.atmosphere?.oxygen?.toFixed(1) ?? '0.0'}%, CO2 ${pState.atmosphere?.co2?.toFixed(2) ?? '0.00'}%`,
+        o2: `${pState.atmosphere?.oxygen?.toFixed(1) ?? '0.0'}%`,
+        status: pState.activeCatastrophe?.type || (pState.temperature < 263 ? 'Snowball Earth' : 'Live Biosphere Sync'),
+      };
+    }
     const e = this.uniforms.evolution.value;
     if (e < 0.4) {
       return { phase: "Hadean Eon", temp: Math.round(1500 - e * 1000) + " K", atmo: "CO2, N2, H2O", o2: "0%", status: "Magma Ocean" };
@@ -241,6 +259,21 @@ export class EarthStage extends Stage {
     const t = time * 0.001;
     this.uniforms.time.value = t;
     this.uniforms.sunPosition.value.copy(this.sunLight.position);
+    const pState = usePlanetaryStore.getState?.();
+    if (pState?.seededOrganism && this.manualEvolutionOverride === null) {
+      const phys = computePhysicalPlanetUniforms(pState);
+      this.targetEvolution = phys.evolution;
+      this.uniforms.uIceFraction.value += (phys.uIceFraction - this.uniforms.uIceFraction.value) * 0.06;
+      this.uniforms.uCivLights.value += (phys.uCivLights - this.uniforms.uCivLights.value) * 0.06;
+      this.uniforms.uO2Atm.value += (phys.uO2Atm - this.uniforms.uO2Atm.value) * 0.06;
+      this.uniforms.uCO2Atm.value += (phys.uCO2Atm - this.uniforms.uCO2Atm.value) * 0.06;
+    } else {
+      const e = this.uniforms.evolution.value;
+      const fallbackIce = Math.max(0, Math.min(1, 1.0 - Math.abs(e - 0.7) * 5.0));
+      const fallbackCiv = e > 0.92 ? 0.85 : 0.0;
+      this.uniforms.uIceFraction.value += (fallbackIce - this.uniforms.uIceFraction.value) * 0.06;
+      this.uniforms.uCivLights.value += (fallbackCiv - this.uniforms.uCivLights.value) * 0.06;
+    }
     this.uniforms.evolution.value += (this.targetEvolution - this.uniforms.evolution.value) * 0.05;
     if (this.uniforms.evolution.value < 0.4) {
         if (Math.random() > 0.997) this.spawnImpact(t);

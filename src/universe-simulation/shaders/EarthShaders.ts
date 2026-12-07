@@ -28,7 +28,11 @@ export const EarthVertexShader = `
 export const EarthFragmentShader = `
   uniform float time;
   uniform float seedTime;
-  uniform float evolution; 
+  uniform float evolution;
+  uniform float uIceFraction;
+  uniform float uCivLights;
+  uniform float uO2Atm;
+  uniform float uCO2Atm;
   uniform vec3 sunPosition;
   uniform vec4 impacts[5]; 
 
@@ -126,7 +130,7 @@ export const EarthFragmentShader = `
       float lifeRatio = clamp((evolution - 0.4) / 0.6, 0.0, 1.0);
       float noiseVal = fbm(pos * 3.0) * 0.5 + 0.5;
       float lat = abs(pos.y);
-      float snowballFactor = clamp(1.0 - abs(evolution - 0.7) * 5.0, 0.0, 1.0);
+      float snowballFactor = clamp(uIceFraction, 0.0, 1.0);
       if (noiseVal < 0.5) {
         vec3 waterColor = mix(vec3(0.02, 0.08, 0.2), vec3(0.05, 0.15, 0.35), smoothstep(0.3, 0.5, noiseVal));
         finalColor = mix(waterColor, vec3(0.95, 0.98, 1.0), snowballFactor);
@@ -161,12 +165,12 @@ export const EarthFragmentShader = `
     vec3 reflection = specularColor * spec * diff;
     vec3 emission = finalColor * emissive;
 
-    // Anthropocene Night-Side Civilization City Lights (evolution > 0.85, dark hemisphere over continents)
-    if (evolution > 0.82) {
+    // Anthropocene Night-Side Civilization City Lights (gated strictly by physical uCivLights)
+    if (uCivLights > 0.01) {
       float nightMask = smoothstep(0.08, -0.25, dot(vNormal, lightDir));
       float landNoise = fbm(pos * 3.0) * 0.5 + 0.5;
       float urbanCluster = smoothstep(0.64, 0.78, snoise(pos * 28.0) * 0.5 + 0.5);
-      float cityMask = step(0.51, landNoise) * (1.0 - smoothstep(0.55, 0.72, abs(pos.y))) * urbanCluster * nightMask * smoothstep(0.82, 0.98, evolution);
+      float cityMask = step(0.51, landNoise) * (1.0 - smoothstep(0.55, 0.72, abs(pos.y))) * urbanCluster * nightMask * clamp(uCivLights, 0.0, 1.0);
       emission += vec3(1.0, 0.78, 0.38) * cityMask * 1.45;
     }
 
@@ -204,6 +208,8 @@ export const AtmosphereVertexShader = `
 export const AtmosphereFragmentShader = `
   uniform vec3 sunPosition;
   uniform float evolution;
+  uniform float uO2Atm;
+  uniform float uCO2Atm;
 
   varying vec3 vNormal;
   varying vec3 vPosition;
@@ -227,7 +233,9 @@ export const AtmosphereFragmentShader = `
     float g2 = g * g;
     float miePhase = (1.0 - g2) / (4.0 * 3.14159 * pow(max(0.05, 1.0 + g2 - 2.0 * g * cosTheta), 1.5));
 
-    vec3 betaRayleigh = vec3(0.18, 0.48, 1.0) * rayleighPhase;
+    vec3 anoxicHaze = vec3(0.24, 0.52, 0.48);
+    vec3 oxyRayleigh = vec3(0.18, 0.48, 1.0);
+    vec3 betaRayleigh = mix(anoxicHaze, oxyRayleigh, clamp(uO2Atm, 0.0, 1.0)) * rayleighPhase;
     vec3 orangeSunset = vec3(1.0, 0.42, 0.12);
     vec3 spaceBlack = vec3(0.01, 0.02, 0.05);
     
@@ -235,7 +243,7 @@ export const AtmosphereFragmentShader = `
     vec3 scatterColor = mix(betaRayleigh, orangeSunset, sunsetFactor * 0.85);
     scatterColor += orangeSunset * clamp(miePhase * 0.25, 0.0, 1.2) * (0.35 + sunsetFactor);
     
-    float thickness = mix(0.25, 1.55, smoothstep(0.0, 0.5, evolution));
+    float thickness = mix(0.25, 1.55, smoothstep(0.0, 0.5, evolution)) + clamp(uCO2Atm, 0.0, 1.5) * 0.18;
     float shadow = smoothstep(-0.38, 0.35, dotNL);
     
     vec3 finalColor = mix(spaceBlack, scatterColor, shadow);

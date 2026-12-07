@@ -10,6 +10,7 @@ import {
   CloudVertexShader,
   CloudFragmentShader
 } from '../universe-simulation/shaders/CloudShaders';
+import { computePhysicalPlanetUniforms } from '../universe-simulation/planetUniformBridge';
 
 export const ERA_TO_EVOLUTION_VAL = {
   HADEAN: 0.15,
@@ -56,12 +57,17 @@ const PlanetGlobe3D = ({
     const globeGroup = new THREE.Group();
     scene.add(globeGroup);
 
-    // Desktop Universe Simulation EarthStage Shader Uniforms
+    // Desktop Universe Simulation EarthStage Shader Uniforms (decoupled physical biosphere uniforms)
     const sunPosition = new THREE.Vector3(120, 60, 180);
+    const initialPhys = computePhysicalPlanetUniforms({ era, temperature, atmosphere, ecoMetrics, activeCatastrophe });
     const uniforms = {
       time: { value: 0 },
       seedTime: { value: (ecoMetrics?.globalBiomass ?? 0) > 0 ? 0.1 : -1.0 },
-      evolution: { value: ERA_TO_EVOLUTION_VAL[era] ?? 0.15 },
+      evolution: { value: initialPhys.evolution },
+      uIceFraction: { value: initialPhys.uIceFraction },
+      uCivLights: { value: initialPhys.uCivLights },
+      uO2Atm: { value: initialPhys.uO2Atm },
+      uCO2Atm: { value: initialPhys.uCO2Atm },
       sunPosition: { value: sunPosition },
       impacts: {
         value: [
@@ -121,10 +127,9 @@ const PlanetGlobe3D = ({
     scene.add(sunLight);
     scene.add(new THREE.AmbientLight(0x404060, 0.6));
 
-    const moonMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.26, 24, 24),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 })
-    );
+    const moonGeo = new THREE.SphereGeometry(0.26, 24, 24);
+    const moonMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 });
+    const moonMesh = new THREE.Mesh(moonGeo, moonMat);
     globeGroup.add(moonMesh);
 
     // 5. Anthropocene Orbital Satellite Constellation
@@ -188,17 +193,18 @@ const PlanetGlobe3D = ({
       const latest = propsRef.current;
       uniforms.time.value = clock;
 
-      // Map Era & Temperature to Desktop EarthStage evolution value (0.0=Hadean, 0.4=Archean, 0.7=Snowball, 1.0=Modern)
-      let targetEvo = ERA_TO_EVOLUTION_VAL[latest.era] ?? 0.15;
-      if ((latest.temperature ?? 288) < 260 || latest.activeCatastrophe?.type === 'GLACIATION') {
-        targetEvo = 0.7; // Snowball Earth shader state
-      } else if (latest.activeCatastrophe?.type === 'ASTEROID_IMPACT' || latest.activeCatastrophe?.type === 'SUPERVOLCANO') {
-        // Trigger impact craters on the 3D shader
+      // Physical Biosphere Uniform Bridge (fixes frozen warm-Proterozoic & Phanerozoic city lights)
+      const phys = computePhysicalPlanetUniforms(latest);
+      if (latest.activeCatastrophe?.type === 'ASTEROID_IMPACT' || latest.activeCatastrophe?.type === 'SUPERVOLCANO') {
         uniforms.impacts.value[0].set(0.5, 0.3, 0.8, 1.0);
         uniforms.impacts.value[1].set(-0.4, 0.5, 0.7, 0.9);
       }
 
-      uniforms.evolution.value += (targetEvo - uniforms.evolution.value) * 0.06;
+      uniforms.evolution.value += (phys.evolution - uniforms.evolution.value) * 0.06;
+      uniforms.uIceFraction.value += (phys.uIceFraction - uniforms.uIceFraction.value) * 0.08;
+      uniforms.uCivLights.value += (phys.uCivLights - uniforms.uCivLights.value) * 0.08;
+      uniforms.uO2Atm.value += (phys.uO2Atm - uniforms.uO2Atm.value) * 0.08;
+      uniforms.uCO2Atm.value += (phys.uCO2Atm - uniforms.uCO2Atm.value) * 0.08;
 
       if ((latest.ecoMetrics?.globalBiomass ?? 0) > 0 && uniforms.seedTime.value < 0) {
         uniforms.seedTime.value = Math.max(0.01, clock - 2.0);
@@ -256,6 +262,18 @@ const PlanetGlobe3D = ({
       dom.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      earthGeo.dispose();
+      earthMat.dispose();
+      cloudGeo.dispose();
+      cloudMat.dispose();
+      atmoGeo.dispose();
+      atmoMat.dispose();
+      moonGeo.dispose();
+      moonMat.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
+      satGeo.dispose();
+      satMat.dispose();
       renderer.dispose();
     };
   }, []);
