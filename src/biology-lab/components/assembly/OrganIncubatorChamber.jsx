@@ -105,6 +105,22 @@ export const MAJOR_ORGAN_CHAMBERS = [
     ],
     outcomeLabel: 'Renal Kidneys',
   },
+  {
+    id: 'brain',
+    icon: '🧠',
+    label: 'Brain Chamber',
+    zAnatomySystemId: 'nervous_system',
+    anatomyTissueId: 'neural',
+    chamberName: 'CORTICAL CONNECTOME BIOREACTOR',
+    liquidColor: '#38bdf8',
+    cellColor: '#7dd3fc',
+    components: [
+      { id: 'cell_neuron', symbol: 'NEU', name: 'Pyramidal Neurons', color: '#38bdf8' },
+      { id: 'comp_bdnf_myelin', symbol: 'MBP', name: 'BDNF + Myelin', color: '#a855f7' },
+      { id: 'comp_synapse_atp', symbol: 'SYN', name: 'Synaptic Vesicles', color: '#f59e0b' },
+    ],
+    outcomeLabel: 'Human Brain & Connectome',
+  },
 ];
 
 export const INCUBATOR_RECIPES = {

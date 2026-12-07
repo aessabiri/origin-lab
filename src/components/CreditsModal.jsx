@@ -43,7 +43,7 @@ const CREDIT_SECTIONS = [
         name: 'NIH HuBMAP Human Reference Atlas (HRA v1.2 Clinical 3D Kidneys)',
         license: 'CC-BY 4.0',
         detail:
-          'Visible Human Male v1.2 Left & Right Clinical Kidneys (capsule, cortex, Columns of Bertin, 9 medullary pyramids, papillae & renal vasculature) replacing excluded CC-BY-NC meshes.',
+          'Draco-compressed Clinical 3D Reference Organs: Heart (v1.3, 4 valves & papillary muscles), Lungs (v1.2, 67 bronchopulmonary segments), Liver (v1.2, lobes & impressions), Allen Human Brain (v1.4, 283 neuroanatomical regions), and Left/Right Kidneys & Vasculature (v1.2).',
       },
       {
         name: 'LUMC AnatomyTOOL (Human Skeletal CT Dataset)',

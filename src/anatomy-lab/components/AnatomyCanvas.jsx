@@ -12,6 +12,7 @@ import {
 import {
   syncAnatomyMeshVisualStates,
   stepAnatomyFrameAnimations,
+  syncFocusedClinicalOrgan,
 } from '../utils/anatomyVisualSync.js';
 import { useAnatomyStore } from '../store.js';
 import { useBioStore } from '../../biology-lab/store.js';
@@ -27,6 +28,7 @@ const AnatomyCanvas = () => {
 
   // Mesh and Layer References
   const humanGroupRef = useRef(null);
+  const focusedOrganRef = useRef(null);
   const skeletalMeshesRef = useRef([]);
   const allInteractiveMeshesRef = useRef([]);
   const optimizableMeshesRef = useRef([]);
@@ -63,6 +65,7 @@ const AnatomyCanvas = () => {
   const selectedBoneId = useAnatomyStore(state => state.selectedBoneId);
   const setSelectedBoneId = useAnatomyStore(state => state.setSelectedBoneId);
   const selectedStructure = useAnatomyStore(state => state.selectedStructure);
+  const focusedClinicalOrgan = useAnatomyStore(state => state.focusedClinicalOrgan);
   const setSelectedStructure = useAnatomyStore(state => state.setSelectedStructure);
   const xrayMeshKeys = useAnatomyStore(state => state.xrayMeshKeys) || [];
   const peeledMeshKeys = useAnatomyStore(state => state.peeledMeshKeys) || [];
@@ -337,6 +340,22 @@ const AnatomyCanvas = () => {
     }
   }, [meshLodRatio]);
 
+  // 4b. NIH HuBMAP Clinical Organ Dissection Focus
+  useEffect(() => {
+    const isMountedRef = { current: true };
+    syncFocusedClinicalOrgan({
+      scene: sceneRef.current,
+      humanGroup: humanGroupRef.current,
+      camera: cameraRef.current,
+      cameraTargetRef,
+      focusedOrganRef,
+      focusedClinicalOrgan,
+      isMountedRef,
+      applyMeshVisualStates,
+    });
+    return () => { isMountedRef.current = false; };
+  }, [focusedClinicalOrgan, applyMeshVisualStates]);
+
   // 5. Camera Focal Lerp & Multi-Use Shockwave on Selected Bone Change
   useEffect(() => {
     if (!selectedBoneId) return;
@@ -370,14 +389,16 @@ const AnatomyCanvas = () => {
     if (Math.hypot(dx, dy) > 5) return;
 
     if (!containerRef.current || !cameraRef.current || !sceneRef.current) return;
-    const visibleLayerRoots = [
-      layerSkeletalRef.current,
-      layerLigamentsRef.current,
-      layerMusclesRef.current,
-      layerOrgansRef.current,
-      layerVascularRef.current,
-      layerNervesRef.current,
-    ].filter((grp) => grp && grp.visible);
+    const visibleLayerRoots = focusedOrganRef.current
+      ? [focusedOrganRef.current]
+      : [
+          layerSkeletalRef.current,
+          layerLigamentsRef.current,
+          layerMusclesRef.current,
+          layerOrgansRef.current,
+          layerVascularRef.current,
+          layerNervesRef.current,
+        ].filter((grp) => grp && grp.visible);
 
     const pick = pickAnatomyStructureFromPointer({
       clientX: e.clientX,

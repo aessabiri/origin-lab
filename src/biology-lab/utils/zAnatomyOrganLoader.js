@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TIER_1_ORGAN_SYSTEMS } from '../data/topDownBioHierarchy.js';
 import { loadCachedGLTF } from '../../utils/glbAssetCache.js';
 import { loadHuBMAPClinicalKidneys } from '../../anatomy-lab/utils/hubmapKidneyLoader.js';
+import { loadHuBMAPClinicalOrgan } from '../../anatomy-lab/utils/hubmapOrganSuiteLoader.js';
 
 /**
  * Classifies a Z-Anatomy mesh name into one of the 4 organ sub-part IDs for part-by-part assembly.
@@ -695,6 +696,9 @@ export async function loadFocusedSingleOrgan(organKey) {
   }
   if (organKey === 'kidneys') {
     return loadHuBMAPClinicalKidneys({ isFocusedView: true });
+  }
+  if (organKey === 'heart' || organKey === 'lungs' || organKey === 'liver' || organKey === 'brain') {
+    return loadHuBMAPClinicalOrgan(organKey, { isFocusedView: true });
   }
   const cfg = SINGLE_ORGAN_FILTERS[organKey];
   if (!cfg) return loadZAnatomyOrganModel('cardiovascular_system');

@@ -52,7 +52,7 @@ Origin Lab is built on open scientific data, clinical anatomical atlases, and op
 
 | Dataset / Source | License | Asset Files | Attribution |
 | :--- | :--- | :--- | :--- |
-| **NIH HuBMAP Human Reference Atlas (HRA v1.2)** | `CC-BY 4.0` | `public/models/hubmap_kidney_l.glb`, `hubmap_kidney_r.glb`, `hubmap_kidney_vasculature.glb` | NIH Common Fund Human BioMolecular Atlas Program (HuBMAP) CCF 3D Reference Object Library (Visible Human Male v1.2 Kidneys & Renal Vasculature; https://humanatlas.io/3d-reference-library). |
+| **NIH HuBMAP Human Reference Atlas (HRA v1.2–v1.4)** | `CC-BY 4.0` | `public/models/hubmap_heart.glb` (v1.3), `hubmap_lungs.glb` (v1.2), `hubmap_liver.glb` (v1.2), `hubmap_brain.glb` (v1.4 / Allen Human Brain), `hubmap_kidney_l.glb`, `hubmap_kidney_r.glb`, `hubmap_kidney_vasculature.glb` (v1.2) | NIH Common Fund Human BioMolecular Atlas Program (HuBMAP) CCF 3D Reference Object Library (Draco-compressed; https://humanatlas.io/3d-reference-library). |
 | **LUMC AnatomyTOOL** | `CC-BY-SA 4.0` | `public/models/lumc_skeleton.glb` | Leiden University Medical Center (LUMC) / AnatomyTOOL (3D human skeletal CT dataset; Origin Lab uses its own MIT/custom Three.js renderer, no GPL viewer code). |
 | **BodyParts3D** | `CC-BY-SA 2.1 Japan` | `public/models/cardiovascular.glb`, `nervous.glb`, `visceral.glb`, `lymphatic.glb`, `joints.glb`, `fullbody.glb` | BodyParts3D — The Database Center for Life Science (DBCLS), University of Tokyo. |
 | **Z-Anatomy** | `CC-BY-SA 4.0` | Derivative meshes in `public/models/` | Z-Anatomy — The Open Source Atlas of Anatomy (Gauthier Kervyn), derived from BodyParts3D. |

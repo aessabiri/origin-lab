@@ -45,6 +45,8 @@ const AnatomyWorkbench = () => {
   const activePathology = useAnatomyStore(state => state.activePathology);
   const triggerPathology = useAnatomyStore(state => state.triggerPathology);
   const applyRegenerativeRepair = useAnatomyStore(state => state.applyRegenerativeRepair);
+  const focusedClinicalOrgan = useAnatomyStore(state => state.focusedClinicalOrgan);
+  const setFocusedClinicalOrgan = useAnatomyStore(state => state.setFocusedClinicalOrgan);
 
   const proteinPurityScores = useBioStore(state => state.proteinPurityScores);
   const boneMineralDensityScore = useBioStore(state => state.boneMineralDensityScore);
@@ -163,6 +165,42 @@ const AnatomyWorkbench = () => {
             </button>
           );
         })}
+      </div>
+
+      {/* 2a. NIH HuBMAP CLINICAL ORGAN DISSECTION FOCUS (CC-BY 4.0) */}
+      <div className="px-3 py-1.5 border-b border-slate-800 bg-[#050914] space-y-1">
+        <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-wider text-cyan-400 font-bold">
+          <span>🔬 HuBMAP Organ Dissection Focus</span>
+          <span className="text-slate-500">CC-BY 4.0</span>
+        </div>
+        <div className="grid grid-cols-6 gap-1">
+          {[
+            { id: null, label: 'Body', icon: '🧍' },
+            { id: 'heart', label: 'Heart', icon: '🫀' },
+            { id: 'lungs', label: 'Lungs', icon: '🫁' },
+            { id: 'liver', label: 'Liver', icon: '🟤' },
+            { id: 'kidneys', label: 'Renal', icon: '🫘' },
+            { id: 'brain', label: 'Brain', icon: '🧠' },
+          ].map((opt) => {
+            const active = focusedClinicalOrgan === opt.id;
+            return (
+              <button
+                key={opt.id || 'body'}
+                type="button"
+                onClick={() => setFocusedClinicalOrgan(opt.id)}
+                className={`py-1 px-0.5 rounded-lg text-center flex flex-col items-center gap-0.5 border cursor-pointer transition-all ${
+                  active
+                    ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-200'
+                    : 'border-slate-800 bg-slate-900/50 text-slate-400 hover:text-white'
+                }`}
+                title={opt.id ? `Inspect clinical NIH HuBMAP ${opt.label}` : 'Return to full 206-bone standing rig'}
+              >
+                <span className="text-[11px]">{opt.icon}</span>
+                <span className="text-[7.5px] font-bold uppercase truncate w-full">{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 2b. BIO-LAB TO 3D ANATOMY TISSUE BIOPRINTING BRIDGE */}

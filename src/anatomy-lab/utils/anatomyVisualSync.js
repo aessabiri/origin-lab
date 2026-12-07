@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ALL_206_BONES } from '../data/humanSkeletalDatabase.js';
 import { WEIGHT_BEARING_SUBGROUPS } from '../data/skeletalSubAssemblies.js';
 import { matchMeshToBone } from './boneMatcher.js';
+import { loadHuBMAPClinicalOrgan } from './hubmapOrganSuiteLoader.js';
 
 /**
  * Applies assembled/ghost/selected/overload/X-Ray/peeled visual states across
@@ -150,4 +151,54 @@ export function stepAnatomyFrameAnimations({
       shockwaveMesh.visible = false;
     }
   }
+}
+
+/**
+ * Mounts or clears an isolated NIH HuBMAP HRA clinical 3D organ specimen
+ * inside the Anatomy viewport for high-magnification valve/segment/gyrus inspection.
+ */
+export async function syncFocusedClinicalOrgan({
+  scene,
+  humanGroup,
+  camera,
+  cameraTargetRef,
+  focusedOrganRef,
+  focusedClinicalOrgan,
+  isMountedRef,
+  applyMeshVisualStates,
+}) {
+  if (!scene || !humanGroup) return;
+
+  if (focusedOrganRef.current) {
+    scene.remove(focusedOrganRef.current);
+    focusedOrganRef.current.traverse((child) => {
+      if (child.isMesh && child.material && typeof child.material.dispose === 'function') {
+        child.material.dispose();
+      }
+    });
+    focusedOrganRef.current = null;
+  }
+
+  if (!focusedClinicalOrgan) {
+    humanGroup.visible = true;
+    cameraTargetRef?.current?.set(0, 0.9, 0);
+    applyMeshVisualStates?.();
+    return;
+  }
+
+  humanGroup.visible = false;
+  const organGroup = await loadHuBMAPClinicalOrgan(focusedClinicalOrgan, {
+    targetScale: 1.45,
+    isFocusedView: true,
+  });
+  if (!isMountedRef?.current || !organGroup) return;
+
+  organGroup.position.set(0, 1.1, 0);
+  scene.add(organGroup);
+  focusedOrganRef.current = organGroup;
+  cameraTargetRef?.current?.set(0, 1.1, 0);
+  if (camera) {
+    camera.position.set(0, 1.2, 2.35);
+  }
+  applyMeshVisualStates?.();
 }

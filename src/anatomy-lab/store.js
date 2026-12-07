@@ -319,8 +319,11 @@ export const useAnatomyStore = create(
       isAwakened: false,
       activePathology: null,
       testGravityG: 1.0,
+      focusedClinicalOrgan: null,
 
       // --- Actions ---
+      setFocusedClinicalOrgan: (organ) =>
+        set({ focusedClinicalOrgan: organ || null, selectedStructure: null }),
       setTestGravityG: (g) =>
         set({ testGravityG: Math.max(0.05, Math.min(5.0, Number(g) || 1.0)) }),
 
