@@ -41,7 +41,7 @@ export class SimulationManager {
   private audioListener: THREE.AudioListener | null = null;
   private onUpdateCallback: ((time: number) => void) | null = null;
   private onArkReadyCallback: (() => void) | null = null;
-  private cockpitRig!: CockpitRig;
+  private cockpitRig!: any;
   private manualCockpitEnabled: boolean = true;
 
   // Time Controls

@@ -23,6 +23,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run TypeScript strict compiler gate
+        run: npm run typecheck
+
       - name: Enforce binary GLB IP cleanroom gate
         run: node scripts/check-glb-licenses.mjs
 

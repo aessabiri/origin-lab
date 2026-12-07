@@ -22,6 +22,7 @@ export const orbitalMechanicsWorkerManifest: OriginModuleManifest<OrbitalState> 
     artifacts: ['orbital-mechanics-worker.kepler_ephemeris_tape'],
   },
   executionMode: 'worker-sandbox',
+  permissions: ['ledger:read', 'ledger:consume', 'ledger:emit', 'save:write', 'audio:play'],
   usesCosmicClock: false,
   usesWebGL: false,
   saveSchemaVersion: 1,

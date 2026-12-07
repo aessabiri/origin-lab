@@ -3,6 +3,7 @@ import type {
   LedgerCategory,
   ModuleBridge,
   OriginModuleManifest,
+  SandboxPermission,
   SandboxUiNode,
   SandboxUiSchema,
   WorkerEndpoint,
@@ -24,6 +25,7 @@ export interface WorkerSandboxHostOptions<TSave = Record<string, unknown>> {
   watchdogMs?: number;
   maxMsgsPerSec?: number;
   maxPayloadBytes?: number;
+  allowInProcessKernel?: boolean;
   workerOverride?: WorkerEndpoint;
 }
 
@@ -49,6 +51,76 @@ function cleanSafeText(val: unknown, maxLen = 240): string {
     .replace(/javascript:/gi, '')
     .trim()
     .slice(0, maxLen);
+}
+
+const RPC_PERMISSION_MAP: Record<string, SandboxPermission> = {
+  'ledger.getCounts': 'ledger:read',
+  'ledger.consumeBatch': 'ledger:consume',
+  'ledger.emitArtifact': 'ledger:emit',
+  'save.setState': 'save:write',
+  'audio.playChime': 'audio:play',
+};
+
+/**
+ * O(limit) bounded-depth payload byte estimator.
+ * Avoids full JSON.stringify() main-thread CPU spikes on oversized messages and safely handles circular graphs.
+ */
+export function estimatePayloadBytes(val: unknown, limitBytes: number, maxDepth = 16): number {
+  const seen = new WeakSet<object>();
+  let bytes = 0;
+
+  const walk = (node: unknown, depth: number): boolean => {
+    if (bytes > limitBytes) return false;
+    if (depth > maxDepth) {
+      bytes = limitBytes + 1;
+      return false;
+    }
+    if (node === null || node === undefined) {
+      bytes += 4;
+      return bytes <= limitBytes;
+    }
+    const t = typeof node;
+    if (t === 'string') {
+      bytes += (node as string).length * 2 + 2;
+      return bytes <= limitBytes;
+    }
+    if (t === 'number' || t === 'boolean') {
+      bytes += 8;
+      return bytes <= limitBytes;
+    }
+    if (t === 'object') {
+      const obj = node as object;
+      if (seen.has(obj)) {
+        bytes = limitBytes + 1;
+        return false;
+      }
+      seen.add(obj);
+      if (Array.isArray(obj)) {
+        bytes += 2;
+        for (let i = 0; i < obj.length; i++) {
+          if (!walk(obj[i], depth + 1)) return false;
+        }
+        return bytes <= limitBytes;
+      }
+      if (ArrayBuffer.isView(obj)) {
+        bytes += obj.byteLength;
+        return bytes <= limitBytes;
+      }
+      bytes += 2;
+      const entries = Object.entries(obj as Record<string, unknown>);
+      for (let i = 0; i < entries.length; i++) {
+        const [k, v] = entries[i];
+        bytes += k.length * 2 + 4;
+        if (bytes > limitBytes || !walk(v, depth + 1)) return false;
+      }
+      return bytes <= limitBytes;
+    }
+    bytes += 8;
+    return bytes <= limitBytes;
+  };
+
+  walk(val, 0);
+  return bytes;
 }
 
 /**
@@ -196,16 +268,24 @@ export function createWorkerSandboxHost<TSave = Record<string, unknown>>({
   watchdogMs = 3000,
   maxMsgsPerSec = 60,
   maxPayloadBytes = 65536,
+  allowInProcessKernel,
   workerOverride,
 }: WorkerSandboxHostOptions<TSave>): WorkerSandboxHandle {
   let status: WorkerSandboxStatus = 'booting';
   let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
   let msgTimestamps: number[] = [];
+  const grantedPermissions = new Set<SandboxPermission>(manifest.permissions ?? []);
 
   const setStatus = (next: WorkerSandboxStatus, reason?: string) => {
     status = next;
     onStatusChange?.(next, reason);
   };
+
+  const isTestEnv = Boolean(
+    (import.meta as unknown as { env?: { MODE?: string; VITEST?: unknown } })?.env?.MODE === 'test' ||
+      (globalThis as unknown as { process?: { env?: { VITEST?: string } } })?.process?.env?.VITEST
+  );
+  const canUseInProcess = allowInProcessKernel ?? isTestEnv;
 
   let endpoint: WorkerEndpoint | null = null;
   try {
@@ -213,8 +293,13 @@ export function createWorkerSandboxHost<TSave = Record<string, unknown>>({
       endpoint = workerOverride;
     } else if (typeof Worker !== 'undefined' && typeof manifest.workerFactory === 'function') {
       endpoint = manifest.workerFactory() as unknown as WorkerEndpoint;
-    } else if (typeof manifest.sandboxKernel === 'function') {
+    } else if (canUseInProcess && typeof manifest.sandboxKernel === 'function') {
       endpoint = createInProcessKernelEndpoint(manifest.sandboxKernel);
+    } else {
+      setStatus(
+        'error',
+        'Worker-sandbox modules require an isolated Web Worker (workerFactory) in production.'
+      );
     }
   } catch (err: any) {
     setStatus('error', err?.message || 'Failed to spawn sandbox worker.');
@@ -262,14 +347,9 @@ export function createWorkerSandboxHost<TSave = Record<string, unknown>>({
       return;
     }
 
-    // 2. Payload size guard
-    let serializedLen = 0;
-    try {
-      serializedLen = JSON.stringify(ev.data ?? null).length;
-    } catch {
-      return;
-    }
-    if (serializedLen > maxPayloadBytes) {
+    // 2. O(limit) bounded payload size guard (no main-thread JSON.stringify DoS)
+    const estimatedBytes = estimatePayloadBytes(ev.data, maxPayloadBytes);
+    if (estimatedBytes > maxPayloadBytes) {
       return;
     }
 
@@ -288,6 +368,12 @@ export function createWorkerSandboxHost<TSave = Record<string, unknown>>({
         if (status === 'disposed') return;
         endpoint?.postMessage({ type: 'RPC_RES', reqId: msg.reqId, ok, result, error });
       };
+
+      const requiredPerm = RPC_PERMISSION_MAP[String(msg.method || '')];
+      if (requiredPerm && !grantedPermissions.has(requiredPerm)) {
+        reply(false, undefined, `RPC permission "${requiredPerm}" denied for module "${manifest.id}".`);
+        return;
+      }
 
       try {
         if (msg.method === 'ledger.getCounts') {

@@ -16,6 +16,13 @@ export type SimulationMode = 'campaign' | 'science_sandbox';
 
 export type ModuleExecutionMode = 'trusted-react' | 'worker-sandbox';
 
+export type SandboxPermission =
+  | 'ledger:read'
+  | 'ledger:consume'
+  | 'ledger:emit'
+  | 'save:write'
+  | 'audio:play';
+
 export interface WorkerEndpoint {
   postMessage: (msg: unknown) => void;
   addEventListener: (type: string, listener: (ev: { data: unknown }) => void) => void;
@@ -79,6 +86,7 @@ export interface OriginModuleManifest<TSave = Record<string, unknown>> {
   migrateSave?: (oldVersion: number, rawData: unknown) => TSave;
   isTemplate?: boolean;
   executionMode?: ModuleExecutionMode;
+  permissions?: SandboxPermission[];
   entryPoint?: () => Promise<{ default: React.ComponentType<ModuleBridgeProps<TSave>> }>;
   workerFactory?: () => Worker;
   sandboxKernel?: (ctx: {

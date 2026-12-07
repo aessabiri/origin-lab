@@ -170,7 +170,7 @@ describe('Origin Lab Core Module Bridge SDK & Community Hub Contract', () => {
 
     // Schema migration hook verification
     const v2Manifest: OriginModuleManifest<{ upgraded: boolean; count: number }> = {
-      ...templateModuleManifest,
+      ...(templateModuleManifest as unknown as OriginModuleManifest<{ upgraded: boolean; count: number }>),
       id: 'migratable-lab',
       outputs: { artifacts: ['migratable-lab.chip'] },
       saveSchemaVersion: 2,

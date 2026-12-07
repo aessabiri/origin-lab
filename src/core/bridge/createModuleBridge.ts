@@ -25,7 +25,7 @@ export interface ModuleBridgeHandle<TSave = Record<string, unknown>> {
   isDisposed: () => boolean;
 }
 
-export function createModuleBridge<TSave extends Record<string, unknown> = Record<string, unknown>>(
+export function createModuleBridge<TSave extends object = Record<string, unknown>>(
   manifest: OriginModuleManifest<TSave>
 ): ModuleBridgeHandle<TSave> {
   const validation = validateModuleManifest(manifest);

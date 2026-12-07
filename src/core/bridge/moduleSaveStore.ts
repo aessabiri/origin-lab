@@ -4,11 +4,11 @@ import type { ModuleSaveEnvelope, OriginModuleManifest } from './types';
 
 interface ModuleSaveStoreState {
   modules: Record<string, ModuleSaveEnvelope<Record<string, unknown>>>;
-  getModuleState: <TSave extends Record<string, unknown>>(
+  getModuleState: <TSave extends object = Record<string, unknown>>(
     moduleId: string,
     defaultState?: TSave
   ) => TSave;
-  setModuleState: <TSave extends Record<string, unknown>>(
+  setModuleState: <TSave extends object>(
     moduleId: string,
     schemaVersion: number,
     updater: Partial<TSave> | ((prev: TSave) => TSave)
@@ -26,7 +26,7 @@ export const useModuleSaveStore = create<ModuleSaveStoreState>()(
     (set, get) => ({
       modules: {},
 
-      getModuleState: <TSave extends Record<string, unknown>>(
+      getModuleState: <TSave extends object>(
         moduleId: string,
         defaultState: TSave = {} as TSave
       ): TSave => {
@@ -37,7 +37,7 @@ export const useModuleSaveStore = create<ModuleSaveStoreState>()(
         return { ...defaultState, ...(envelope.data as TSave) };
       },
 
-      setModuleState: <TSave extends Record<string, unknown>>(
+      setModuleState: <TSave extends object>(
         moduleId: string,
         schemaVersion: number,
         updater: Partial<TSave> | ((prev: TSave) => TSave)
@@ -60,7 +60,7 @@ export const useModuleSaveStore = create<ModuleSaveStoreState>()(
               ...state.modules,
               [moduleId]: {
                 schemaVersion,
-                data: nextData,
+                data: nextData as unknown as Record<string, unknown>,
                 updatedAt: new Date().toISOString(),
               },
             },
