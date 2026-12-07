@@ -91,12 +91,19 @@ export const VSEPR_MOLECULES = {
   }
 };
 
-const MoleculeViewer3D = ({ temperature = 20, radiation = 0 }) => {
+const MoleculeViewer3D = ({ temperature = 20, radiation = 0, activeMoleculeId = null }) => {
   const [selectedId, setSelectedId] = useState('water');
+  const [autoTrack, setAutoTrack] = useState(true);
   const [cpkMode, setCpkMode] = useState(false);
   const mountRef = useRef(null);
   const tempRef = useRef(temperature);
   tempRef.current = temperature;
+
+  useEffect(() => {
+    if (autoTrack && activeMoleculeId && VSEPR_MOLECULES[activeMoleculeId]) {
+      setSelectedId(activeMoleculeId);
+    }
+  }, [autoTrack, activeMoleculeId]);
 
   const compounds = useInventory((state) => state.compounds);
   const addResource = useInventory((state) => state.addResource);

@@ -21,10 +21,10 @@ const CREDIT_SECTIONS = [
           'Public-domain Cryo-EM structural meshes for the 80S Ribosome, F1Fo ATP Synthase, NaV Sodium Channel, and Nuclear Pore Complex.',
       },
       {
-        name: 'NIH/NLM PubChem 3D Conformers & NIST Atomic Spectra Database (ASD)',
+        name: 'NIH/NLM PubChem 3D Conformers, NIST ASD & Chemistry WebBook (SRD 69)',
         license: 'CC0 / Public Domain',
         detail:
-          '18 MMFF94s quantum-minimized 3D molecular conformers (including full 24-atom α-D-Glucose CID 5793 & AMP CID 6083) plus authentic NIST 380–750 nm visible emission/Fraunhofer spectral lines.',
+          '18 MMFF94s quantum-minimized 3D molecular conformers (including full 24-atom α-D-Glucose CID 5793 & AMP CID 6083), authentic NIST 380–750 nm optical emission spectra, and NIST WebBook FTIR vibrational bands (4000–500 cm⁻¹) & ΔHvap / pKa tables.',
       },
       {
         name: 'NASA 3D Resources (OSIRIS-REx Asteroid 101955 Bennu)',
@@ -40,7 +40,7 @@ const CREDIT_SECTIONS = [
     accent: 'text-rose-300 border-rose-500/30 bg-rose-500/10',
     items: [
       {
-        name: 'NIH HuBMAP Human Reference Atlas (HRA v1.2 Clinical 3D Kidneys)',
+        name: 'NIH HuBMAP Human Reference Atlas (HRA v1.2–v1.4 Clinical 3D Organs)',
         license: 'CC-BY 4.0',
         detail:
           'Draco-compressed Clinical 3D Reference Organs: Heart (v1.3, 4 valves & papillary muscles), Lungs (v1.2, 67 bronchopulmonary segments), Liver (v1.2, lobes & impressions), Allen Human Brain (v1.4, 283 neuroanatomical regions), and Left/Right Kidneys & Vasculature (v1.2).',

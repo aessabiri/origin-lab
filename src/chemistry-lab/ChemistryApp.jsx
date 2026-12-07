@@ -3,6 +3,8 @@ import { Atom, ChevronDown, ChevronUp } from 'lucide-react';
 import ChemistrySidebar from './components/ChemistrySidebar';
 import Workstation from './components/Workstation';
 import MoleculeViewer3D from './components/MoleculeViewer3D';
+import ReactionSpectraPanel from './components/ReactionSpectraPanel';
+import { calculatePH } from './logic/chemistry';
 import { useSimulation } from './hooks/useSimulation';
 import { useChemistryStore } from './store';
 import { useStore } from '../store';
@@ -15,10 +17,23 @@ const ChemistryApp = () => {
   const message = useChemistryStore((state) => state.message);
   const setMessage = useChemistryStore((state) => state.setMessage);
   const vessels = useChemistryStore((state) => state.vessels);
+  const selectedVesselId = useChemistryStore((state) => state.selectedVesselId);
+  const buretteTitrant = useChemistryStore((state) => state.buretteTitrant);
   const vesselValues = Object.values(vessels || {});
-  const activeVesselTemp = vesselValues.length > 0
+  const selectedVessel =
+    (selectedVesselId && vessels?.[selectedVesselId]) || vesselValues[0] || null;
+  const activeVesselTemp = selectedVessel
+    ? Number(selectedVessel.temp ?? 20)
+    : vesselValues.length > 0
     ? Math.max(...vesselValues.map((v) => Number(v?.temp ?? 20)))
     : 20;
+  const dominantChemId = (() => {
+    const entries = Object.entries(selectedVessel?.contents || {}).filter(([, amt]) => amt > 0);
+    if (entries.length === 0) return 'water';
+    entries.sort((a, b) => b[1] - a[1]);
+    return entries[0][0];
+  })();
+  const selectedPH = calculatePH(selectedVessel?.contents || {});
   const radiation = 0;
   const activeBioOrder = useChemistryStore((state) => state.activeBioOrder);
   const setActiveBioOrder = useChemistryStore((state) => state.setActiveBioOrder);
@@ -146,14 +161,14 @@ const ChemistryApp = () => {
             )}
           </div>
 
-          {/* Right: 3D VSEPR Molecular Hologram Drawer */}
-          <div className="flex flex-col items-end gap-2 pointer-events-auto w-80 shrink-0">
+          {/* Right: 3D Conformer, Ea/ΔG Oscilloscope & NIST FTIR Analytical Dock */}
+          <div className="flex flex-col items-end gap-2 pointer-events-auto w-72 lg:w-80 shrink-0 max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar">
             <button
               onClick={() => setShowVsepr3D((v) => !v)}
               className="px-3.5 py-1.5 rounded-xl bg-[#070b14]/90 hover:bg-[#0c1424] border border-teal-500/40 text-teal-300 shadow-xl transition-all text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer"
             >
               <Atom className="w-3.5 h-3.5 text-teal-400" />
-              <span>3D VSEPR Hologram</span>
+              <span>3D &amp; Spectra Dock</span>
               {showVsepr3D ? (
                 <ChevronUp className="w-3 h-3" />
               ) : (
@@ -162,7 +177,19 @@ const ChemistryApp = () => {
             </button>
 
             {showVsepr3D && (
-              <MoleculeViewer3D temperature={activeVesselTemp} radiation={radiation} />
+              <div className="w-full space-y-2">
+                <MoleculeViewer3D
+                  temperature={activeVesselTemp}
+                  radiation={radiation}
+                  activeMoleculeId={dominantChemId}
+                />
+                <ReactionSpectraPanel
+                  vessel={selectedVessel}
+                  dominantChemId={dominantChemId}
+                  currentPH={selectedPH}
+                  buretteTitrant={buretteTitrant}
+                />
+              </div>
             )}
           </div>
         </div>

@@ -44,6 +44,7 @@ Origin Lab is built on open scientific data, clinical anatomical atlases, and op
 * **License:** U.S. Government Public Domain
 * **Assets:**
   * `src/constants/nistSpectralLines.js` — Authentic visible emission/absorption wavelengths (`380–750 nm`, Fraunhofer & Balmer lines) from the **NIST Atomic Spectra Database** (https://physics.nist.gov/PhysRefData/ASD/).
+  * `src/chemistry-lab/data/nistIrSpectra.js` — Authentic FTIR infrared vibrational absorption bands (`4000–500 cm⁻¹`) and thermodynamic vaporization enthalpies from the **NIST Chemistry WebBook (SRD 69)** (https://webbook.nist.gov/chemistry/).
   * `public/models/nasa_bennu.glb` — OSIRIS-REx laser-altimetry 3D shape model of Asteroid `101955 Bennu` (`1999 RQ36`) from **NASA 3D Resources** (https://github.com/nasa/NASA-3D-Resources).
 
 ---
