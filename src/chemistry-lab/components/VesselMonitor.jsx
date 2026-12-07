@@ -48,6 +48,21 @@ const VesselMonitor = ({ id, vessel, totalVolume, phValue, mixtureName, onConfig
         </div>
         
         <div className="flex items-center gap-1.5">
+          {/* Pressure / Vacuum / Hyperbaric Telemetry Pill */}
+          <span
+            className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+              (vessel.pressure ?? 1) < 0.85
+                ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+                : isHighPressure
+                ? 'bg-purple-500/20 text-purple-300 border-purple-400/40'
+                : 'bg-slate-800/80 text-slate-400 border-slate-700'
+            }`}
+            title="Active Vessel Pressure (Clausius-Clapeyron Boiling Coupling)"
+          >
+            {(vessel.pressure ?? 1) < 0.85 ? 'VAC ' : ''}
+            {Number(vessel.pressure ?? 1).toFixed(1)} atm
+          </span>
+
           {/* Reaction State Pill */}
           {vessel.activeVisual && (
             <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse">
