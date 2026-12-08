@@ -6,7 +6,6 @@ import { calculatePH } from './logic/chemistry';
 import { useSimulation } from './hooks/useSimulation';
 import { useChemistryStore } from './store';
 import { useStore } from '../store';
-import TimeControls from './components/TimeControls';
 import ChemicalInfoModal from './components/ChemicalInfoModal';
 import { audioSystem } from './logic/audio';
 
@@ -20,6 +19,15 @@ const ChemistryApp = () => {
   const vessels = useChemistryStore((state) => state.vessels);
   const selectedVesselId = useChemistryStore((state) => state.selectedVesselId);
   const buretteTitrant = useChemistryStore((state) => state.buretteTitrant);
+  const quickDoseMode = useChemistryStore((state) => state.quickDoseMode);
+  const setQuickDoseMode = useChemistryStore((state) => state.setQuickDoseMode);
+  const use3DGlassware = useChemistryStore((state) => state.use3DGlassware);
+  const toggle3DGlassware = useChemistryStore((state) => state.toggle3DGlassware);
+  const isFumeHoodOn = useChemistryStore((state) => state.isFumeHoodOn);
+  const toggleFumeHood = useChemistryStore((state) => state.toggleFumeHood);
+  const timeSpeed = useChemistryStore((state) => state.timeSpeed);
+  const setTimeSpeed = useChemistryStore((state) => state.setTimeSpeed);
+
   const vesselValues = Object.values(vessels || {});
   const selectedVessel =
     (selectedVesselId && vessels?.[selectedVesselId]) || vesselValues[0] || null;
@@ -41,7 +49,7 @@ const ChemistryApp = () => {
   const autoSynthesizeBioOrder = useChemistryStore((state) => state.autoSynthesizeBioOrder);
   const isSandboxMode = useStore((state) => state.isSandboxMode);
 
-  // Layout State (Step 4: Keep 3D VSEPR collapsed by default so the reaction bench is clean)
+  // Layout State: 3D & Spectra Dock starts collapsed for clean bench focus
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showVsepr3D, setShowVsepr3D] = useState(false);
 
@@ -68,7 +76,7 @@ const ChemistryApp = () => {
 
   return (
     <div className="flex w-full h-full bg-[#030508] text-white font-sans overflow-hidden relative select-none">
-      {/* 1. LEFT SIDEBAR: Pantry, Apparatus & Biochemical Recipes */}
+      {/* 1. LEFT SIDEBAR: Pantry, Apparatus & Cantera-Lite Reaction Codex */}
       <aside
         aria-label="Chemistry equipment and storage"
         className={`relative z-20 h-full bg-[#060a14]/95 backdrop-blur-2xl border-r border-white/[0.08] shadow-2xl transition-all duration-300 ease-in-out flex flex-col shrink-0 ${
@@ -94,90 +102,154 @@ const ChemistryApp = () => {
         <span className="text-xs font-mono font-black">{isSidebarOpen ? '◀' : '▶'}</span>
       </button>
 
-      {/* 2. MAIN WORKSTATION LAB BENCH */}
+      {/* 2. MAIN WORKSTATION COLUMN: Single Docked Top Bench Control Bar + Bench + Docked Right Inspector */}
       <main className="flex-1 relative flex flex-col h-full overflow-hidden min-w-0 min-h-0">
-        {/* Top Floating Laboratory HUD + Active Bio-Synthesis Contract Banner (Step 2) */}
-        <div className="absolute top-3 left-3 right-3 lg:top-4 lg:left-6 lg:right-6 z-20 flex items-start justify-between gap-4 pointer-events-none">
-          <div className="flex flex-col gap-2 pointer-events-auto max-w-2xl">
-            <div className="flex items-center gap-3 argon-panel px-4 py-2 rounded-2xl w-fit">
-              <span className="text-xl">⚗️</span>
-              <div>
-                <h2 className="font-display text-xs font-bold uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-teal-200">
-                  Molecular Synthesis Deck
-                </h2>
-                <span className="text-[9px] font-mono text-slate-400">
-                  Active Reaction Vessels:{' '}
-                  <strong className="text-emerald-300">{activeVesselsCount}</strong>
-                </span>
-              </div>
+        {/* Unified Docked Top Bench Control Bar (Zero Floating Pill Collisions) */}
+        <div
+          aria-label="Chemistry Bench Controls"
+          className="h-11 shrink-0 w-full bg-[#060c18]/95 border-b border-white/[0.08] px-3 flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar z-20"
+        >
+          {/* Left: Bench Identity & Quick Dose */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs font-mono font-black uppercase tracking-wider text-emerald-300 hidden xl:inline">
+              ⚗️ Bench ({activeVesselsCount})
+            </span>
+            <div className="flex items-center gap-1 bg-[#091224] border border-slate-800 rounded-lg px-2 py-0.5 text-[10px] font-mono">
+              <span className="text-slate-400 font-bold uppercase mr-0.5">Dose:</span>
+              {[
+                { val: 10, label: '10mL' },
+                { val: 25, label: '25mL' },
+                { val: 50, label: '50mL' },
+                { val: 'stoich', label: '⚖️ Stoich' },
+                { val: 'custom', label: 'Custom…' },
+              ].map((opt) => (
+                <button
+                  key={String(opt.val)}
+                  type="button"
+                  onClick={() => setQuickDoseMode(opt.val)}
+                  className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
+                    quickDoseMode === opt.val
+                      ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200'
+                      : 'text-slate-400 hover:text-white border border-transparent'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
-
-            {/* Step 2: Interactive Bio-Synthesis Order Queue Banner from Biology Lab */}
-            {activeBioOrder && (
-              <div className="bg-[#081220]/95 backdrop-blur-xl border border-emerald-400/50 rounded-2xl p-3 shadow-2xl space-y-2">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[9px] font-mono font-bold text-emerald-400 uppercase block">
-                      🧬 Active Bio-Assembly Line Order (Stage 1 Macromolecule)
-                    </span>
-                    <div className="text-xs font-black text-white">{activeBioOrder.title}</div>
-                  </div>
-                  <button
-                    onClick={() => setActiveBioOrder(null)}
-                    className="text-xs text-slate-400 hover:text-white px-1.5 cursor-pointer"
-                    title="Dismiss Order"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="p-2 rounded-xl bg-[#050a14] border border-white/10 flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-cyan-300 font-bold">{activeBioOrder.equation}</span>
-                  <span className="text-slate-400">
-                    {activeBioOrder.vesselType || 'Vessel'} • {activeBioOrder.tempC}°C
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {isSandboxMode ? (
-                    <button
-                      onClick={() => autoSynthesizeBioOrder(activeBioOrder)}
-                      className="flex-1 py-1.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-[10px] font-black uppercase tracking-wider cursor-pointer"
-                    >
-                      ⚡ Auto-Synthesize Bio-Order
-                    </button>
-                  ) : (
-                    <span className="flex-1 py-1.5 px-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 font-mono text-[10px]">
-                      ⚗️ Combine reagents in glassware at {activeBioOrder.tempC}°C
-                    </span>
-                  )}
-                  <button
-                    onClick={() => useStore.getState().setCurrentView('biology')}
-                    className="py-1.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400 text-cyan-200 font-mono text-[10px] font-bold uppercase cursor-pointer"
-                  >
-                    ✓ Return to Bio-Assembly Line →
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Right: 3D Conformer, Ea/ΔG Oscilloscope & NIST FTIR Analytical Dock */}
-          <div className="flex flex-col items-end gap-2 pointer-events-auto w-72 lg:w-80 shrink-0 max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar">
+          {/* Center: Compact Simulation Speed Controls (Absorbs floating TimeControls) */}
+          <div className="flex items-center gap-0.5 bg-[#091224] border border-slate-800 rounded-lg p-0.5 text-[10px] font-mono shrink-0">
+            {[
+              { val: 0, label: '⏸' },
+              { val: 1, label: '1x' },
+              { val: 2, label: '2x' },
+              { val: 5, label: '5x' },
+            ].map((spd) => (
+              <button
+                key={spd.val}
+                type="button"
+                onClick={() => setTimeSpeed(spd.val)}
+                title={spd.val === 0 ? 'Pause Kinetics' : `Run Kinetics at ${spd.val}x`}
+                className={`px-2 py-0.5 rounded font-bold transition-all cursor-pointer ${
+                  timeSpeed === spd.val
+                    ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
+                    : 'text-slate-400 hover:text-white border border-transparent'
+                }`}
+              >
+                {spd.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Right: 3D PBR, Fume Hood, and 3D & Spectra Dock */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
+              type="button"
+              onClick={toggle3DGlassware}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border transition-all cursor-pointer ${
+                use3DGlassware
+                  ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-400'
+              }`}
+              title="Toggle raw Three.js 3D PBR borosilicate glassware on selected vessel"
+            >
+              {use3DGlassware ? '🧊 3D PBR' : '📐 2D SVG'}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleFumeHood}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                isFumeHoodOn
+                  ? 'bg-teal-500/20 border-teal-400/60 text-teal-200'
+                  : 'bg-[#091224] border-slate-700 text-slate-400 hover:text-teal-200'
+              }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${isFumeHoodOn ? 'bg-teal-400 animate-ping' : 'bg-slate-600'}`} />
+              <span>{isFumeHoodOn ? '💨 Fume: ON' : '💨 Fume: OFF'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowVsepr3D((v) => !v)}
-              className="px-3.5 py-1.5 rounded-xl bg-[#070b14]/90 hover:bg-[#0c1424] border border-teal-500/40 text-teal-300 shadow-xl transition-all text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+              className={`px-2.5 py-1 rounded-lg border transition-all text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
+                showVsepr3D
+                  ? 'bg-teal-500/20 border-teal-400 text-teal-200'
+                  : 'bg-[#091224] hover:bg-[#0c182e] border-teal-500/40 text-teal-300'
+              }`}
             >
               <Atom className="w-3.5 h-3.5 text-teal-400" />
               <span>3D &amp; Spectra Dock</span>
-              {showVsepr3D ? (
-                <ChevronUp className="w-3 h-3" />
-              ) : (
-                <ChevronDown className="w-3 h-3" />
-              )}
+              {showVsepr3D ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             </button>
+          </div>
+        </div>
 
-            {showVsepr3D && (
+        {/* Active Bio-Synthesis Contract Strip (Inline, never overlapping glassware) */}
+        {activeBioOrder && (
+          <div className="shrink-0 bg-[#081424] border-b border-emerald-400/40 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono z-10">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-emerald-400 font-bold uppercase shrink-0">🧬 Bio-Order:</span>
+              <span className="text-white font-bold truncate">{activeBioOrder.title}</span>
+              <span className="text-cyan-300 hidden md:inline">({activeBioOrder.equation})</span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {isSandboxMode && (
+                <button
+                  onClick={() => autoSynthesizeBioOrder(activeBioOrder)}
+                  className="py-1 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black uppercase cursor-pointer"
+                >
+                  ⚡ Auto-Synthesize
+                </button>
+              )}
+              <button
+                onClick={() => useStore.getState().setCurrentView('biology')}
+                className="py-1 px-2.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400 text-cyan-200 font-bold uppercase cursor-pointer"
+              >
+                ✓ Biology →
+              </button>
+              <button
+                onClick={() => setActiveBioOrder(null)}
+                className="text-slate-400 hover:text-white px-1 cursor-pointer"
+                title="Dismiss Order"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Bench + Optional Docked Right Analytical Inspector */}
+        <div className="flex-1 flex min-h-0 min-w-0 overflow-hidden">
+          <Workstation />
+
+          {showVsepr3D && (
+            <aside
+              aria-label="3D Conformer and Reaction Spectra"
+              className="w-72 lg:w-80 shrink-0 h-full bg-[#060b16]/95 border-l border-teal-500/25 p-2.5 overflow-y-auto custom-scrollbar space-y-2 z-20"
+            >
               <Suspense
                 fallback={
                   <div className="p-3 rounded-xl bg-[#070b14]/90 border border-teal-500/30 text-[10px] font-mono text-teal-300">
@@ -185,38 +257,26 @@ const ChemistryApp = () => {
                   </div>
                 }
               >
-                <div className="w-full space-y-2">
-                  <MoleculeViewer3D
-                    temperature={activeVesselTemp}
-                    radiation={radiation}
-                    activeMoleculeId={dominantChemId}
-                  />
-                  <ReactionSpectraPanel
-                    vessel={selectedVessel}
-                    dominantChemId={dominantChemId}
-                    currentPH={selectedPH}
-                    buretteTitrant={buretteTitrant}
-                  />
-                </div>
+                <MoleculeViewer3D
+                  temperature={activeVesselTemp}
+                  radiation={radiation}
+                  activeMoleculeId={dominantChemId}
+                />
+                <ReactionSpectraPanel
+                  vessel={selectedVessel}
+                  dominantChemId={dominantChemId}
+                  currentPH={selectedPH}
+                  buretteTitrant={buretteTitrant}
+                />
               </Suspense>
-            )}
-          </div>
-        </div>
-
-        {/* Reaction Workbench Surface */}
-        <Workstation />
-
-        {/* Bottom Time Controls */}
-        <div className="absolute bottom-20 left-1/2 -translate-x-1/2 w-full max-w-2xl pointer-events-none z-10">
-          <div className="pointer-events-auto">
-            <TimeControls />
-          </div>
+            </aside>
+          )}
         </div>
       </main>
 
       {/* Floating Status Toast */}
       {message && (
-        <div className="absolute bottom-36 left-1/2 -translate-x-1/2 z-50 bg-[#0c1424]/95 border border-emerald-500/50 text-emerald-200 px-6 py-2.5 rounded-2xl shadow-[0_0_30px_rgba(16,185,129,0.3)] text-xs font-mono font-bold animate-fade-in flex items-center gap-2">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#0c1424]/95 border border-emerald-500/50 text-emerald-200 px-5 py-2 rounded-2xl shadow-[0_0_30px_rgba(16,185,129,0.3)] text-xs font-mono font-bold animate-fade-in flex items-center gap-2 pointer-events-none">
           <span>💡</span>
           <span>{message}</span>
         </div>

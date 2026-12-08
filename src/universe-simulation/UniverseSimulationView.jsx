@@ -65,6 +65,26 @@ const UniverseSimulationView = () => {
   const [earthEraIndex, setEarthEraIndex] = useState(3);
   const [hoveredCockpitBtn, setHoveredCockpitBtn] = useState(null);
   const [bigBangStatus, setBigBangStatus] = useState(null);
+  const [isPureSpace, setIsPureSpace] = useState(false);
+
+  const togglePureSpace = useCallback(() => {
+    setIsPureSpace((prev) => {
+      const next = !prev;
+      managerRef.current?.setCockpitVisible(!next && currentEpoch !== Epoch.BIG_BANG);
+      return next;
+    });
+  }, [currentEpoch]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        togglePureSpace();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [togglePureSpace]);
 
   const systemicHomeostasis = useMemo(
     () =>
@@ -459,45 +479,52 @@ const UniverseSimulationView = () => {
         </div>
       )}
 
-      {/* Unobtrusive Top-Right Guided Objective & Payload Bay HUD Pill (First-10-Seconds / Mobile UX) */}
+      {/* Unobtrusive Top-Right Guided Objective & Pure Space HUD Pill */}
       {currentEpoch !== Epoch.BIG_BANG && (
         <div className="absolute top-3 right-3 z-30 flex items-center gap-1.5 pointer-events-auto max-w-[calc(100vw-1.5rem)]">
-          <button
-            type="button"
-            onClick={() => {
-              if (nextObjective.isReadyForBirth || nextObjective.isCampaignComplete) {
-                setIsBirthModalOpen(true);
-              } else {
-                setCurrentView(nextObjective.deckId);
-              }
-            }}
-            title={nextObjective.detail}
-            className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-[#0a162e]/95 border border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.22)] backdrop-blur-xl flex items-center gap-1.5 text-[10px] font-mono font-bold text-cyan-100 cursor-pointer transition-all max-w-[230px] sm:max-w-[320px]"
-          >
-            <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[9px] shrink-0">
-              {nextObjective.isCampaignComplete ? '✓' : `${nextObjective.stepIndex}/10`}
-            </span>
-            <span className="truncate">{nextObjective.title}</span>
-            <span className="text-cyan-300 shrink-0">→</span>
-          </button>
+          {!isPureSpace && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  if (nextObjective.isReadyForBirth || nextObjective.isCampaignComplete) {
+                    setIsBirthModalOpen(true);
+                  } else {
+                    setCurrentView(nextObjective.deckId);
+                  }
+                }}
+                title={nextObjective.detail}
+                className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-[#0a162e]/95 border border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.22)] backdrop-blur-xl flex items-center gap-1.5 text-[10px] font-mono font-bold text-cyan-100 cursor-pointer transition-all max-w-[230px] sm:max-w-[320px]"
+              >
+                <span className="px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[9px] shrink-0">
+                  {nextObjective.isCampaignComplete ? '✓' : `${nextObjective.stepIndex}/10`}
+                </span>
+                <span className="truncate">{nextObjective.title}</span>
+                <span className="text-cyan-300 shrink-0">→</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => useStore.getState().setIsDeckMapOpen(true)}
+                title="Open Starship Decks"
+                className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400/50 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-slate-200 hover:text-white cursor-pointer transition-all shrink-0"
+              >
+                🚀 Decks
+              </button>
+            </>
+          )}
 
           <button
             type="button"
-            onClick={() => useStore.getState().setIsDeckMapOpen(true)}
-            title="Open Starship Decks & Community Expansion Modules"
-            className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400/50 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-slate-200 hover:text-white cursor-pointer transition-all shrink-0"
+            onClick={togglePureSpace}
+            title="Toggle Pure Space Immersion Mode (H)"
+            className={`px-2.5 py-1.5 rounded-full border backdrop-blur-xl text-[10px] font-mono font-bold uppercase cursor-pointer transition-all shrink-0 ${
+              isPureSpace
+                ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 shadow-[0_0_15px_rgba(34,211,238,0.3)]'
+                : 'bg-[#050b18]/85 hover:bg-cyan-500/20 border-white/15 hover:border-cyan-400/50 text-slate-300 hover:text-cyan-200'
+            }`}
           >
-            🚀 Decks
-          </button>
-
-          <button
-            type="button"
-            onClick={() => useStore.getState().setIsCreditsModalOpen(true)}
-            title="Scientific Credits & Open-Source Licenses"
-            aria-label="Scientific Credits and Open Licenses"
-            className="px-2 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400/50 backdrop-blur-xl text-[10px] font-mono font-bold text-slate-300 hover:text-cyan-200 cursor-pointer transition-all shrink-0"
-          >
-            ⚖️
+            {isPureSpace ? '[H] Show HUD' : '[H] Pure Space'}
           </button>
         </div>
       )}

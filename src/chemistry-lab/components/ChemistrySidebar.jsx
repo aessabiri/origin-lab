@@ -3,7 +3,7 @@ import { useChemistryStore } from '../store';
 import { useInventory } from '../../store/inventory.js';
 import { useStore } from '../../store.js';
 import { EQUIPMENT } from '../data/equipment';
-import { REACTIONS } from '../data/reactions';
+import { REACTIONS, REACTION_CATEGORIES } from '../data/reactions';
 import { resolveStoichiometricDose } from '../logic/chemistry';
 import ResourceExchange from '../../components/ResourceExchange.jsx';
 import ChemicalIcon from './ChemicalIcon.jsx';
@@ -41,6 +41,8 @@ const ChemistrySidebar = () => {
   const [activeTab, setActiveTab] = useState('storage'); // 'storage' | 'equipment' | 'recipes'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [reactionCategory, setReactionCategory] = useState('all');
+  const [reactionSearch, setReactionSearch] = useState('');
   const [showGlobalImport, setShowGlobalImport] = useState(false);
 
   const localInventory = useChemistryStore(state => state.localInventory);
@@ -115,12 +117,31 @@ const ChemistrySidebar = () => {
     });
   }, [mergedReagents, searchQuery, selectedCategory]);
 
-  // Upgrade #6: Featured Biochemical & Prebiotic Recipe Codex
+  // Phase 14 Cantera-Lite Unified Reaction Catalog (124+ NIST/Rhea-annotated reactions)
   const codexReactions = useMemo(() => {
-    return FEATURED_BIO_PRODUCTS.map((prodId) =>
-      REACTIONS.find((r) => r.outputs && r.outputs[prodId])
-    ).filter(Boolean);
-  }, []);
+    const q = reactionSearch.trim().toLowerCase();
+    return REACTIONS.filter((r) => {
+      if (reactionCategory !== 'all' && r.category !== reactionCategory) return false;
+      if (!q) return true;
+      return (
+        (r.name || '').toLowerCase().includes(q) ||
+        (r.equation || '').toLowerCase().includes(q) ||
+        Object.keys(r.inputs || {}).some((k) => k.includes(q)) ||
+        Object.keys(r.outputs || {}).some((k) => k.includes(q))
+      );
+    }).slice(0, 48);
+  }, [reactionCategory, reactionSearch]);
+
+  const handlePourReactants = (rxn) => {
+    const target =
+      (selectedVesselId && vessels?.[selectedVesselId]) ||
+      Object.values(vessels || {}).find((v) => v.status !== 'broken' && v.isOpen) ||
+      Object.values(vessels || {})[0];
+    if (!target || target.status === 'broken') return;
+    Object.entries(rxn.inputs || {}).forEach(([chemId, coeff]) => {
+      addToVessel(target.id, chemId, Math.max(10, coeff * 10));
+    });
+  };
 
   return (
     <div className="w-full h-full bg-[#070c18] flex flex-col border-r border-slate-800/80 text-white select-none">
@@ -363,63 +384,107 @@ const ChemistrySidebar = () => {
 
         {/* TAB 3 (UPGRADE #6): BIOCHEMICAL REACTION RECIPE CODEX */}
         {activeTab === 'recipes' && (
-          <div className="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar bg-[#050914]">
-            <div className="px-1">
-              <span className="text-[10px] font-mono font-black text-amber-300 uppercase tracking-widest block">
-                BIOCHEMICAL & PREBIOTIC CODEX ({codexReactions.length})
-              </span>
-              <span className="text-[9px] font-mono text-slate-400">
-                1-Click Synthesize into Active Reaction Vessel
-              </span>
+          <div className="flex-1 flex flex-col overflow-hidden bg-[#050914]">
+            <div className="p-2.5 border-b border-slate-800 bg-[#060a16] space-y-2 shrink-0">
+              <input
+                type="text"
+                placeholder={`Search ${REACTIONS.length} reactions (e.g. Thermite, Gold, DNA)...`}
+                value={reactionSearch}
+                onChange={(e) => setReactionSearch(e.target.value)}
+                className="w-full bg-[#091022] border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 font-mono outline-none focus:border-amber-400/80"
+              />
+              <div className="flex gap-1 overflow-x-auto custom-scrollbar pb-0.5">
+                {REACTION_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setReactionCategory(cat.id)}
+                    className={`px-2 py-1 rounded-lg text-[9.5px] font-mono font-bold whitespace-nowrap transition-all cursor-pointer ${
+                      reactionCategory === cat.id
+                        ? 'bg-amber-500/20 border border-amber-400 text-amber-200'
+                        : 'bg-slate-800/60 border border-transparent text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {cat.icon} {cat.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {codexReactions.map((rxn, idx) => {
-              const reactantStr = Object.entries(rxn.inputs || {})
-                .map(([k, v]) => `${v > 1 ? v : ''} ${MATTER_DEFINITIONS[k]?.formula || k}`)
-                .join(' + ');
-              const productStr = Object.entries(rxn.outputs || {})
-                .map(([k, v]) => `${v > 1 ? v : ''} ${MATTER_DEFINITIONS[k]?.formula || k}`)
-                .join(' + ');
-              const primaryProduct = Object.keys(rxn.outputs || {})[0];
-              const productName = MATTER_DEFINITIONS[primaryProduct]?.name || primaryProduct;
+            <div className="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar">
+              {codexReactions.map((rxn, idx) => {
+                const reactantStr = Object.entries(rxn.inputs || {})
+                  .map(([k, v]) => `${v > 1 ? v : ''}${MATTER_DEFINITIONS[k]?.formula || k}`)
+                  .join(' + ');
+                const productStr = Object.entries(rxn.outputs || {})
+                  .map(([k, v]) => `${v > 1 ? v : ''}${MATTER_DEFINITIONS[k]?.formula || k}`)
+                  .join(' + ');
+                const primaryProduct = Object.keys(rxn.outputs || {})[0];
+                const productName = MATTER_DEFINITIONS[primaryProduct]?.name || primaryProduct;
 
-              return (
-                <div
-                  key={`${primaryProduct}-${idx}`}
-                  className="p-3 rounded-2xl bg-[#091022] border border-slate-800 hover:border-amber-500/40 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold text-amber-300 uppercase truncate">
-                      {productName}
-                    </span>
-                    <span className="text-[9px] font-mono text-slate-400 shrink-0">
-                      {rxn.conditions?.tempMin ? `${rxn.conditions.tempMin}°C` : '25°C'}
-                    </span>
-                  </div>
-                  <div className="text-xs font-mono font-bold text-white">
-                    {reactantStr} → <span className="text-emerald-300">{productStr}</span>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setActiveBioOrder({
-                        compoundId: primaryProduct,
-                        title: `Synthesize ${productName}`,
-                        equation: `${reactantStr} → ${productStr}`,
-                        tempC: rxn.conditions?.tempMin || 65,
-                        pressureAtm: rxn.conditions?.pressureMin || 2,
-                        vesselType: 'beaker_std'
-                      });
-                      if (isSandbox) {
-                        autoSynthesizeBioOrder();
-                      }
-                    }}
-                    className="w-full py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-mono text-[9.5px] font-bold uppercase cursor-pointer"
+                return (
+                  <div
+                    key={rxn.id || `${primaryProduct}-${idx}`}
+                    className="p-2.5 rounded-2xl bg-[#091022] border border-slate-800 hover:border-amber-500/40 space-y-1.5"
                   >
-                    {isSandbox ? '⚡ Synthesize in Vessel' : '🎯 Pin Target Recipe'}
-                  </button>
-                </div>
-              );
-            })}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold text-amber-300 uppercase truncate">
+                        {rxn.name || productName}
+                      </span>
+                      <span className="text-[9px] font-mono text-slate-400 shrink-0">
+                        {rxn.conditions?.tempMin ? `≥${rxn.conditions.tempMin}°C` : '25°C'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] font-mono font-bold text-white break-words">
+                      {reactantStr} {rxn.reversible ? '⇌' : '→'}{' '}
+                      <span className="text-emerald-300">{productStr}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[9px] font-mono">
+                      <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
+                        ΔH° {rxn.deltaHKjMol > 0 ? `+${rxn.deltaHKjMol}` : rxn.deltaHKjMol} kJ/mol
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-200">
+                        Ea {rxn.eaKjMol} kJ/mol
+                      </span>
+                      {rxn.catalyst && (
+                        <span className="px-1.5 py-0.5 rounded bg-purple-950/70 border border-purple-500/40 text-purple-200">
+                          Cat: {rxn.catalyst}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => handlePourReactants(rxn)}
+                        className="flex-1 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-mono text-[9.5px] font-bold uppercase cursor-pointer"
+                      >
+                        + Pour Reactants
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveBioOrder({
+                            compoundId: primaryProduct,
+                            title: `Synthesize ${productName}`,
+                            equation: `${reactantStr} → ${productStr}`,
+                            tempC: rxn.conditions?.tempMin || 65,
+                            pressureAtm: rxn.conditions?.pressureMin || 2,
+                            vesselType: 'beaker_std'
+                          });
+                          if (isSandbox) {
+                            autoSynthesizeBioOrder();
+                          }
+                        }}
+                        className="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-mono text-[9.5px] font-bold uppercase cursor-pointer"
+                        title={isSandbox ? 'Instant Synthesize in Vessel' : 'Pin Target Recipe'}
+                      >
+                        {isSandbox ? '⚡ Synth' : '🎯 Pin'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 

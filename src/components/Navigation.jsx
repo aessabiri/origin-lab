@@ -68,7 +68,6 @@ const LAB_ITEMS = STARSHIP_DECKS.map((deck) => ({
 }));
 
 const UTILITY_ITEMS = [
-  { id: 'goals', label: 'Log', Icon: BarChart3, color: '#fbbf24' },
   { id: 'tutorials', label: 'Academy', Icon: GraduationCap, color: '#f59e0b' }
 ];
 
@@ -169,7 +168,7 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
           isNavOpen ? 'w-16 xl:w-20 translate-x-0' : 'w-0 -translate-x-full overflow-hidden border-r-0'
         }`}
       >
-        {/* Collapse Rail & Starship Cutaway Trigger */}
+        {/* Collapse Rail */}
         <div className="flex flex-col items-center gap-1 w-full px-2 mb-2">
           <button
             onClick={() => setIsNavCollapsed(true)}
@@ -177,14 +176,6 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
             title="Collapse Dock (Ctrl+B)"
           >
             ◀ DOCK
-          </button>
-          <button
-            onClick={() => setIsDeckMapOpen(true)}
-            className="w-full py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 text-[9px] font-mono font-bold text-cyan-300 flex items-center justify-center gap-1 transition-all cursor-pointer"
-            title="Open USV Demiurge Ark Starship Cutaway Schematic"
-          >
-            <Rocket className="w-3 h-3" />
-            <span>DECKS</span>
           </button>
         </div>
 

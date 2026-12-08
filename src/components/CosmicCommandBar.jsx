@@ -14,7 +14,9 @@ import {
   VolumeX,
   Rocket,
   Lock,
-  Unlock
+  Unlock,
+  Settings,
+  Scale
 } from 'lucide-react';
 import {
   useCosmicClockStore,
@@ -155,6 +157,7 @@ const CosmicCommandBar = ({
   };
 
   const [isMuted, setIsMuted] = useState(false);
+  const [isSystemMenuOpen, setIsSystemMenuOpen] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleToggleAudio = () => {
@@ -303,56 +306,21 @@ const CosmicCommandBar = ({
           <span className="hidden sm:inline text-[9px] text-cyan-300 shrink-0">→</span>
         </button>
 
-        <div className="hidden lg:flex items-center gap-1 shrink-0">
-          <div className="hidden xl:flex items-center gap-1">
-            {ledgerPills.map((pill) => (
-              <div
-                key={pill.key}
-                className={`px-1.5 py-0.5 rounded-md bg-[#090e1a] border text-[9.5px] font-mono font-bold tabular-telemetry flex items-center gap-1 ${pill.color}`}
-              >
-                <span className="opacity-75">{pill.key}</span>
-                <span className="text-white">{pill.count}</span>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              cycleLedgerMode();
-              const next = useInventory.getState().ledgerMode;
-              const labels = {
-                standard: '⚖️ Ledger Law: Standard (Blueprint Crafting + Stoichiometric Reactors)',
-                strict: '🔬 Ledger Law: Strict Mass Conservation (All Labs Deplete Stock)',
-                blueprint: '🔓 Ledger Law: Pure Unlock-Tree (Discovered Stock Non-Depleting)',
-              };
-              useStore.getState().showMessage(labels[next] || labels.standard);
-            }}
-            title={
-              ledgerMode === 'strict'
-                ? 'Ledger Law: Strict Mass Conservation (Every lab depletes atomic/molecular stock). Click to cycle.'
-                : ledgerMode === 'blueprint'
-                ? 'Ledger Law: Pure Unlock-Tree (Any discovered stock is non-depleting across all labs). Click to cycle.'
-                : 'Ledger Law: Standard (Blueprint Crafting + Mass-Conserved Colliders). Click to cycle.'
-            }
-            className={`px-2 py-0.5 rounded-md border text-[9px] font-mono font-bold uppercase transition-all cursor-pointer active:scale-95 ${
-              ledgerMode === 'strict'
-                ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
-                : ledgerMode === 'blueprint'
-                ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200'
-                : 'bg-[#090e1a] border-cyan-500/35 text-cyan-300 hover:border-cyan-400'
-            }`}
-          >
-            {ledgerMode === 'strict'
-              ? '🔬 Strict Mass'
-              : ledgerMode === 'blueprint'
-              ? '🔓 Blueprint'
-              : '⚖️ Standard'}
-          </button>
+        <div className="hidden xl:flex items-center gap-1 shrink-0">
+          {ledgerPills.map((pill) => (
+            <div
+              key={pill.key}
+              className={`px-1.5 py-0.5 rounded-md bg-[#090e1a] border text-[9.5px] font-mono font-bold tabular-telemetry flex items-center gap-1 ${pill.color}`}
+            >
+              <span className="opacity-75">{pill.key}</span>
+              <span className="text-white">{pill.count}</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Right: Mode Pill, Sandbox Booster, Time Capsule, Missions & Codex */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      {/* Right: Mode Pill, Sandbox Booster, System Popover, Missions & Codex */}
+      <div className="flex items-center gap-1.5 shrink-0 relative">
         <button
           type="button"
           onClick={() => setIsDeckMapOpen(true)}
@@ -397,38 +365,98 @@ const CosmicCommandBar = ({
           </button>
         )}
 
-        {/* Time Capsule Export / Import & Acoustic Bus */}
-        <div className="hidden sm:flex items-center gap-0.5 bg-[#090f1d] border border-white/[0.08] rounded-lg p-0.5">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,.origin.json"
+          onChange={handleImportTimeCapsule}
+          className="hidden"
+        />
+
+        {/* Compact System Popover (Ledger Law, Time Capsule Export/Import, Audio Mute, Credits) */}
+        <div className="relative">
           <button
-            onClick={handleExportTimeCapsule}
-            title="Export Universal Time Capsule (.origin.json)"
-            className="p-1 rounded hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer"
-          >
-            <Download className="w-3 h-3" />
-          </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            title="Import Universal Time Capsule (.origin.json)"
-            className="p-1 rounded hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-300 transition-colors cursor-pointer"
-          >
-            <Upload className="w-3 h-3" />
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,.origin.json"
-            onChange={handleImportTimeCapsule}
-            className="hidden"
-          />
-          <button
-            onClick={handleToggleAudio}
-            title={isMuted ? 'Unmute Acoustic Telemetry' : 'Mute Acoustic Telemetry'}
-            className={`p-1 rounded transition-colors cursor-pointer ${
-              isMuted ? 'text-rose-400 hover:bg-rose-500/20' : 'text-cyan-400 hover:bg-cyan-500/20'
+            type="button"
+            onClick={() => setIsSystemMenuOpen((v) => !v)}
+            aria-label="System Settings"
+            aria-expanded={isSystemMenuOpen}
+            title="System Tools: Ledger Law, Time Capsule Save/Load, Audio & Credits"
+            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+              isSystemMenuOpen
+                ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
+                : 'bg-[#090f1d] border-white/[0.08] text-slate-400 hover:text-cyan-300'
             }`}
           >
-            {isMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+            <Settings className="w-3.5 h-3.5" />
           </button>
+
+          {isSystemMenuOpen && (
+            <div className="absolute right-0 top-9 z-50 w-56 rounded-2xl bg-[#070d1a]/95 backdrop-blur-2xl border border-cyan-500/30 shadow-2xl p-2 space-y-1 text-[10.5px] font-mono">
+              <button
+                type="button"
+                onClick={() => {
+                  cycleLedgerMode();
+                  const next = useInventory.getState().ledgerMode;
+                  const labels = {
+                    standard: '⚖️ Ledger Law: Standard (Blueprint Crafting + Stoichiometric Reactors)',
+                    strict: '🔬 Ledger Law: Strict Mass Conservation (All Labs Deplete Stock)',
+                    blueprint: '🔓 Ledger Law: Pure Unlock-Tree (Discovered Stock Non-Depleting)',
+                  };
+                  useStore.getState().showMessage(labels[next] || labels.standard);
+                }}
+                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center justify-between text-cyan-200 cursor-pointer"
+              >
+                <span>Ledger Law</span>
+                <span className="text-[9px] uppercase font-bold text-amber-300">
+                  {ledgerMode === 'strict' ? 'Strict' : ledgerMode === 'blueprint' ? 'Blueprint' : 'Standard'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  handleExportTimeCapsule();
+                  setIsSystemMenuOpen(false);
+                }}
+                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center gap-2 text-slate-200 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Export Time Capsule</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  fileInputRef.current?.click();
+                  setIsSystemMenuOpen(false);
+                }}
+                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-emerald-500/15 text-left flex items-center gap-2 text-slate-200 cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Import Time Capsule</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleAudio}
+                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center justify-between text-slate-200 cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-cyan-400" />}
+                  <span>Acoustic Audio</span>
+                </span>
+                <span className="text-[9px] uppercase text-slate-400">{isMuted ? 'Muted' : 'On'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  useStore.getState().setIsCreditsModalOpen(true);
+                  setIsSystemMenuOpen(false);
+                }}
+                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center gap-2 text-slate-200 cursor-pointer"
+              >
+                <Scale className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Credits &amp; Licenses</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <button
