@@ -145,10 +145,15 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 - [x] **Strict TypeScript Compiler Gate & Hardened Worker Sandbox (`tsconfig.json`, `workerSandbox.ts`, `types.ts`):** Enforced `tsc --noEmit` (`0` errors across 40 `.ts`/`.tsx` files) in CI, restricted in-process sandbox kernels strictly to test environments, replaced `JSON.stringify` payload checks with $O(\text{limit})$ `estimatePayloadBytes`, and enforced deny-by-default manifest RPC `permissions`.
 - [x] **Causal CDP Stability Sweep & Atomic RedServer Deployer (`scripts/webgl-smoke.mjs`, `scripts/deploy-redserver.sh`):** Added cross-deck biosphere canvas-leak check (`<= 2` canvases) and offline-verified `--dry-run` atomic RedServer deployment script.
 
-## 🔵 Next Candidates (Phase 14 Backlog)
-- [ ] **Standalone Plugin Verifier CLI (`npx origin-sdk verify`):** Portable contract + sandbox verifier for external academic/community Deck 7 module authors.
+## 🟢 Phase 14: Lab Loading Speed, Cantera-Lite Reaction Engine & 6-Lab Spatial UI/UX Overhaul (2026-12-08, `carbon` mainline)
+*Status: Completed & Verified ✅ (`tsc --noEmit` 0 errors, 0 CC-BY-NC binary nodes, 124/124 Lavoisier stoichiometry `Δ = 0`, 32+ elements activated, 54/54 Vitest suites / 277 tests, entry chunk 189.90 kB < 220 kB, 0 WebGL/overflow errors)*
+- [x] **Lab Loading Speed Optimization (`Vessel3DCanvas.jsx`, `ChemistryApp.jsx`, `Bio3DIcon.jsx`, `anatomyModelStreamer.js`, `PlanetGlobe3D.jsx`):** Replaced 3 heavy `MeshPhysicalMaterial`s with `MeshStandardMaterial`s, lazy-loaded `MoleculeViewer3D` & `ReactionSpectraPanel`, switched `Bio3DIcon` to instant frame-1 fallback + idle-frame 3D queue, streamed Anatomy layers on demand (cutting cold mount to `521 ms`), and reduced `PlanetGlobe3D` tessellation (`2,889 → 1,434 ms` warm mount).
+- [x] **Cantera-Lite Unified Reaction Catalog & Cross-Lab Interactions (`reactions.js`, `Vessel.jsx`, `AlphaColliderPanel.jsx`, `ParticleCanvas.jsx`):** Expanded Chemistry to `124/124` Lavoisier-balanced reactions with NIST $\Delta H^\circ / E_a / \Delta S^\circ$ metadata activating `32+` Periodic Table elements (Thermite, Golden Rain, alkali hydrolysis, Pt/Au catalysis, ozone arc, 4-base nucleotides & dipeptides), added vessel-to-vessel `🫗 Pour →`, expanded Particle Collider to `16` channels (`pp_chain` → `gold_rprocess`), and added interactive `☢️ Decay` button.
+- [x] **6-Lab Spatial UI/UX Overhaul (`Navigation.jsx`, `CosmicCommandBar.jsx`, `UniverseSimulationView.jsx`, `LabSidebar.jsx`, `ChemistryApp.jsx`, `BioModeSelector.jsx`, `PlanetaryView.jsx`, `AnatomyWorkbench.jsx`):** Eliminated duplicate nav controls & floating-pill collisions, added `[H] Pure Space` Cosmos toggle, unified Particle 3-tab right workbench, single docked Chemistry Top Bench Bar, single-rail horizontal Biology 5-stop pipeline + Stop 3 Cell Stress Test, locked 3-zone Planetary Mission Control (`243` lines) + 3D globe raycast seeding/bolide strikes, and 3-mode Anatomy Workbench (`Build` | `Dissect` | `Physiology` with Sprint/Hypoxia/2.2G presets, cutting visible buttons `72 → 46`).
+
+## 🔵 Post-1.0 Backlog (Deferred Until Core Game Complete)
 - [ ] **WebGPU Compute Morphogenesis:** Turing reaction-diffusion & N-body biosphere advection on Deck 6.
-- [ ] **Zero-Downtime RedServer (`:8080`) Systemd & Tailscale Funnel Deployment:** *(Activate `scripts/deploy-redserver.sh` once RedServer `192.168.178.109` is powered on).*
+- [ ] **Community Modder Ecosystem & Standalone SDK Verifier CLI (`npx origin-sdk verify`):** Portable contract + sandbox verifier for external academic/community Deck 7 module authors (parked until core 6-lab gameplay is feature-complete).
 
 ---
 

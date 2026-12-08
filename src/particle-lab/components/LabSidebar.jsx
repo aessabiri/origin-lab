@@ -63,7 +63,7 @@ const LabSidebar = ({ onDragStart }) => {
   return (
     <aside 
       className={`flex flex-col bg-[#0b0f17]/95 backdrop-blur-2xl rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 ease-out border border-cyan-500/20 z-20 shrink-0 ${
-        isPaletteVisible ? 'w-72 lg:w-80 xl:w-[340px] p-3 lg:p-3.5 opacity-100' : 'w-0 p-0 opacity-0 pointer-events-none border-0'
+        isPaletteVisible ? 'w-64 lg:w-72 xl:w-80 p-3 lg:p-3.5 opacity-100' : 'w-0 p-0 opacity-0 pointer-events-none border-0'
       }`}
       aria-label="Particle Palette"
     >
