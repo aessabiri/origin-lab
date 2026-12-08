@@ -91,7 +91,6 @@ export async function streamAnatomyModels({
         lowerName.includes('disc') ||
         lowerName.includes('meniscus');
 
-      GeometryOptimizer.registerMesh(child);
       optimizableMeshes.push(child);
 
       if (isCartilage) {
@@ -106,7 +105,6 @@ export async function streamAnatomyModels({
         rightCart.userData.meshKey = `ligament_${normalizedName}_${idx}`;
         rightCart.userData.system = 'Ligaments & Cartilage';
         rightCart.userData.baseMaterial = materials.hyalineCartilage;
-        GeometryOptimizer.registerMesh(rightCart);
         layerLigaments.add(rightCart);
         optimizableMeshes.push(rightCart);
         interactiveMeshes.push(rightCart);
@@ -123,7 +121,6 @@ export async function streamAnatomyModels({
           leftCart.userData.meshKey = `ligament_${leftName}_${idx}`;
           leftCart.userData.system = 'Ligaments & Cartilage';
           leftCart.userData.baseMaterial = materials.hyalineCartilage;
-          GeometryOptimizer.registerMesh(leftCart);
           mirroredCartilages.add(leftCart);
           optimizableMeshes.push(leftCart);
           interactiveMeshes.push(leftCart);
@@ -154,7 +151,6 @@ export async function streamAnatomyModels({
           clone.userData.isBoneMesh = true;
           clone.userData.meshKey = mirroredBone ? mirroredBone.id : `bone_${leftName}_${idx}`;
           clone.userData.system = 'Skeletal System (206 Bones)';
-          GeometryOptimizer.registerMesh(clone);
           optimizableMeshes.push(clone);
           mirroredLimbs.add(clone);
           meshes.push(clone);
@@ -192,7 +188,7 @@ export async function streamAnatomyModels({
     applyMeshVisualStates();
     setIsLoading(false);
 
-    // STAGE B: Progressive Non-Blocking Background Streaming of 5 HD Organ/Vascular/Neural/Muscle/Joint Systems
+    // STAGE B: On-Demand Per-Layer Streaming (loads only visible layers instead of 17.1 MB eagerly on boot)
     const ingestHDSystem = (gltfObj, targetLayer, systemLabel) => {
       if (!gltfObj || !gltfObj.scene || !isMountedRef.current) return;
       let count = 0;
@@ -214,7 +210,6 @@ export async function streamAnatomyModels({
           child.frustumCulled = true;
           child.userData.system = systemLabel;
           child.userData.meshKey = `${systemLabel}_${child.name || count}_${child.uuid.slice(0, 6)}`;
-          GeometryOptimizer.registerMesh(child);
           optimizableMeshesRef.current.push(child);
           allInteractiveMeshesRef.current.push(child);
         }
@@ -222,112 +217,146 @@ export async function streamAnatomyModels({
       targetLayer.add(gltfObj.scene);
     };
 
-    setStreamingSystem('Streaming HD Joints & Muscular Systems...');
-    const [jointsGltf, fullbodyGltf] = await Promise.all([
-      cloneCachedGLTFScene('/models/joints.glb', { safe: true }),
-      cloneCachedGLTFScene('/models/fullbody.glb', { safe: true }),
-    ]);
-    if (!isMountedRef.current) return;
+    const loadedSystems = new Set();
+    const inflightSystems = new Set();
 
-    ingestHDSystem(jointsGltf, layerLigaments, 'Articular Joints & Ligaments');
-
-    if (fullbodyGltf && fullbodyGltf.scene) {
-      const muscleScene = fullbodyGltf.scene;
-      muscleScene.scale.set(0.01, 0.01, 0.01);
-      let mIdx = 0;
-      muscleScene.traverse((child) => {
-        if (child.isMesh) {
-          mIdx++;
-          child.castShadow = true;
-          child.receiveShadow = true;
-          child.frustumCulled = true;
-          child.name = normalizeGLTFNodeName(child.name || '', child.parent?.name || '');
-          child.material = materials.striatedMuscle;
-          child.userData.baseMaterial = materials.striatedMuscle;
-          child.userData.system = 'Muscular System';
-          child.userData.meshKey = `muscle_${child.name}_${mIdx}`;
-          GeometryOptimizer.registerMesh(child);
-          optimizableMeshesRef.current.push(child);
-          allInteractiveMeshesRef.current.push(child);
-        }
-      });
-      layerMuscles.add(muscleScene);
-    }
-
-    setStreamingSystem('Streaming HD Visceral Organs, 4-Chamber Heart & Brain...');
-    const [visceralGltf, lymphaticGltf, cardiovascularGltf, nervousGltf] = await Promise.all([
-      cloneCachedGLTFScene('/models/visceral.glb', { safe: true }),
-      cloneCachedGLTFScene('/models/lymphatic.glb', { safe: true }),
-      cloneCachedGLTFScene('/models/cardiovascular.glb', { safe: true }),
-      cloneCachedGLTFScene('/models/nervous.glb', { safe: true }),
-    ]);
-    if (!isMountedRef.current) return;
-
-    ingestHDSystem(visceralGltf, layerOrgans, 'Visceral Organs (Splanchnology)');
-
-    // Mount NIH HuBMAP Clinical 3D Kidneys (CC-BY 4.0, replacing excluded CC-BY-NC Kidney.l / Kidney.r)
-    const clinicalKidneys = await loadHuBMAPClinicalKidneys({ targetHeight: 0.135, isFocusedView: false });
-    if (!isMountedRef.current) return;
-    if (clinicalKidneys.name === 'ProceduralRenalSystem') {
-      clinicalKidneys.scale.setScalar(0.11);
-    }
-    clinicalKidneys.position.set(0, 1.04, -0.055);
-    clinicalKidneys.traverse((child) => {
-      if (child.isMesh) {
-        child.userData.baseMaterial = child.userData.baseMaterial || child.material;
-        child.userData.system = child.userData.system || 'Visceral Organs (NIH HuBMAP Clinical Kidneys)';
-        child.userData.meshKey = child.userData.meshKey || `hubmap_kidney_${child.name}_${child.uuid.slice(0, 6)}`;
-        allInteractiveMeshesRef.current.push(child);
+    const loadLayerOnDemand = async (layerKey) => {
+      if (!isMountedRef.current || loadedSystems.has(layerKey) || inflightSystems.has(layerKey)) {
+        return;
       }
+      inflightSystems.add(layerKey);
+      try {
+        if (layerKey === 'ligaments') {
+          setStreamingSystem('Streaming HD Joints & Ligaments...');
+          const jointsGltf = await cloneCachedGLTFScene('/models/joints.glb', { safe: true });
+          if (!isMountedRef.current) return;
+          ingestHDSystem(jointsGltf, layerLigaments, 'Articular Joints & Ligaments');
+        } else if (layerKey === 'muscles') {
+          setStreamingSystem('Streaming HD Muscular System...');
+          const fullbodyGltf = await cloneCachedGLTFScene('/models/fullbody.glb', { safe: true });
+          if (!isMountedRef.current) return;
+          if (fullbodyGltf && fullbodyGltf.scene) {
+            const muscleScene = fullbodyGltf.scene;
+            muscleScene.scale.set(0.01, 0.01, 0.01);
+            let mIdx = 0;
+            muscleScene.traverse((child) => {
+              if (child.isMesh) {
+                mIdx++;
+                child.castShadow = true;
+                child.receiveShadow = true;
+                child.frustumCulled = true;
+                child.name = normalizeGLTFNodeName(child.name || '', child.parent?.name || '');
+                child.material = materials.striatedMuscle;
+                child.userData.baseMaterial = materials.striatedMuscle;
+                child.userData.system = 'Muscular System';
+                child.userData.meshKey = `muscle_${child.name}_${mIdx}`;
+                optimizableMeshesRef.current.push(child);
+                allInteractiveMeshesRef.current.push(child);
+              }
+            });
+            layerMuscles.add(muscleScene);
+          }
+        } else if (layerKey === 'organs') {
+          setStreamingSystem('Streaming HD Visceral Organs & HuBMAP Kidneys...');
+          const [visceralGltf, lymphaticGltf, clinicalKidneys] = await Promise.all([
+            cloneCachedGLTFScene('/models/visceral.glb', { safe: true }),
+            cloneCachedGLTFScene('/models/lymphatic.glb', { safe: true }),
+            loadHuBMAPClinicalKidneys({ targetHeight: 0.135, isFocusedView: false }),
+          ]);
+          if (!isMountedRef.current) return;
+          ingestHDSystem(visceralGltf, layerOrgans, 'Visceral Organs (Splanchnology)');
+          if (clinicalKidneys) {
+            if (clinicalKidneys.name === 'ProceduralRenalSystem') {
+              clinicalKidneys.scale.setScalar(0.11);
+            }
+            clinicalKidneys.position.set(0, 1.04, -0.055);
+            clinicalKidneys.traverse((child) => {
+              if (child.isMesh) {
+                child.userData.baseMaterial = child.userData.baseMaterial || child.material;
+                child.userData.system = child.userData.system || 'Visceral Organs (NIH HuBMAP Clinical Kidneys)';
+                child.userData.meshKey = child.userData.meshKey || `hubmap_kidney_${child.name}_${child.uuid.slice(0, 6)}`;
+                allInteractiveMeshesRef.current.push(child);
+              }
+            });
+            layerOrgans.add(clinicalKidneys);
+          }
+          ingestHDSystem(lymphaticGltf, layerOrgans, 'Lymphatic & Immune Organs');
+        } else if (layerKey === 'circulation') {
+          setStreamingSystem('Streaming HD Cardiovascular System...');
+          const cardiovascularGltf = await cloneCachedGLTFScene('/models/cardiovascular.glb', { safe: true });
+          if (!isMountedRef.current) return;
+          if (cardiovascularGltf && cardiovascularGltf.scene) {
+            const hdHeartNodes = [];
+            let cIdx = 0;
+            cardiovascularGltf.scene.traverse((child) => {
+              const zaName = child.userData?.za_name || child.name || '';
+              if (zaName) child.name = zaName;
+              if (child.isMesh) {
+                if (isExcludedGenitalMesh(zaName)) {
+                  child.visible = false;
+                  return;
+                }
+                cIdx++;
+                if (child.material) {
+                  child.material.side = THREE.DoubleSide;
+                  child.material.roughness = 0.25;
+                  child.userData.baseMaterial = child.material;
+                }
+                child.frustumCulled = true;
+                child.userData.system = 'Cardiovascular System';
+                child.userData.meshKey = `cardio_${zaName || cIdx}_${child.uuid.slice(0, 6)}`;
+                optimizableMeshesRef.current.push(child);
+                allInteractiveMeshesRef.current.push(child);
+              }
+              if (/^(left ventricle|right ventricle|left atrium|right atrium)$/i.test(zaName.trim())) {
+                child.userData.restPos = child.position.clone();
+                hdHeartNodes.push(child);
+              }
+            });
+            hdHeartNodesRef.current = hdHeartNodes;
+            layerVascular.add(cardiovascularGltf.scene);
+          }
+        } else if (layerKey === 'nerves') {
+          setStreamingSystem('Streaming HD Nervous System & Connectome...');
+          const nervousGltf = await cloneCachedGLTFScene('/models/nervous.glb', { safe: true });
+          if (!isMountedRef.current) return;
+          ingestHDSystem(nervousGltf, layerNerves, 'Nervous System (Brain & Connectome)');
+          const synPoints = createSynapticParticleCloud();
+          synPointsRef.current = synPoints;
+          layerNerves.add(synPoints);
+        }
+
+        loadedSystems.add(layerKey);
+        const currentLod = useAnatomyStore.getState().meshLodRatio || 1.0;
+        if (currentLod < 0.99) {
+          GeometryOptimizer.applySceneLOD(optimizableMeshesRef.current, currentLod);
+        }
+        applyMeshVisualStates();
+      } finally {
+        inflightSystems.delete(layerKey);
+        if (isMountedRef.current && inflightSystems.size === 0) {
+          setStreamingSystem('');
+        }
+      }
+    };
+
+    const syncVisibleLayers = (vis = {}) => {
+      for (const k of ['ligaments', 'muscles', 'organs', 'circulation', 'nerves']) {
+        if (vis[k]) {
+          loadLayerOnDemand(k);
+        }
+      }
+    };
+
+    syncVisibleLayers(useAnatomyStore.getState().layerVisibility);
+    const unsub = useAnatomyStore.subscribe((state) => {
+      if (!isMountedRef.current) {
+        unsub();
+        return;
+      }
+      syncVisibleLayers(state.layerVisibility);
     });
-    layerOrgans.add(clinicalKidneys);
-    ingestHDSystem(lymphaticGltf, layerOrgans, 'Lymphatic & Immune Organs');
-
-    if (cardiovascularGltf && cardiovascularGltf.scene) {
-      const hdHeartNodes = [];
-      let cIdx = 0;
-      cardiovascularGltf.scene.traverse((child) => {
-        const zaName = child.userData?.za_name || child.name || '';
-        if (zaName) child.name = zaName;
-        if (child.isMesh) {
-          if (isExcludedGenitalMesh(zaName)) {
-            child.visible = false;
-            return;
-          }
-          cIdx++;
-          if (child.material) {
-            child.material.side = THREE.DoubleSide;
-            child.material.roughness = 0.25;
-            child.userData.baseMaterial = child.material;
-          }
-          child.frustumCulled = true;
-          child.userData.system = 'Cardiovascular System';
-          child.userData.meshKey = `cardio_${zaName || cIdx}_${child.uuid.slice(0, 6)}`;
-          GeometryOptimizer.registerMesh(child);
-          optimizableMeshesRef.current.push(child);
-          allInteractiveMeshesRef.current.push(child);
-        }
-        if (/^(left ventricle|right ventricle|left atrium|right atrium)$/i.test(zaName.trim())) {
-          child.userData.restPos = child.position.clone();
-          hdHeartNodes.push(child);
-        }
-      });
-      hdHeartNodesRef.current = hdHeartNodes;
-      layerVascular.add(cardiovascularGltf.scene);
-    }
-
-    ingestHDSystem(nervousGltf, layerNerves, 'Nervous System (Brain & Connectome)');
-    const synPoints = createSynapticParticleCloud();
-    synPointsRef.current = synPoints;
-    layerNerves.add(synPoints);
-
-    const currentLod = useAnatomyStore.getState().meshLodRatio || 1.0;
-    if (currentLod < 0.99) {
-      GeometryOptimizer.applySceneLOD(optimizableMeshesRef.current, currentLod);
-    }
-
-    applyMeshVisualStates();
-    setStreamingSystem('');
+    isMountedRef.unsubscribe = unsub;
   } catch (err) {
     console.error('Anatomy Viewport Load Error:', err);
     if (isMountedRef.current) {

@@ -149,14 +149,12 @@ const Vessel3DCanvas = ({
             opacity: 0.82,
             side: THREE.DoubleSide,
           })
-        : new THREE.MeshPhysicalMaterial({
+        : new THREE.MeshStandardMaterial({
             color: 0xdbeafe,
             roughness: 0.08,
-            metalness: 0.05,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.06,
+            metalness: 0.14,
             transparent: true,
-            opacity: 0.26,
+            opacity: 0.28,
             depthWrite: false,
             side: THREE.DoubleSide,
           })
@@ -168,14 +166,14 @@ const Vessel3DCanvas = ({
     // 2. Aqueous Liquid Core
     const liquidGeo = trackGeo(new THREE.CylinderGeometry(0.68, 0.72, 1.65, 28));
     const liquidMat = trackMat(
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0x38bdf8,
         emissive: 0x0c4a6e,
         emissiveIntensity: 0.28,
         roughness: 0.14,
-        clearcoat: 0.8,
+        metalness: 0.05,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.80,
       })
     );
     const liquidMesh = new THREE.Mesh(liquidGeo, liquidMat);
@@ -185,13 +183,14 @@ const Vessel3DCanvas = ({
     // 3. Immiscible Organic Top Layer
     const orgGeo = trackGeo(new THREE.CylinderGeometry(0.66, 0.68, 0.24, 24));
     const orgMat = trackMat(
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0xf59e0b,
         emissive: 0x78350f,
         emissiveIntensity: 0.25,
         roughness: 0.18,
+        metalness: 0.04,
         transparent: true,
-        opacity: 0.82,
+        opacity: 0.84,
       })
     );
     const orgMesh = new THREE.Mesh(orgGeo, orgMat);
@@ -318,9 +317,26 @@ const Vessel3DCanvas = ({
       // Precipitate bed
       precMesh.visible = Boolean(p.hasPrecipitate || p.multiPhase?.hasPrecipitate);
 
-      // Heater coil glow
-      const heatGlow = p.temp > 45 ? Math.min(1.6, (p.temp - 45) / 140) : 0;
+      // Heater coil & high-energy exothermic visuals (Thermite molten iron / Mg white flare)
+      const isThermite = p.activeVisual === 'thermite_molten';
+      const isWhiteFlare = p.activeVisual === 'white_flare';
+      const heatGlow = isThermite ? 2.4 : p.temp > 45 ? Math.min(1.6, (p.temp - 45) / 140) : 0;
       coilMat.emissiveIntensity = heatGlow;
+      if (isThermite) {
+        precMesh.visible = true;
+        precMat.color.setHex(0xff5500);
+        precMat.emissive?.setHex?.(0xff3300);
+        precMat.emissiveIntensity = 1.4 + Math.sin(t * 16) * 0.3;
+      } else if (isWhiteFlare) {
+        keyLight.color.setHex(0xffffff);
+        keyLight.intensity = 3.6 + Math.sin(t * 28) * 0.8;
+      } else {
+        keyLight.color.setHex(0x7dd3fc);
+        keyLight.intensity = 1.5;
+        precMat.color.setHex(0xf8fafc);
+        if (precMat.emissive) precMat.emissive.setHex(0x000000);
+        precMat.emissiveIntensity = 0;
+      }
 
       // Miller-Urey 3D jagged plasma arc
       if (sparkLine) {

@@ -297,6 +297,7 @@ const AnatomyCanvas = () => {
 
     return () => {
       isMountedRef.current = false;
+      isMountedRef.unsubscribe?.();
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
       window.removeEventListener('resize', handleResize);
       controls.dispose();

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { createSingleElement3DModel } from './chamberVisualEffects';
 
 const iconCache = new Map();
+const pendingQueue = [];
+let queueTimer = null;
 let sharedRenderer = null;
 let sharedScene = null;
 let sharedCamera = null;
@@ -20,7 +22,7 @@ function disposeOffscreenRig() {
 function scheduleRigRelease() {
   if (typeof window === 'undefined') return;
   if (releaseTimer) clearTimeout(releaseTimer);
-  releaseTimer = setTimeout(disposeOffscreenRig, 1500);
+  releaseTimer = setTimeout(disposeOffscreenRig, 1200);
 }
 
 function ensureOffscreenRig() {
@@ -32,7 +34,7 @@ function ensureOffscreenRig() {
       alpha: true,
       preserveDrawingBuffer: true,
     });
-    sharedRenderer.setSize(256, 256);
+    sharedRenderer.setSize(96, 96);
     sharedRenderer.setPixelRatio(1);
     sharedRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     sharedRenderer.toneMappingExposure = 1.18;
@@ -60,8 +62,12 @@ function ensureOffscreenRig() {
   }
 }
 
+export function getCachedElement3DIcon(id, color = '#38bdf8') {
+  return iconCache.get(`${id}__${color}`) || null;
+}
+
 /**
- * Renders a 128x128 3D snapshot of any biology element (matching the chamber 1:1)
+ * Renders a 96x96 3D snapshot of any biology element (matching the chamber 1:1)
  * using a single shared offscreen WebGL context and caches the PNG data URL.
  */
 export function renderElement3DIcon(id, color = '#38bdf8') {
@@ -71,7 +77,6 @@ export function renderElement3DIcon(id, color = '#38bdf8') {
   if (!ensureOffscreenRig()) return null;
 
   const model = createSingleElement3DModel(id, color, { scale: 1.08 });
-  // Auto-fit bounding box to fill the 128x128 frame nicely
   const box = new THREE.Box3().setFromObject(model);
   if (!box.isEmpty()) {
     const center = new THREE.Vector3();
@@ -90,7 +95,6 @@ export function renderElement3DIcon(id, color = '#38bdf8') {
   const dataUrl = sharedRenderer.domElement.toDataURL('image/png');
   sharedScene.remove(model);
 
-  // Dispose temporary geometries/materials
   model.traverse((obj) => {
     if (obj.geometry) obj.geometry.dispose();
     if (obj.material) {
@@ -102,4 +106,46 @@ export function renderElement3DIcon(id, color = '#38bdf8') {
   iconCache.set(key, dataUrl);
   scheduleRigRelease();
   return dataUrl;
+}
+
+function pumpQueue() {
+  queueTimer = null;
+  const item = pendingQueue.shift();
+  if (!item) return;
+  if (!item.cancelled) {
+    const url = renderElement3DIcon(item.id, item.color);
+    if (url && !item.cancelled) {
+      item.onReady(url);
+    }
+  }
+  if (pendingQueue.length > 0) {
+    scheduleNextPump();
+  }
+}
+
+function scheduleNextPump() {
+  if (queueTimer !== null || typeof window === 'undefined') return;
+  if (typeof window.requestIdleCallback === 'function') {
+    queueTimer = window.requestIdleCallback(pumpQueue, { timeout: 120 });
+  } else {
+    queueTimer = window.setTimeout(pumpQueue, 16);
+  }
+}
+
+/**
+ * Non-blocking idle-frame icon generator: renders at most 1 snapshot per idle slice
+ * so React first paint is never stalled by WebGL glReadPixels/toDataURL.
+ */
+export function scheduleElement3DIcon(id, color = '#38bdf8', onReady) {
+  const cached = getCachedElement3DIcon(id, color);
+  if (cached) {
+    onReady?.(cached);
+    return () => {};
+  }
+  const entry = { id, color, onReady, cancelled: false };
+  pendingQueue.push(entry);
+  scheduleNextPump();
+  return () => {
+    entry.cancelled = true;
+  };
 }

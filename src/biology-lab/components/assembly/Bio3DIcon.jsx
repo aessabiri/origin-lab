@@ -1,18 +1,34 @@
-import React, { useMemo } from 'react';
-import { renderElement3DIcon } from '../../utils/elementIconRenderer';
+import React, { useEffect, useState } from 'react';
+import {
+  getCachedElement3DIcon,
+  scheduleElement3DIcon,
+} from '../../utils/elementIconRenderer';
 import { ORGANELLE_IMAGE_ICONS } from '../../utils/organelleIconAssets';
 
 /**
- * Renders a high-definition organelle cutaway illustration (when available) or a
- * cached 256x256 WebGL 3D snapshot icon for any biology element, falling back
- * gracefully to an emoji/symbol when WebGL is unavailable (e.g. JSDOM tests).
+ * Renders a high-definition organelle cutaway illustration (when available) or an
+ * asynchronously queued 96x96 WebGL 3D snapshot icon for any biology element,
+ * showing an instant fallback glyph on frame 1 so Biology Lab mounts in <120ms.
  */
 const Bio3DIcon = ({ id, color = '#38bdf8', fallback = '🧬', alt = '', className = 'w-5 h-5' }) => {
   const staticOrganelleImg = ORGANELLE_IMAGE_ICONS[id];
-  const iconUrl = useMemo(
-    () => (staticOrganelleImg ? staticOrganelleImg : renderElement3DIcon(id, color)),
-    [staticOrganelleImg, id, color]
+  const [iconUrl, setIconUrl] = useState(
+    () => staticOrganelleImg || getCachedElement3DIcon(id, color)
   );
+
+  useEffect(() => {
+    if (staticOrganelleImg) {
+      setIconUrl(staticOrganelleImg);
+      return;
+    }
+    const cached = getCachedElement3DIcon(id, color);
+    if (cached) {
+      setIconUrl(cached);
+      return;
+    }
+    setIconUrl(null);
+    return scheduleElement3DIcon(id, color, (url) => setIconUrl(url));
+  }, [staticOrganelleImg, id, color]);
 
   if (!iconUrl) {
     return <span className="leading-none">{fallback}</span>;

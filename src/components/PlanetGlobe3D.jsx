@@ -80,8 +80,8 @@ const PlanetGlobe3D = ({
       }
     };
 
-    // 1. 128x128 3D Earth Sphere with Desktop EarthShaders
-    const earthGeo = new THREE.SphereGeometry(2.0, 96, 96);
+    // 1. 64x64 3D Earth Sphere with Desktop EarthShaders
+    const earthGeo = new THREE.SphereGeometry(2.0, 64, 64);
     const earthMat = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: EarthVertexShader,
@@ -95,7 +95,7 @@ const PlanetGlobe3D = ({
     globeGroup.add(earthMesh);
 
     // 2. Volumetric 3D Cloud Sphere with Desktop CloudShaders
-    const cloudGeo = new THREE.SphereGeometry(2.035, 96, 96);
+    const cloudGeo = new THREE.SphereGeometry(2.035, 64, 64);
     const cloudMat = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: CloudVertexShader,
@@ -108,7 +108,7 @@ const PlanetGlobe3D = ({
     globeGroup.add(cloudMesh);
 
     // 3. Rayleigh & Sunset Scattering Atmosphere with Desktop AtmosphereShaders
-    const atmoGeo = new THREE.SphereGeometry(2.16, 64, 64);
+    const atmoGeo = new THREE.SphereGeometry(2.16, 48, 48);
     const atmoMat = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: AtmosphereVertexShader,

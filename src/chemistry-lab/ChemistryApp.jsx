@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Atom, ChevronDown, ChevronUp } from 'lucide-react';
 import ChemistrySidebar from './components/ChemistrySidebar';
 import Workstation from './components/Workstation';
-import MoleculeViewer3D from './components/MoleculeViewer3D';
-import ReactionSpectraPanel from './components/ReactionSpectraPanel';
 import { calculatePH } from './logic/chemistry';
 import { useSimulation } from './hooks/useSimulation';
 import { useChemistryStore } from './store';
@@ -11,6 +9,9 @@ import { useStore } from '../store';
 import TimeControls from './components/TimeControls';
 import ChemicalInfoModal from './components/ChemicalInfoModal';
 import { audioSystem } from './logic/audio';
+
+const MoleculeViewer3D = lazy(() => import('./components/MoleculeViewer3D'));
+const ReactionSpectraPanel = lazy(() => import('./components/ReactionSpectraPanel'));
 
 const ChemistryApp = () => {
   useSimulation();
@@ -177,19 +178,27 @@ const ChemistryApp = () => {
             </button>
 
             {showVsepr3D && (
-              <div className="w-full space-y-2">
-                <MoleculeViewer3D
-                  temperature={activeVesselTemp}
-                  radiation={radiation}
-                  activeMoleculeId={dominantChemId}
-                />
-                <ReactionSpectraPanel
-                  vessel={selectedVessel}
-                  dominantChemId={dominantChemId}
-                  currentPH={selectedPH}
-                  buretteTitrant={buretteTitrant}
-                />
-              </div>
+              <Suspense
+                fallback={
+                  <div className="p-3 rounded-xl bg-[#070b14]/90 border border-teal-500/30 text-[10px] font-mono text-teal-300">
+                    Loading 3D Conformer &amp; Spectra...
+                  </div>
+                }
+              >
+                <div className="w-full space-y-2">
+                  <MoleculeViewer3D
+                    temperature={activeVesselTemp}
+                    radiation={radiation}
+                    activeMoleculeId={dominantChemId}
+                  />
+                  <ReactionSpectraPanel
+                    vessel={selectedVessel}
+                    dominantChemId={dominantChemId}
+                    currentPH={selectedPH}
+                    buretteTitrant={buretteTitrant}
+                  />
+                </div>
+              </Suspense>
             )}
           </div>
         </div>
