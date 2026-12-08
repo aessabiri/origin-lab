@@ -25,11 +25,29 @@ const PlanetGlobe3D = ({
   temperature = 288,
   atmosphere = { oxygen: 21, co2: 0.04 },
   ecoMetrics = { globalBiomass: 0, cognitiveComplexity: 0 },
-  activeCatastrophe = null
+  activeCatastrophe = null,
+  interactionMode = 'seed',
+  onGlobeSurfaceAction = null,
 }) => {
   const mountRef = useRef(null);
-  const propsRef = useRef({ era, temperature, atmosphere, ecoMetrics, activeCatastrophe });
-  propsRef.current = { era, temperature, atmosphere, ecoMetrics, activeCatastrophe };
+  const propsRef = useRef({
+    era,
+    temperature,
+    atmosphere,
+    ecoMetrics,
+    activeCatastrophe,
+    interactionMode,
+    onGlobeSurfaceAction,
+  });
+  propsRef.current = {
+    era,
+    temperature,
+    atmosphere,
+    ecoMetrics,
+    activeCatastrophe,
+    interactionMode,
+    onGlobeSurfaceAction,
+  };
 
   useEffect(() => {
     const container = mountRef.current;
@@ -156,12 +174,19 @@ const PlanetGlobe3D = ({
       satellites.push({ mesh: sat, angle: (i / 6) * Math.PI * 2, speed: 0.8 + (i % 2) * 0.3 });
     }
 
-    // Interactive Drag Orbit
+    // Interactive Drag Orbit + Raycast Click-to-Seed / Click-to-Strike
     let isDragging = false;
+    let downX = 0;
+    let downY = 0;
     let prevX = 0;
     let prevY = 0;
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
     const onDown = (e) => {
       isDragging = true;
+      downX = e.clientX;
+      downY = e.clientY;
       prevX = e.clientX;
       prevY = e.clientY;
     };
@@ -175,8 +200,29 @@ const PlanetGlobe3D = ({
       prevX = e.clientX;
       prevY = e.clientY;
     };
-    const onUp = () => {
+    const onUp = (e) => {
+      const wasDragging = isDragging;
       isDragging = false;
+      if (!wasDragging) return;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (dist >= 5) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObject(earthMesh, false);
+      if (hits.length === 0) return;
+      const localPt = earthMesh.worldToLocal(hits[0].point.clone()).normalize();
+      const latDeg = THREE.MathUtils.radToDeg(Math.asin(Math.max(-1, Math.min(1, localPt.y))));
+      const lonDeg = THREE.MathUtils.radToDeg(Math.atan2(localPt.z, localPt.x));
+      const mode = propsRef.current.interactionMode || 'seed';
+      if (mode === 'strike') {
+        uniforms.impacts.value[0].set(localPt.x, localPt.y, localPt.z, 1.0);
+      } else {
+        uniforms.seedTime.value = Math.max(0.01, clock);
+      }
+      propsRef.current.onGlobeSurfaceAction?.({ mode, point: localPt, latDeg, lonDeg });
     };
 
     const dom = renderer.domElement;

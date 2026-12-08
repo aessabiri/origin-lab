@@ -318,6 +318,7 @@ export const useAnatomyStore = create(
       consciousnessScore: 0,
       isAwakened: false,
       activePathology: null,
+      physiologyPreset: 'rest',
       testGravityG: 1.0,
       focusedClinicalOrgan: null,
 
@@ -326,6 +327,74 @@ export const useAnatomyStore = create(
         set({ focusedClinicalOrgan: organ || null, selectedStructure: null }),
       setTestGravityG: (g) =>
         set({ testGravityG: Math.max(0.05, Math.min(5.0, Number(g) || 1.0)) }),
+      setPhysiologyActivityPreset: (preset = 'rest') => {
+        const PRESETS = {
+          rest: {
+            vitalSigns: {
+              heartRate: 72,
+              bloodPressureSys: 118,
+              bloodPressureDia: 76,
+              oxygenSaturation: 98,
+              eegBand: 'Alpha (Restful Focus)',
+              eegFrequency: 10.2,
+            },
+            testGravityG: 1.0,
+            activePathology: null,
+            msg: '🧘 Physiology Preset: Basal Rest (72 BPM, 1.0G, 98% SpO₂)',
+          },
+          sprint: {
+            vitalSigns: {
+              heartRate: 168,
+              bloodPressureSys: 165,
+              bloodPressureDia: 84,
+              oxygenSaturation: 96,
+              eegBand: 'Beta (High Motor Drive)',
+              eegFrequency: 24.5,
+            },
+            testGravityG: 1.25,
+            activePathology: null,
+            msg: '🏃 Physiology Preset: Maximal Sprint (168 BPM, High Cardiac Output)',
+          },
+          hypoxia: {
+            vitalSigns: {
+              heartRate: 118,
+              bloodPressureSys: 136,
+              bloodPressureDia: 88,
+              oxygenSaturation: 82,
+              eegBand: 'Theta (Hypoxic Stress)',
+              eegFrequency: 6.4,
+            },
+            testGravityG: 1.0,
+            activePathology: 'alveolar_hypoxia',
+            msg: '🏔️ Physiology Preset: High-Altitude Hypoxia (118 BPM, 82% SpO₂)',
+          },
+          hypergravity: {
+            vitalSigns: {
+              heartRate: 132,
+              bloodPressureSys: 152,
+              bloodPressureDia: 96,
+              oxygenSaturation: 94,
+              eegBand: 'Beta (Vestibular Load)',
+              eegFrequency: 19.0,
+            },
+            testGravityG: 2.2,
+            activePathology: null,
+            msg: '🪐 Physiology Preset: 2.2G Super-Earth Hypergravity Load (132 BPM)',
+          },
+        };
+        const cfg = PRESETS[preset] || PRESETS.rest;
+        set({
+          physiologyPreset: PRESETS[preset] ? preset : 'rest',
+          vitalSigns: cfg.vitalSigns,
+          testGravityG: cfg.testGravityG,
+          activePathology: cfg.activePathology,
+        });
+        try {
+          useStore.getState().showMessage(cfg.msg);
+        } catch {
+          // Headless-safe
+        }
+      },
 
       // Assemble a functional skeletal sub-assembly (one of the 8 units partitioning all 206 bones)
       assembleSubAssembly: (subAssemblyId) => {

@@ -410,3 +410,137 @@ export const PlanetaryRightColumn = ({
   </div>
   );
 };
+
+export const PlanetaryTopBar = ({
+  era,
+  ecoMetrics,
+  atmosphere,
+  activeTab,
+  TABS,
+  setActiveTab,
+  isHomininiUnlocked,
+  onOpenBirthModal,
+}) => (
+  <header className="z-10 shrink-0 flex flex-wrap justify-between items-center gap-2.5 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 px-4 py-2.5 rounded-2xl shadow-xl">
+    <div className="flex items-center gap-2.5 min-w-0">
+      <div className="w-9 h-9 rounded-xl bg-cyan-950/80 border border-cyan-500/30 flex items-center justify-center text-xl shadow-inner shrink-0">
+        🌍
+      </div>
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <h1 className="text-sm lg:text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-emerald-300 uppercase tracking-widest truncate">
+            Planetary Biosphere HUD
+          </h1>
+          <span
+            className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider uppercase border shrink-0 ${
+              era === 'ANTHROPOCENE'
+                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50 animate-pulse'
+                : era === 'PHANEROZOIC'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                : era === 'PROTEROZOIC'
+                ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
+                : era === 'ARCHEAN'
+                ? 'bg-teal-500/20 text-teal-300 border-teal-500/40'
+                : 'bg-red-500/20 text-red-300 border-red-500/40'
+            }`}
+          >
+            {era}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div className="flex flex-wrap gap-2 items-center">
+      <StatBox label="Biomass" value={`${ecoMetrics.globalBiomass.toFixed(1)} Mt`} />
+      <StatBox label="Clades" value={`${ecoMetrics.biodiversityIndex}`} />
+      <StatBox label="O₂" value={`${atmosphere.oxygen.toFixed(1)}%`} />
+      <StatBox label="EQ" value={ecoMetrics.cephalizationIndex.toFixed(2)} />
+      <StatBox label="Sapience" value={`${ecoMetrics.cognitiveComplexity}%`} />
+      <button
+        type="button"
+        onClick={() => setActiveTab(activeTab === TABS.MORPHOGENESIS ? TABS.CLADOGRAM : TABS.MORPHOGENESIS)}
+        className={`px-3 py-1.5 rounded-xl border font-mono text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 ${
+          activeTab === TABS.MORPHOGENESIS
+            ? 'bg-teal-500/25 border-teal-400 text-teal-200'
+            : 'bg-[#090f1d] border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/50'
+        }`}
+      >
+        {activeTab === TABS.MORPHOGENESIS ? '← 🌐 Biosphere' : '🦎 Evo-Devo'}
+      </button>
+      {isHomininiUnlocked && (
+        <button
+          type="button"
+          onClick={onOpenBirthModal}
+          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-amber-400 text-slate-950 font-mono font-black text-[10px] uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+        >
+          🌟 Human Birth
+        </button>
+      )}
+    </div>
+  </header>
+);
+
+export const Atlas2DFallback = ({ era, temperature, activeCatastrophe }) => {
+  let earthStyle = 'bg-red-950 border-red-500/30';
+  let earthInner = 'from-red-900 via-amber-950 to-stone-950';
+  let cloudOpacity = 'opacity-20';
+  let atmosphereGlow = 'shadow-[0_0_90px_rgba(239,68,68,0.35)]';
+
+  if (era === 'ARCHEAN') {
+    earthStyle = 'bg-teal-950 border-teal-500/30';
+    earthInner = 'from-teal-800 via-emerald-950 to-slate-950';
+    cloudOpacity = 'opacity-35';
+    atmosphereGlow = 'shadow-[0_0_90px_rgba(20,184,166,0.4)]';
+  } else if (era === 'PROTEROZOIC') {
+    if (temperature < 250) {
+      earthStyle = 'bg-slate-200 border-cyan-300/50';
+      earthInner = 'from-slate-100 via-sky-200 to-slate-300 text-slate-900';
+      cloudOpacity = 'opacity-70';
+      atmosphereGlow = 'shadow-[0_0_90px_rgba(226,232,240,0.6)]';
+    } else {
+      earthStyle = 'bg-sky-900 border-sky-500/40';
+      earthInner = 'from-sky-700 via-cyan-900 to-slate-950';
+      cloudOpacity = 'opacity-45';
+      atmosphereGlow = 'shadow-[0_0_90px_rgba(56,189,248,0.45)]';
+    }
+  } else if (era === 'PHANEROZOIC') {
+    earthStyle = 'bg-emerald-950 border-emerald-500/40';
+    earthInner = 'from-emerald-700 via-sky-800 to-blue-950';
+    cloudOpacity = 'opacity-60';
+    atmosphereGlow = 'shadow-[0_0_100px_rgba(52,211,153,0.5)]';
+  } else if (era === 'ANTHROPOCENE') {
+    earthStyle = 'bg-slate-950 border-cyan-400/50';
+    earthInner = 'from-emerald-600 via-blue-800 to-slate-950';
+    cloudOpacity = 'opacity-55';
+    atmosphereGlow = 'shadow-[0_0_110px_rgba(6,182,212,0.6)]';
+  }
+
+  return (
+    <>
+      <div className={`w-72 h-72 sm:w-84 sm:h-84 rounded-full transition-all duration-1000 ${atmosphereGlow}`} />
+      <div className={`absolute w-72 h-72 sm:w-84 sm:h-84 rounded-full border shadow-[inset_-35px_-35px_120px_rgba(0,0,0,0.95)] transition-all duration-1000 overflow-hidden ${earthStyle}`}>
+        <div className={`absolute inset-0 bg-gradient-to-br ${earthInner} animate-[spin_160s_linear_infinite]`}>
+          {era !== 'HADEAN' && (
+            <div className="absolute inset-0 opacity-40 mix-blend-overlay bg-[radial-gradient(circle_at_30%_40%,rgba(34,197,94,0.7)_15%,transparent_50%),radial-gradient(circle_at_70%_60%,rgba(16,185,129,0.6)_20%,transparent_60%)]" />
+          )}
+        </div>
+        <div className={`absolute inset-0 ${cloudOpacity} bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.45)_12%,transparent_65%),radial-gradient(circle_at_20%_80%,rgba(255,255,255,0.3)_10%,transparent_50%)] animate-[spin_90s_linear_infinite_reverse] mix-blend-screen pointer-events-none`} />
+        {activeCatastrophe?.type === 'ASTEROID_IMPACT' && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="w-24 h-24 rounded-full border-4 border-amber-400 bg-red-600/40 animate-ping" />
+            <div className="absolute inset-0 bg-red-500/25 mix-blend-color-dodge animate-pulse" />
+          </div>
+        )}
+        {activeCatastrophe?.type === 'SUPERVOLCANO' && (
+          <div className="absolute inset-0 bg-stone-900/60 mix-blend-multiply backdrop-grayscale animate-pulse pointer-events-none" />
+        )}
+        {activeCatastrophe?.type === 'SOLAR_SUPERFLARE' && (
+          <div className="absolute inset-0 bg-gradient-to-t from-emerald-500/30 via-transparent to-purple-500/30 mix-blend-screen animate-pulse pointer-events-none" />
+        )}
+        {era === 'ANTHROPOCENE' && (
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_65%_45%,rgba(251,191,36,0.85)_2px,transparent_4px),radial-gradient(circle_at_35%_65%,rgba(56,189,248,0.7)_2px,transparent_4px)] [background-size:20px_20px] opacity-75 mix-blend-screen animate-pulse pointer-events-none" />
+        )}
+      </div>
+    </>
+  );
+};

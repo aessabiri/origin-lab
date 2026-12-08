@@ -24,28 +24,12 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
 
   const stops = [
     {
-      id: 'organ',
-      num: '5',
-      label: 'Organs',
-      icon: '🫀',
-      val: `${organCount}/5`,
-      desc: 'Stop 5: Fabricate Organs for Anatomy Drag-and-Snap'
-    },
-    {
-      id: 'tissue',
-      num: '4',
-      label: 'Tissues',
-      icon: '🕸️',
-      val: `${engineeredTissues.length}/5`,
-      desc: 'Stop 4: Bioprint Tissue & ECM Scaffolds'
-    },
-    {
-      id: 'cell',
-      num: '3',
-      label: 'Cell',
-      icon: '🧫',
-      val: `${differentiatedCells.length}/5`,
-      desc: 'Stop 3: Living Cell (Meet in the Middle)'
+      id: 'molecule',
+      num: '1',
+      label: 'Protein',
+      icon: '🧬',
+      val: `${foldedProteins.length}/7`,
+      desc: 'Stop 1: Gene & Protein Molecular Forge'
     },
     {
       id: 'organelle',
@@ -56,53 +40,72 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
       desc: 'Stop 2: Assemble Sub-Cellular Organelles'
     },
     {
-      id: 'molecule',
-      num: '1',
-      label: 'Protein',
-      icon: '🧬',
-      val: `${foldedProteins.length}/7`,
-      desc: 'Stop 1: Gene & Protein Molecular Forge'
-    }
+      id: 'cell',
+      num: '3',
+      label: 'Cell',
+      icon: '🧫',
+      val: `${differentiatedCells.length}/5`,
+      desc: 'Stop 3: Living Cell (Meet in the Middle)'
+    },
+    {
+      id: 'tissue',
+      num: '4',
+      label: 'Tissues',
+      icon: '🕸️',
+      val: `${engineeredTissues.length}/5`,
+      desc: 'Stop 4: Bioprint Tissue & ECM Scaffolds'
+    },
+    {
+      id: 'organ',
+      num: '5',
+      label: 'Organs',
+      icon: '🫀',
+      val: `${organCount}/5`,
+      desc: 'Stop 5: Fabricate Organs for Anatomy Drag-and-Snap'
+    },
   ];
 
   return (
-    <div className="flex flex-row md:flex-col w-full md:w-20 md:h-full bg-[#080d18]/95 backdrop-blur-2xl p-2 border-b md:border-b-0 md:border-r border-teal-500/20 shadow-2xl z-20 select-none items-center justify-between md:justify-start gap-1.5 shrink-0">
-      <div className="hidden md:flex flex-col items-center py-1.5 px-1 w-full rounded-xl bg-[#0c1424] border border-teal-500/25">
-        <span className="text-[8px] font-mono font-black text-teal-400 uppercase tracking-wider">
-          5-STOP
+    <nav
+      aria-label="Biology 5-Stop Assembly Pipeline"
+      className="flex flex-row w-full h-12 bg-[#080d18]/95 backdrop-blur-2xl px-3 border-b border-teal-500/20 shadow-lg z-20 select-none items-center justify-between gap-2 shrink-0 overflow-x-auto custom-scrollbar"
+    >
+      <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0c1424] border border-teal-500/25 shrink-0">
+        <span className="text-[9px] font-mono font-black text-teal-400 uppercase tracking-wider">
+          5-STOP PIPELINE
         </span>
-        <span className="text-[7px] font-mono text-slate-400">ASSEMBLY</span>
       </div>
 
-      {/* 5-Stop Assembly Sub-Tabs */}
-      <div className="flex flex-row md:flex-col flex-1 gap-1.5 w-full justify-center md:justify-start">
+      {/* Horizontal 5-Stop Assembly Pipeline */}
+      <div className="flex flex-row flex-1 items-center gap-1.5 min-w-0">
         {stops.map((stop) => {
           const isActive = currentMode === 'organogenesis' && activeStage === stop.id;
           return (
             <button
               key={stop.id}
+              type="button"
               onClick={() => onSelectStop && onSelectStop(stop.id)}
               title={stop.desc}
-              className={`flex-1 md:flex-none md:w-full py-1.5 px-1 rounded-xl border transition-all duration-150 flex flex-col items-center gap-0.5 cursor-pointer relative ${
+              className={`flex-1 min-w-[96px] py-1 px-2 rounded-xl border transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer relative ${
                 isActive
-                  ? 'bg-gradient-to-b from-cyan-950/80 to-[#0f1d2e] border-cyan-400/70 shadow-[0_0_14px_rgba(34,211,238,0.25)]'
-                  : 'bg-[#0b1220]/60 border-slate-800/80 hover:border-cyan-500/35 hover:bg-[#0f172a]'
+                  ? 'bg-gradient-to-r from-cyan-950/90 to-[#0f1d2e] border-cyan-400/70 shadow-[0_0_12px_rgba(34,211,238,0.22)]'
+                  : 'bg-[#0b1220]/70 border-slate-800/80 hover:border-cyan-500/35 hover:bg-[#0f172a]'
               }`}
             >
               {stop.id === 'organelle' ? (
-                <Bio3DIcon id="mitochondrion" fallback={stop.icon} alt={stop.label} className="w-5 h-5" />
+                <Bio3DIcon id="mitochondrion" fallback={stop.icon} alt={stop.label} className="w-4 h-4 shrink-0" />
               ) : (
-                <span className="text-base leading-none">{stop.icon}</span>
+                <span className="text-sm leading-none shrink-0">{stop.icon}</span>
               )}
               <span
-                className={`text-[8px] font-mono font-bold uppercase tracking-tight leading-none ${
-                  isActive ? 'text-cyan-200' : 'text-slate-400'
+                className={`text-[9.5px] font-mono font-bold uppercase tracking-tight truncate ${
+                  isActive ? 'text-cyan-200' : 'text-slate-300'
                 }`}
               >
                 {stop.num}. {stop.label}
               </span>
               <span
-                className={`text-[7.5px] font-mono font-black px-1 rounded border ${
+                className={`text-[8.5px] font-mono font-black px-1.5 py-0.5 rounded border shrink-0 ${
                   isActive
                     ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-300'
                     : 'bg-slate-900 border-slate-800 text-slate-500'
@@ -113,28 +116,23 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
             </button>
           );
         })}
-
-        {/* Bio Goals & Sub-Recipes Sub-Tab */}
-        <button
-          onClick={() => setMode('goals')}
-          title="Bio Lab Guide, Desired Organ Outcomes & Physics/Chemistry Sub-Recipes"
-          className={`flex-1 md:flex-none md:w-full md:mt-auto py-1.5 px-1 rounded-xl border transition-all duration-150 flex flex-col items-center gap-0.5 cursor-pointer ${
-            currentMode === 'goals'
-              ? 'bg-emerald-950/70 border-emerald-400/70 shadow-[0_0_14px_rgba(16,185,129,0.25)]'
-              : 'bg-[#0b1220]/60 border-slate-800/80 hover:border-emerald-400/40'
-          }`}
-        >
-          <span className="text-base leading-none">🎯</span>
-          <span
-            className={`text-[8px] font-mono font-bold uppercase tracking-tight leading-none ${
-              currentMode === 'goals' ? 'text-emerald-200' : 'text-slate-400'
-            }`}
-          >
-            Goals
-          </span>
-        </button>
       </div>
-    </div>
+
+      {/* Bio Goals & Sub-Recipes Button */}
+      <button
+        type="button"
+        onClick={() => setMode('goals')}
+        title="Bio Lab Guide, Desired Organ Outcomes & Physics/Chemistry Sub-Recipes"
+        className={`py-1.5 px-3 rounded-xl border transition-all duration-150 flex items-center gap-1.5 cursor-pointer shrink-0 ${
+          currentMode === 'goals'
+            ? 'bg-emerald-950/70 border-emerald-400/70 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
+            : 'bg-[#0b1220]/70 border-slate-800/80 hover:border-emerald-400/40 text-slate-300'
+        }`}
+      >
+        <span className="text-sm leading-none">🎯</span>
+        <span className="text-[9.5px] font-mono font-bold uppercase tracking-tight">Goals</span>
+      </button>
+    </nav>
   );
 };
 

@@ -62,7 +62,38 @@ const TopDownOrganogenesisLab = ({
   const [selectedOrganelleId, setSelectedOrganelleId] = useState('mitochondrion');
   const [selectedCellId, setSelectedCellId] = useState('cardiomyocyte');
   const [cellLabMode, setCellLabMode] = useState('bioreactor'); // 'bioreactor' | 'petri_dish'
+  const [cellStressResult, setCellStressResult] = useState(null);
   const [selectedTissueId, setSelectedTissueId] = useState('endothelial');
+
+  const runCellStressTest = (stressId) => {
+    const hasMito = assembledOrganelles.includes('mitochondrion');
+    const hasNucleus = assembledOrganelles.includes('nucleus');
+    const hasMembrane = assembledOrganelles.length > 0 || foldedProteins.length > 0;
+    const tests = {
+      uv: {
+        label: 'UV Burst',
+        survived: hasNucleus || foldedProteins.length >= 2,
+        passMsg: '☀️ UV Burst Survived: DNA repair polymerase & folded chaperones prevented strand collapse!',
+        failMsg: '⚠️ UV Burst Damage: Assemble Nucleus or fold ≥2 repair proteins to resist UV mutation.',
+      },
+      osmotic: {
+        label: 'Osmotic Shock',
+        survived: hasMembrane,
+        passMsg: '💧 Osmotic Shock Survived: Phospholipid bilayer & ion channels stabilized turgor pressure!',
+        failMsg: '⚠️ Osmotic Lysis: Synthesize proteins/organelles to reinforce membrane ion pumps.',
+      },
+      anoxic: {
+        label: 'Anoxic Stress',
+        survived: hasMito || differentiatedCells.length > 0,
+        passMsg: '🫁 Anoxic Stress Survived: Mitochondrial reserve & anaerobic glycolysis sustained ATP flux!',
+        failMsg: '⚠️ ATP Depletion: Assemble Mitochondrion in Stop 2 to survive low-O₂ stress.',
+      },
+    };
+    const t = tests[stressId];
+    if (!t) return;
+    setCellStressResult({ id: stressId, survived: t.survived, text: t.survived ? t.passMsg : t.failMsg });
+    useStore.getState().showMessage(t.survived ? t.passMsg : t.failMsg);
+  };
   const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
 
   const activeSystem =
@@ -252,6 +283,50 @@ const TopDownOrganogenesisLab = ({
           </button>
         </div>
       </div>
+
+      {/* Stop 3: Interactive Cell Stress Test Strip */}
+      {activeStage === 'cell' && (
+        <div
+          aria-label="Cell Stress Test"
+          className="bg-[#091020] rounded-xl px-3 py-1.5 border border-cyan-500/25 shrink-0 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono"
+        >
+          <div className="flex items-center gap-1.5">
+            <span className="text-cyan-300 font-bold uppercase">🧪 Cell Stress Test:</span>
+            <button
+              type="button"
+              onClick={() => runCellStressTest('uv')}
+              className="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold cursor-pointer"
+            >
+              ☀️ UV Burst
+            </button>
+            <button
+              type="button"
+              onClick={() => runCellStressTest('osmotic')}
+              className="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold cursor-pointer"
+            >
+              💧 Osmotic Shock
+            </button>
+            <button
+              type="button"
+              onClick={() => runCellStressTest('anoxic')}
+              className="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 font-bold cursor-pointer"
+            >
+              🫁 Anoxic Stress
+            </button>
+          </div>
+          {cellStressResult && (
+            <span
+              className={`px-2 py-0.5 rounded-lg border font-bold truncate max-w-md ${
+                cellStressResult.survived
+                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+                  : 'bg-rose-500/15 border-rose-400/40 text-rose-200'
+              }`}
+            >
+              {cellStressResult.text}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* UNIFIED 12-COL BIOREACTOR WORKSPACE FOR ALL 5 STOPS */}
       <div className="flex-1 grid grid-cols-12 gap-3 min-h-0">

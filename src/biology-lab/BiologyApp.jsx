@@ -14,11 +14,11 @@ const BiologyApp = () => {
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-full w-full bg-[#060a14] text-white overflow-hidden relative select-none font-sans">
+    <div className="flex flex-col h-full w-full bg-[#060a14] text-white overflow-hidden relative select-none font-sans">
       {/* Ambient Grid lines */}
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(45,212,191,0.02)_1px,transparent_1px),linear-gradient(rgba(45,212,191,0.02)_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
 
-      {/* 5-Stop Assembly Sub-Tabs Rail */}
+      {/* Top Horizontal 5-Stop Assembly Pipeline Bar (Single-Rail Layout) */}
       <BioModeSelector
         currentMode={viewMode}
         setMode={setViewMode}
