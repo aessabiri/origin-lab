@@ -22,6 +22,16 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
   const buretteTitrant = useChemistryStore(state => state.buretteTitrant);
   const setBuretteTitrant = useChemistryStore(state => state.setBuretteTitrant);
   const dripTitrant = useChemistryStore(state => state.dripTitrant);
+  const pourVesselInto = useChemistryStore(state => state.pourVesselInto);
+  const vesselsMap = useChemistryStore(state => state.vessels);
+
+  const pourTargets = useMemo(
+    () =>
+      Object.values(vesselsMap || {}).filter(
+        (v) => v && v.id !== id && v.status !== 'broken' && v.isOpen
+      ),
+    [vesselsMap, id]
+  );
 
   const isSelected = selectedVesselId === id;
 
@@ -290,6 +300,19 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
                     >
                       BOTTLE SAMPLE ⚗️
                     </button>
+                    {pourTargets.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          pourVesselInto(id, pourTargets[0].id, 0.5);
+                        }}
+                        className="px-3 py-1 bg-cyan-600/90 hover:bg-cyan-500 text-white text-[10px] font-mono font-bold rounded-lg shadow-lg border border-cyan-300/40 transition-all active:scale-95"
+                        title={`Pour 50% into ${pourTargets[0].name}`}
+                      >
+                        🫗 Pour → {pourTargets[0].name.split(' ')[0]}
+                      </button>
+                    )}
                     <span className="text-[9px] font-mono text-emerald-200">
                       Yield: {Math.round(totalVolume)} mL
                     </span>

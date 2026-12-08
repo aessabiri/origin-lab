@@ -4,6 +4,7 @@ const ActionToolbar = ({
   onAssemble,
   onDisassemble,
   onRevert,
+  onDecaySelected,
   onRemoveSelected,
   onBreakBonds,
   onAddSingleBond,
@@ -13,12 +14,13 @@ const ActionToolbar = ({
   canAssemble,
   canDisassemble,
   canRevert,
+  canDecay,
   canRemove,
   canBreakBonds,
   canAddBond,
   canAddPeptideBond,
 }) => {
-  const hasActions = canAssemble || canDisassemble || canRevert || canAddBond || canAddPeptideBond || canBreakBonds || canRemove;
+  const hasActions = canAssemble || canDisassemble || canRevert || canDecay || canAddBond || canAddPeptideBond || canBreakBonds || canRemove;
 
   if (!hasActions) {
     return (
@@ -69,6 +71,18 @@ const ActionToolbar = ({
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
           </svg>
           <span>To Quarks</span>
+        </button>
+      )}
+
+      {canDecay && (
+        <button
+          type="button"
+          onClick={onDecaySelected}
+          className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase tracking-wider text-lime-200 rounded-xl bg-lime-950/70 hover:bg-lime-900 border border-lime-500/50 hover:border-lime-300 active:scale-95 transition-all shadow-[0_0_12px_rgba(132,204,22,0.25)]"
+          title="Trigger immediate radioactive decay of selected unstable isotope"
+        >
+          <span>☢️</span>
+          <span>Decay</span>
         </button>
       )}
 

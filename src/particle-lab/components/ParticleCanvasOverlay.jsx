@@ -9,6 +9,7 @@ const ParticleCanvasOverlay = ({
   onAssemble,
   onDisassemble,
   onRevert,
+  onDecaySelected,
   onRemoveSelected,
   onBreakBonds,
   onAddSingleBond,
@@ -20,6 +21,7 @@ const ParticleCanvasOverlay = ({
   onShowInfo,
   
   selectionInfo,
+  canDecay,
   canBreakBonds,
   canAddBond,
   canAddPeptideBond,
@@ -86,6 +88,7 @@ const ParticleCanvasOverlay = ({
           onAssemble={onAssemble}
           onDisassemble={onDisassemble}
           onRevert={onRevert}
+          onDecaySelected={onDecaySelected}
           onRemoveSelected={onRemoveSelected}
           onBreakBonds={onBreakBonds}
           onAddSingleBond={onAddSingleBond}
@@ -95,6 +98,7 @@ const ParticleCanvasOverlay = ({
           canAssemble={selectionInfo.canAssemble}
           canDisassemble={selectionInfo.canDisassemble}
           canRevert={selectionInfo.canRevert}
+          canDecay={canDecay}
           canBreakBonds={canBreakBonds}
           canAddBond={canAddBond}
           canAddPeptideBond={canAddPeptideBond}

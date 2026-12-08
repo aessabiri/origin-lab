@@ -21,7 +21,7 @@ describe('Chemistry Data Integrity', () => {
   });
 
   it('should have valid visual effects', () => {
-    const validVisuals = ['bubble', 'solidify', 'fume', 'steam', 'dissolve', 'condense', 'distill'];
+    const validVisuals = ['bubble', 'solidify', 'fume', 'steam', 'dissolve', 'condense', 'distill', 'white_flare', 'thermite_molten'];
     REACTIONS.forEach((reaction, index) => {
       if (reaction.visual) {
         expect(validVisuals, `Reaction #${index} has invalid visual '${reaction.visual}'`).toContain(reaction.visual);

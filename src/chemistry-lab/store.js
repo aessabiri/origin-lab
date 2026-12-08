@@ -81,6 +81,66 @@ export const useChemistryStore = create(
         });
       },
 
+      pourVesselInto: (sourceId, targetId, fraction = 0.5) => {
+        const state = get();
+        if (!sourceId || !targetId || sourceId === targetId) return false;
+        const src = state.vessels[sourceId];
+        const dst = state.vessels[targetId];
+        if (!src || !dst || src.status === 'broken' || dst.status === 'broken' || !dst.isOpen) {
+          return false;
+        }
+        const entries = Object.entries(src.contents || {}).filter(([, amt]) => amt > 0.001);
+        if (entries.length === 0) return false;
+
+        const clampedFrac = Math.max(0.1, Math.min(1, Number(fraction) || 0.5));
+        const nextSrcContents = { ...src.contents };
+        const nextDstContents = { ...dst.contents };
+        let movedTotal = 0;
+
+        for (const [chemId, amt] of entries) {
+          const transfer = Number((amt * clampedFrac).toFixed(3));
+          if (transfer <= 0) continue;
+          const remaining = Number((amt - transfer).toFixed(3));
+          if (remaining <= 0.001) {
+            delete nextSrcContents[chemId];
+          } else {
+            nextSrcContents[chemId] = remaining;
+          }
+          nextDstContents[chemId] = Number(((nextDstContents[chemId] || 0) + transfer).toFixed(3));
+          movedTotal += transfer;
+        }
+
+        if (movedTotal <= 0) return false;
+
+        const dstPrevVol = Object.values(dst.contents || {}).reduce((a, b) => a + b, 0);
+        const mixedTemp =
+          dstPrevVol + movedTotal > 0
+            ? Math.round((dst.temp * dstPrevVol + src.temp * movedTotal) / (dstPrevVol + movedTotal))
+            : dst.temp;
+
+        try {
+          audioSystem.play(SFX.POUR);
+        } catch {
+          // Headless-safe
+        }
+
+        set((s) => ({
+          vessels: {
+            ...s.vessels,
+            [sourceId]: { ...s.vessels[sourceId], contents: nextSrcContents },
+            [targetId]: {
+              ...s.vessels[targetId],
+              contents: nextDstContents,
+              temp: mixedTemp,
+              activeVisual: 'dissolve',
+            },
+          },
+          selectedVesselId: targetId,
+          message: `🫗 Poured ${Math.round(movedTotal)} mL from ${src.name} → ${dst.name}`,
+        }));
+        return true;
+      },
+
       seedPrimordialFeedstock: () => set((state) => {
         const feedstock = {
           water: 25,

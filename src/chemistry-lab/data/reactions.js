@@ -1,5 +1,15 @@
 import { MOLECULE_RECIPES } from '../../constants/moleculeRecipes.js';
-import { PARTICLE_TYPES, PARTICLE_INFO } from '../../constants/particles.js';
+import { PARTICLE_TYPES, PARTICLE_INFO, PARTICLE_NAMES } from '../../constants/particles.js';
+
+export const REACTION_CATEGORIES = [
+  { id: 'all', label: 'All', icon: '⚗️' },
+  { id: 'acid_base', label: 'Acid-Base & Salts', icon: '🧪' },
+  { id: 'redox_metals', label: 'Metals & Redox', icon: '🔥' },
+  { id: 'catalysis', label: 'Catalysis & Gas', icon: '⚡' },
+  { id: 'organic', label: 'Organic & Fuels', icon: '🌿' },
+  { id: 'biochem', label: 'Prebiotic & Bio', icon: '🧬' },
+  { id: 'materials', label: 'Semiconductors', icon: '💎' },
+];
 
 const MANUAL_REACTIONS = [
   // Vinegar + Baking Soda -> Sodium Acetate + CO2 + Water (CH3COOH + NaHCO3 -> CH3COONa + CO2 + H2O)
@@ -406,8 +416,533 @@ const MANUAL_REACTIONS = [
     inputs: { 'copper': 2, 'sulfuric-acid': 1 },
     conditions: { tempMin: 60 },
     outputs: { 'refined-copper': 2, 'sulfuric-acid': 1 },
+    category: 'materials',
+    name: 'Copper Electro-Refining',
+    discoveryHint: 'Purify raw copper in warm sulfuric acid electrolyte.',
+    eaKjMol: 32,
+    deltaHKjMol: -25,
+    deltaSJmolK: -10,
     visual: 'bubble',
     heat: 25
+  },
+
+  // --- PHASE 14 CANTERA-LITE EXPANSION (Alkali, Alkaline Earth, Metallurgy, Catalysis & 4-Base Biochem) ---
+
+  // Alkali Metals + Water (Li, Na, K)
+  {
+    id: 'lithium_hydrolysis',
+    name: 'Lithium Water Hydrolysis',
+    category: 'redox_metals',
+    discoveryHint: 'Drop metallic lithium into water to release H₂ gas and LiOH.',
+    inputs: { 'lithium': 2, 'water': 2 },
+    conditions: {},
+    outputs: { 'lithium-hydroxide': 2, 'hydrogen': 1 },
+    eaKjMol: 22,
+    deltaHKjMol: -445,
+    deltaSJmolK: 85,
+    visual: 'bubble',
+    heat: 140
+  },
+  {
+    id: 'sodium_hydrolysis',
+    name: 'Sodium Water Exothermic Hydrolysis',
+    category: 'redox_metals',
+    discoveryHint: 'Drop metallic sodium into water for vigorous hydrogen evolution.',
+    inputs: { 'sodium': 2, 'water': 2 },
+    conditions: {},
+    outputs: { 'sodium-hydroxide': 2, 'hydrogen': 1 },
+    eaKjMol: 16,
+    deltaHKjMol: -368,
+    deltaSJmolK: 92,
+    visual: 'bubble',
+    heat: 180
+  },
+  {
+    id: 'potassium_hydrolysis',
+    name: 'Potassium Violet-Flame Hydrolysis',
+    category: 'redox_metals',
+    discoveryHint: 'Drop metallic potassium into water for rapid alkali ignition.',
+    inputs: { 'potassium': 2, 'water': 2 },
+    conditions: {},
+    outputs: { 'potassium-hydroxide': 2, 'hydrogen': 1 },
+    eaKjMol: 12,
+    deltaHKjMol: -392,
+    deltaSJmolK: 98,
+    visual: 'white_flare',
+    heat: 210
+  },
+
+  // Alkaline Earth Metals (Mg, Ca, Ba)
+  {
+    id: 'magnesium_combustion',
+    name: 'Magnesium Ribbon White-Flare',
+    category: 'redox_metals',
+    discoveryHint: 'Ignite magnesium in oxygen above 250°C for blinding actinic light.',
+    inputs: { 'magnesium': 2, 'oxygen': 1 },
+    conditions: { tempMin: 250 },
+    outputs: { 'magnesium-oxide': 2 },
+    eaKjMol: 88,
+    deltaHKjMol: -1203,
+    deltaSJmolK: -217,
+    visual: 'white_flare',
+    heat: 260
+  },
+  {
+    id: 'calcium_oxidation',
+    name: 'Quicklime (CaO) Synthesis',
+    category: 'redox_metals',
+    discoveryHint: 'Oxidize metallic calcium in oxygen at elevated temperature.',
+    inputs: { 'calcium': 2, 'oxygen': 1 },
+    conditions: { tempMin: 200 },
+    outputs: { 'calcium-oxide': 2 },
+    eaKjMol: 76,
+    deltaHKjMol: -1270,
+    deltaSJmolK: -209,
+    visual: 'solidify',
+    heat: 190
+  },
+  {
+    id: 'lime_slaking',
+    name: 'Slaked Lime Hydration',
+    category: 'acid_base',
+    discoveryHint: 'Hydrate quicklime (CaO) with water to form alkaline limewater.',
+    inputs: { 'calcium-oxide': 1, 'water': 1 },
+    conditions: {},
+    outputs: { 'calcium-hydroxide': 1 },
+    eaKjMol: 24,
+    deltaHKjMol: -65.2,
+    deltaSJmolK: -115,
+    visual: 'steam',
+    heat: 65
+  },
+  {
+    id: 'limewater_carbonation',
+    name: 'Limewater CO₂ Precipitation',
+    category: 'acid_base',
+    discoveryHint: 'Bubble CO₂ through calcium hydroxide to precipitate limestone.',
+    inputs: { 'calcium-hydroxide': 1, 'carbon-dioxide': 1 },
+    conditions: {},
+    outputs: { 'calcium-carbonate': 1, 'water': 1 },
+    eaKjMol: 28,
+    deltaHKjMol: -113,
+    deltaSJmolK: -138,
+    visual: 'solidify',
+    heat: 40
+  },
+  {
+    id: 'limestone_calcination',
+    name: 'Limestone Thermal Calcination',
+    category: 'redox_metals',
+    discoveryHint: 'Roast calcium carbonate above 800°C to drive off CO₂.',
+    inputs: { 'calcium-carbonate': 1 },
+    conditions: { tempMin: 800 },
+    outputs: { 'calcium-oxide': 1, 'carbon-dioxide': 1 },
+    eaKjMol: 178,
+    deltaHKjMol: 178.3,
+    deltaSJmolK: 160.5,
+    visual: 'fume',
+    heat: -85
+  },
+  {
+    id: 'barium_chlorination',
+    name: 'Barium Chloride Synthesis',
+    category: 'redox_metals',
+    discoveryHint: 'React barium metal with chlorine gas.',
+    inputs: { 'barium': 1, 'chlorine': 1 },
+    conditions: { tempMin: 120 },
+    outputs: { 'barium-chloride': 1 },
+    eaKjMol: 52,
+    deltaHKjMol: -858.6,
+    deltaSJmolK: -162,
+    visual: 'solidify',
+    heat: 110
+  },
+  {
+    id: 'barium_sulfate_test',
+    name: 'Barium Sulfate Analytical Precipitation',
+    category: 'acid_base',
+    discoveryHint: 'Mix barium chloride with sulfuric acid to precipitate dense white BaSO₄.',
+    inputs: { 'barium-chloride': 1, 'sulfuric-acid': 1 },
+    conditions: {},
+    outputs: { 'barium-sulfate': 1, 'hydrochloric-acid': 2 },
+    eaKjMol: 18,
+    deltaHKjMol: -26,
+    deltaSJmolK: -22,
+    visual: 'solidify',
+    heat: 25
+  },
+
+  // Metallurgy, Transition Metals & Analytical Precipitations (Al, Ti, Cr, Co, Ni, Zn, Ag, Sn, Pb, I, U)
+  {
+    id: 'thermite_reaction',
+    name: 'Aluminothermic Thermite',
+    category: 'redox_metals',
+    discoveryHint: 'Ignite aluminium powder with iron(III) oxide above 600°C.',
+    inputs: { 'aluminium': 2, 'iron-oxide': 1 },
+    conditions: { tempMin: 600 },
+    outputs: { 'aluminium-oxide': 1, 'iron': 2 },
+    eaKjMol: 145,
+    deltaHKjMol: -851.5,
+    deltaSJmolK: -38,
+    visual: 'thermite_molten',
+    heat: 350
+  },
+  {
+    id: 'aluminium_passivation',
+    name: 'Corundum (Al₂O₃) Oxidation',
+    category: 'materials',
+    discoveryHint: 'Oxidize aluminium in oxygen to form ceramic corundum.',
+    inputs: { 'aluminium': 4, 'oxygen': 3 },
+    conditions: { tempMin: 220 },
+    outputs: { 'aluminium-oxide': 2 },
+    eaKjMol: 92,
+    deltaHKjMol: -3351,
+    deltaSJmolK: -626,
+    visual: 'solidify',
+    heat: 220
+  },
+  {
+    id: 'titanium_dioxide_synthesis',
+    name: 'Rutile (TiO₂) Photocatalyst Synthesis',
+    category: 'materials',
+    discoveryHint: 'Oxidize titanium at 350°C to produce white rutile pigment.',
+    inputs: { 'titanium': 1, 'oxygen': 1 },
+    conditions: { tempMin: 350 },
+    outputs: { 'titanium-dioxide': 1 },
+    eaKjMol: 108,
+    deltaHKjMol: -944,
+    deltaSJmolK: -185,
+    visual: 'solidify',
+    heat: 150
+  },
+  {
+    id: 'chromium_oxide_synthesis',
+    name: 'Viridian (Cr₂O₃) Oxidation',
+    category: 'materials',
+    discoveryHint: 'Roast chromium metal in oxygen to form emerald-green Cr₂O₃.',
+    inputs: { 'chromium': 4, 'oxygen': 3 },
+    conditions: { tempMin: 300 },
+    outputs: { 'chromium-oxide': 2 },
+    eaKjMol: 98,
+    deltaHKjMol: -2279,
+    deltaSJmolK: -545,
+    visual: 'solidify',
+    heat: 165
+  },
+  {
+    id: 'cobalt_chloride_synthesis',
+    name: 'Cobalt(II) Chloride Hygrometer Salt',
+    category: 'redox_metals',
+    discoveryHint: 'React cobalt with chlorine gas to synthesize sky-blue CoCl₂.',
+    inputs: { 'cobalt': 1, 'chlorine': 1 },
+    conditions: { tempMin: 140 },
+    outputs: { 'cobalt-chloride': 1 },
+    eaKjMol: 58,
+    deltaHKjMol: -312.5,
+    deltaSJmolK: -144,
+    visual: 'solidify',
+    heat: 75
+  },
+  {
+    id: 'nickel_oxide_synthesis',
+    name: 'Nickel(II) Oxide Ceramic',
+    category: 'materials',
+    discoveryHint: 'Oxidize nickel in oxygen above 280°C.',
+    inputs: { 'nickel': 2, 'oxygen': 1 },
+    conditions: { tempMin: 280 },
+    outputs: { 'nickel-oxide': 2 },
+    eaKjMol: 94,
+    deltaHKjMol: -479.4,
+    deltaSJmolK: -189,
+    visual: 'solidify',
+    heat: 95
+  },
+  {
+    id: 'zinc_acid_displacement',
+    name: 'Zinc-Acid Hydrogen Generator',
+    category: 'acid_base',
+    discoveryHint: 'Dissolve zinc granules in hydrochloric acid to generate H₂.',
+    inputs: { 'zinc': 1, 'hydrochloric-acid': 2 },
+    conditions: {},
+    outputs: { 'zinc-chloride': 1, 'hydrogen': 1 },
+    eaKjMol: 26,
+    deltaHKjMol: -153,
+    deltaSJmolK: 18,
+    visual: 'bubble',
+    heat: 60
+  },
+  {
+    id: 'bronze_smelting',
+    name: 'Bronze Age Metallurgy',
+    category: 'materials',
+    discoveryHint: 'Alloy 3 parts copper with 1 part tin at 450°C.',
+    inputs: { 'copper': 3, 'tin': 1 },
+    conditions: { tempMin: 450 },
+    outputs: { 'bronze': 1 },
+    eaKjMol: 112,
+    deltaHKjMol: -38,
+    deltaSJmolK: -12,
+    visual: 'solidify',
+    heat: 20
+  },
+  {
+    id: 'silver_nitrate_dissolution',
+    name: 'Silver Nitrate Preparation',
+    category: 'redox_metals',
+    discoveryHint: 'React silver metal with warm nitric acid.',
+    inputs: { 'silver': 2, 'nitric-acid': 2 },
+    conditions: { tempMin: 80 },
+    outputs: { 'silver-nitrate': 2, 'hydrogen': 1 },
+    eaKjMol: 48,
+    deltaHKjMol: -42,
+    deltaSJmolK: 28,
+    visual: 'dissolve',
+    heat: 25
+  },
+  {
+    id: 'silver_chloride_precipitate',
+    name: 'Silver Chloride Halide Test',
+    category: 'acid_base',
+    discoveryHint: 'Add NaCl to silver nitrate to precipitate photosensitive white AgCl.',
+    inputs: { 'silver-nitrate': 1, 'sodium-chloride': 1 },
+    conditions: {},
+    outputs: { 'silver-chloride': 1, 'sodium-nitrate': 1 },
+    eaKjMol: 14,
+    deltaHKjMol: -65.5,
+    deltaSJmolK: -31,
+    visual: 'solidify',
+    heat: 30
+  },
+  {
+    id: 'potassium_iodide_synthesis',
+    name: 'Potassium Iodide Halide Synthesis',
+    category: 'redox_metals',
+    discoveryHint: 'Combine potassium metal with iodine.',
+    inputs: { 'potassium': 2, 'iodine': 1 },
+    conditions: { tempMin: 40 },
+    outputs: { 'potassium-iodide': 2 },
+    eaKjMol: 30,
+    deltaHKjMol: -655.8,
+    deltaSJmolK: -128,
+    visual: 'solidify',
+    heat: 120
+  },
+  {
+    id: 'lead_nitrate_preparation',
+    name: 'Lead(II) Nitrate Preparation',
+    category: 'redox_metals',
+    discoveryHint: 'Dissolve lead metal in warm nitric acid.',
+    inputs: { 'lead': 1, 'nitric-acid': 2 },
+    conditions: { tempMin: 75 },
+    outputs: { 'lead-nitrate': 1, 'hydrogen': 1 },
+    eaKjMol: 46,
+    deltaHKjMol: -54,
+    deltaSJmolK: 34,
+    visual: 'dissolve',
+    heat: 30
+  },
+  {
+    id: 'golden_rain_precipitation',
+    name: 'Golden Rain (PbI₂) Crystallization',
+    category: 'acid_base',
+    discoveryHint: 'Mix lead(II) nitrate with 2× potassium iodide for shimmering gold crystals.',
+    inputs: { 'lead-nitrate': 1, 'potassium-iodide': 2 },
+    conditions: {},
+    outputs: { 'lead-iodide': 1, 'potassium-nitrate': 2 },
+    eaKjMol: 16,
+    deltaHKjMol: -48.2,
+    deltaSJmolK: -25,
+    visual: 'solidify',
+    heat: 25
+  },
+  {
+    id: 'uranium_dioxide_fuel',
+    name: 'Nuclear Fuel Ceramic (UO₂)',
+    category: 'materials',
+    discoveryHint: 'Oxidize uranium metal at 320°C to produce reactor-grade UO₂.',
+    inputs: { 'uranium': 1, 'oxygen': 1 },
+    conditions: { tempMin: 320 },
+    outputs: { 'uranium-dioxide': 1 },
+    eaKjMol: 115,
+    deltaHKjMol: -1085,
+    deltaSJmolK: -178,
+    visual: 'solidify',
+    heat: 195
+  },
+
+  // Catalysis, Oxidizers & Atmospheric Chemistry (Pt, Au, O3, H2O2, NH4NO3)
+  {
+    id: 'peroxide_decomposition',
+    name: 'Catalytic Hydrogen Peroxide Decomposition',
+    category: 'catalysis',
+    discoveryHint: 'Decompose H₂O₂ rapidly with an iron-oxide catalyst to release O₂.',
+    inputs: { 'hydrogen-peroxide': 2 },
+    conditions: { tempMin: 25 },
+    outputs: { 'water': 2, 'oxygen': 1 },
+    catalyst: 'iron-oxide',
+    eaKjMol: 75,
+    deltaHKjMol: -196,
+    deltaSJmolK: 125.6,
+    visual: 'bubble',
+    heat: 95
+  },
+  {
+    id: 'ozone_spark_synthesis',
+    name: 'Stratospheric Ozone Arc Synthesis',
+    category: 'catalysis',
+    discoveryHint: 'Fire a high-voltage spark through oxygen gas to synthesize O₃.',
+    inputs: { 'oxygen': 3 },
+    conditions: { requiresSpark: true },
+    outputs: { 'ozone': 2 },
+    eaKjMol: 118,
+    deltaHKjMol: 285.4,
+    deltaSJmolK: -137,
+    visual: 'fume',
+    heat: -45
+  },
+  {
+    id: 'ammonium_nitrate_synthesis',
+    name: 'Ammonium Nitrate Neutralization',
+    category: 'acid_base',
+    discoveryHint: 'Neutralize nitric acid with ammonia gas to form fertilizer salt.',
+    inputs: { 'ammonia': 1, 'nitric-acid': 1 },
+    conditions: {},
+    outputs: { 'ammonium-nitrate': 1 },
+    eaKjMol: 15,
+    deltaHKjMol: -146,
+    deltaSJmolK: -168,
+    visual: 'solidify',
+    heat: 70
+  },
+  {
+    id: 'ammonium_chloride_neutralization',
+    name: 'Sal Ammoniac Neutralization',
+    category: 'acid_base',
+    discoveryHint: 'Neutralize aqueous ammonium hydroxide with hydrochloric acid.',
+    inputs: { 'ammonium-hydroxide': 1, 'hydrochloric-acid': 1 },
+    conditions: {},
+    outputs: { 'ammonium-chloride': 1, 'water': 1 },
+    eaKjMol: 14,
+    deltaHKjMol: -52.2,
+    deltaSJmolK: -18,
+    visual: 'steam',
+    heat: 45
+  },
+  {
+    id: 'gold_methanol_oxidation',
+    name: 'Gold-Catalyzed Methanol Oxidation',
+    category: 'catalysis',
+    discoveryHint: 'Oxidize methanol over a gold nanoparticle catalyst to formaldehyde.',
+    inputs: { 'methanol': 2, 'oxygen': 1 },
+    conditions: { tempMin: 180 },
+    outputs: { 'formaldehyde': 2, 'water': 2 },
+    catalyst: 'gold',
+    eaKjMol: 78,
+    deltaHKjMol: -312,
+    deltaSJmolK: 32,
+    visual: 'fume',
+    heat: 110
+  },
+  {
+    id: 'platinum_catalytic_converter',
+    name: 'Platinum Catalytic Converter (CO → CO₂)',
+    category: 'catalysis',
+    discoveryHint: 'Oxidize toxic carbon monoxide over a platinum catalyst.',
+    inputs: { 'carbon-monoxide': 2, 'oxygen': 1 },
+    conditions: { tempMin: 150 },
+    outputs: { 'carbon-dioxide': 2 },
+    catalyst: 'platinum',
+    eaKjMol: 84,
+    deltaHKjMol: -566,
+    deltaSJmolK: -173,
+    visual: 'fume',
+    heat: 145
+  },
+
+  // 4-Base Nucleotides & Dipeptide Condensation (Biochem)
+  {
+    id: 'nucleotide_g_synthesis',
+    name: 'GMP (Guanosine Monophosphate) Condensation',
+    category: 'biochem',
+    discoveryHint: 'Condense guanine, ribose, and phosphoric acid at 50°C.',
+    inputs: { 'guanine': 1, 'ribose': 1, 'phosphoric-acid': 1 },
+    conditions: { tempMin: 50 },
+    outputs: { 'nucleotide-g': 1, 'water': 2 },
+    eaKjMol: 42,
+    deltaHKjMol: -18,
+    deltaSJmolK: 14,
+    visual: 'solidify',
+    heat: 8
+  },
+  {
+    id: 'nucleotide_c_synthesis',
+    name: 'CMP (Cytidine Monophosphate) Condensation',
+    category: 'biochem',
+    discoveryHint: 'Condense cytosine, ribose, and phosphoric acid at 50°C.',
+    inputs: { 'cytosine': 1, 'ribose': 1, 'phosphoric-acid': 1 },
+    conditions: { tempMin: 50 },
+    outputs: { 'nucleotide-c': 1, 'water': 2 },
+    eaKjMol: 42,
+    deltaHKjMol: -17,
+    deltaSJmolK: 14,
+    visual: 'solidify',
+    heat: 8
+  },
+  {
+    id: 'nucleotide_u_synthesis',
+    name: 'UMP (Uridine Monophosphate) Condensation',
+    category: 'biochem',
+    discoveryHint: 'Condense uracil, ribose, and phosphoric acid for RNA synthesis.',
+    inputs: { 'uracil': 1, 'ribose': 1, 'phosphoric-acid': 1 },
+    conditions: { tempMin: 50 },
+    outputs: { 'nucleotide-u': 1, 'water': 2 },
+    eaKjMol: 42,
+    deltaHKjMol: -16,
+    deltaSJmolK: 14,
+    visual: 'solidify',
+    heat: 8
+  },
+  {
+    id: 'nucleotide_t_synthesis',
+    name: 'dTMP (Thymidine Monophosphate) Condensation',
+    category: 'biochem',
+    discoveryHint: 'Condense thymine, deoxyribose, and phosphoric acid for DNA synthesis.',
+    inputs: { 'thymine': 1, 'deoxyribose': 1, 'phosphoric-acid': 1 },
+    conditions: { tempMin: 55 },
+    outputs: { 'nucleotide-t': 1, 'water': 2 },
+    eaKjMol: 44,
+    deltaHKjMol: -19,
+    deltaSJmolK: 15,
+    visual: 'solidify',
+    heat: 9
+  },
+  {
+    id: 'glycylglycine_condensation',
+    name: 'Glycylglycine Dipeptide Bond',
+    category: 'biochem',
+    discoveryHint: 'Dehydrate 2 glycine molecules at 85°C to forge a peptide bond.',
+    inputs: { 'glycine': 2 },
+    conditions: { tempMin: 85 },
+    outputs: { 'glycylglycine': 1, 'water': 1 },
+    eaKjMol: 64,
+    deltaHKjMol: 14,
+    deltaSJmolK: 22,
+    visual: 'condense',
+    heat: -8
+  },
+  {
+    id: 'glycyl_alanine_condensation',
+    name: 'Glycyl-Alanine Heterodipeptide Bond',
+    category: 'biochem',
+    discoveryHint: 'Condense glycine + alanine at 85°C to forge a heterodipeptide.',
+    inputs: { 'glycine': 1, 'alanine': 1 },
+    conditions: { tempMin: 85 },
+    outputs: { 'glycyl-alanine': 1, 'water': 1 },
+    eaKjMol: 66,
+    deltaHKjMol: 15,
+    deltaSJmolK: 24,
+    visual: 'condense',
+    heat: -8
   }
 ];
 
@@ -487,4 +1022,67 @@ MOLECULE_RECIPES.forEach(recipe => {
   });
 });
 
-export const REACTIONS = [...MANUAL_REACTIONS, ...generatedReactions];
+function formatSpeciesLabel(id) {
+  return PARTICLE_NAMES[id] || id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function buildReactionEquation(inputs, outputs, reversible = false) {
+  const fmt = (obj) =>
+    Object.entries(obj || {})
+      .map(([id, n]) => `${n > 1 ? `${n} ` : ''}${formatSpeciesLabel(id)}`)
+      .join(' + ');
+  return `${fmt(inputs)} ${reversible ? '⇌' : '→'} ${fmt(outputs)}`;
+}
+
+function inferReactionCategory(r) {
+  if (r.category) return r.category;
+  const keys = [...Object.keys(r.inputs || {}), ...Object.keys(r.outputs || {})];
+  if (keys.some((k) => ['ultrapure-silicon', 'n-doped-silicon', 'p-doped-silicon', 'silicon-dioxide', 'steel', 'bronze', 'refined-copper'].includes(k))) {
+    return 'materials';
+  }
+  if (keys.some((k) => ['glycine', 'ribose', 'adenine', 'nucleotide-a', 'rna', 'dna', 'nadh', 'heme', 'arginine', 'glutamic-acid', 'phospholipid', 'lipid', 'glucose', 'glycerol', 'fatty-acid'].includes(k))) {
+    return 'biochem';
+  }
+  if (r.catalyst || r.conditions?.requiresSpark || r.conditions?.requiresVoltage || r.reversible) {
+    return 'catalysis';
+  }
+  if (keys.some((k) => ['vinegar', 'hydrochloric-acid', 'sulfuric-acid', 'nitric-acid', 'sodium-hydroxide', 'baking-soda', 'ammonium-hydroxide', 'carbonic-acid'].includes(k))) {
+    return 'acid_base';
+  }
+  if (keys.some((k) => ['ethanol', 'methanol', 'ethylene', 'polyethylene', 'acetone', 'ethyl-acetate', 'methane', 'formaldehyde'].includes(k))) {
+    return 'organic';
+  }
+  return 'redox_metals';
+}
+
+function normalizeReaction(r, index) {
+  const primaryOut = Object.keys(r.outputs || {})[0] || `rxn_${index}`;
+  const id = r.id || `rxn_${primaryOut.replace(/[^a-z0-9]+/gi, '_')}_${index}`;
+  const name = r.name || `${formatSpeciesLabel(primaryOut)} Synthesis`;
+  const category = inferReactionCategory(r);
+  const equation = r.equation || buildReactionEquation(r.inputs, r.outputs, Boolean(r.reversible));
+  const tempHint = r.conditions?.tempMin ? ` at ≥${r.conditions.tempMin}°C` : '';
+  const pressHint = r.conditions?.pressureMin > 1 ? ` (${r.conditions.pressureMin} atm)` : '';
+  const catHint = r.catalyst ? ` with ${formatSpeciesLabel(r.catalyst)} catalyst` : '';
+  const discoveryHint =
+    r.discoveryHint ||
+    `Combine ${Object.keys(r.inputs || {}).map(formatSpeciesLabel).join(' + ')}${tempHint}${pressHint}${catHint}.`;
+  const heat = Number(r.heat ?? 0);
+  const deltaHKjMol = r.deltaHKjMol !== undefined ? r.deltaHKjMol : Number((-heat * 2.1).toFixed(1));
+  const eaKjMol = r.eaKjMol !== undefined ? r.eaKjMol : Math.max(12, Math.round(22 + (r.conditions?.tempMin || 0) * 0.22));
+  const deltaSJmolK = r.deltaSJmolK !== undefined ? r.deltaSJmolK : -45;
+
+  return {
+    ...r,
+    id,
+    name,
+    category,
+    equation,
+    discoveryHint,
+    eaKjMol,
+    deltaHKjMol,
+    deltaSJmolK,
+  };
+}
+
+export const REACTIONS = [...MANUAL_REACTIONS, ...generatedReactions].map(normalizeReaction);

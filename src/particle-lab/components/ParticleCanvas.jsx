@@ -9,7 +9,7 @@ import ParticleCanvasOverlay from './ParticleCanvasOverlay.jsx';
 import { useParticleActions } from '../hooks/useParticleActions.js';
 import { useSelection } from '../hooks/useSelection.js';
 import { MOLECULE_RECIPES } from '../../constants/moleculeRecipes.js';
-import { useDecay } from '../hooks/useDecay.js';
+import { useDecay, DECAY_CONFIG } from '../hooks/useDecay.js';
 import { useParticleStore } from '../store.js';
 import { findAssemblableMolecules } from '../utils/moleculeDetection.js';
 import { useDiscoveredMatter } from '../../hooks/useDiscoveredMatter.js';
@@ -441,6 +441,54 @@ const ParticleCanvas = ({ onDragStart }) => {
     }, 700);
   }, []);
 
+  const canDecay = useMemo(() => {
+    if (selectedParticleIds.size === 0) return false;
+    return particles.some(
+      (p) =>
+        selectedParticleIds.has(p.id) &&
+        (Boolean(DECAY_CONFIG[p.type]) || p.type === PARTICLE_TYPES.NEUTRON)
+    );
+  }, [particles, selectedParticleIds]);
+
+  const handleDecaySelected = useCallback(() => {
+    const selectedDecayable = particles.filter(
+      (p) =>
+        selectedParticleIds.has(p.id) &&
+        (Boolean(DECAY_CONFIG[p.type]) || p.type === PARTICLE_TYPES.NEUTRON)
+    );
+    if (selectedDecayable.length === 0) return;
+
+    const decayedIds = new Set(selectedDecayable.map((p) => p.id));
+    const spawned = [];
+    const messages = [];
+
+    selectedDecayable.forEach((target) => {
+      const cfg =
+        DECAY_CONFIG[target.type] ||
+        (target.type === PARTICLE_TYPES.NEUTRON ? DECAY_CONFIG[PARTICLE_TYPES.DECAYING_NEUTRON] : null);
+      if (!cfg) return;
+      const products = cfg.products || cfg.channels?.[0]?.products || [];
+      products.forEach((prod, idx) => {
+        for (let i = 0; i < prod.count; i++) {
+          spawned.push({
+            id: `${prod.type}-decay-${Date.now()}-${idx}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+            type: prod.type,
+            x: target.x + (Math.random() - 0.5) * 44,
+            y: target.y + (Math.random() - 0.5) * 44,
+            scale: 1,
+          });
+        }
+      });
+      triggerRadiationBurst(target.x, target.y);
+      messages.push(cfg.msg || cfg.channels?.[0]?.msg || 'Radioactive decay triggered!');
+    });
+
+    setParticles((prev) => [...prev.filter((p) => !decayedIds.has(p.id)), ...spawned]);
+    setBonds((prev) => prev.filter((b) => !decayedIds.has(b.particleA_id) && !decayedIds.has(b.particleB_id)));
+    setSelectedParticleIds(new Set());
+    showMessage(`☢️ ${messages[0]}`);
+  }, [particles, selectedParticleIds, setParticles, setBonds, setSelectedParticleIds, showMessage, triggerRadiationBurst]);
+
   useDecay(triggerRadiationBurst);
 
   return (
@@ -509,6 +557,7 @@ const ParticleCanvas = ({ onDragStart }) => {
         onAssemble={handleAssemble}
         onDisassemble={handleDisassemble}
         onRevert={handleRevertToElementary}
+        onDecaySelected={handleDecaySelected}
         onRemoveSelected={handleRemoveSelected}
         onBreakBonds={handleBreakBonds}
         onAddSingleBond={() => handleAddBond('single')}
@@ -520,6 +569,7 @@ const ParticleCanvas = ({ onDragStart }) => {
         onShowInfo={handleShowInfo}
         
         selectionInfo={selectionInfo}
+        canDecay={canDecay}
         canBreakBonds={canBreakBonds}
         canAddBond={selectedParticleIds.size === 2 && !selectionInfo.isMoleculeAssembly && !canAddPeptideBond}
         canAddPeptideBond={canAddPeptideBond}

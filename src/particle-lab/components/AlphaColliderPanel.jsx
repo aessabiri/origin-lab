@@ -10,12 +10,31 @@ import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 
 export const ALPHA_COLLIDER_CHANNELS = [
   {
+    id: 'pp_chain',
+    name: 'Proton-Proton Chain → ⁴He',
+    equation: '4 ¹H → ⁴He + 2 e⁺ + 2 νₑ',
+    energyMeV: '26.73 MeV',
+    inputs: [{ category: 'elements', type: 'hydrogen', amount: 4 }],
+    outputs: [{ category: 'elements', type: 'helium', amount: 1 }],
+  },
+  {
     id: 'triple_alpha',
     name: 'Triple-Alpha (Hoyle)',
     equation: '3 ⁴He → ¹²C + γ',
     energyMeV: '7.27 MeV',
     inputs: [{ category: 'elements', type: 'helium', amount: 3 }],
     outputs: [{ category: 'elements', type: 'carbon', amount: 1 }],
+  },
+  {
+    id: 'cno_nitrogen',
+    name: 'CNO Cycle → ¹⁴N',
+    equation: '¹²C + 2 ¹H → ¹⁴N + γ',
+    energyMeV: '9.49 MeV',
+    inputs: [
+      { category: 'elements', type: 'carbon', amount: 1 },
+      { category: 'elements', type: 'hydrogen', amount: 2 },
+    ],
+    outputs: [{ category: 'elements', type: 'nitrogen', amount: 1 }],
   },
   {
     id: 'carbon_alpha',
@@ -40,6 +59,17 @@ export const ALPHA_COLLIDER_CHANNELS = [
     ],
   },
   {
+    id: 'sodium_carbon_burn',
+    name: 'Carbon Burning → ²³Na',
+    equation: '2 ¹²C → ²³Na + ¹H',
+    energyMeV: '2.24 MeV',
+    inputs: [{ category: 'elements', type: 'carbon', amount: 2 }],
+    outputs: [
+      { category: 'elements', type: 'sodium', amount: 1 },
+      { category: 'elements', type: 'hydrogen', amount: 1 },
+    ],
+  },
+  {
     id: 'oxygen_neon_mg',
     name: 'Neon/Magnesium Ladder',
     equation: '¹⁶O + 2 ⁴He → ²⁴Mg',
@@ -49,6 +79,17 @@ export const ALPHA_COLLIDER_CHANNELS = [
       { category: 'elements', type: 'helium', amount: 2 },
     ],
     outputs: [{ category: 'elements', type: 'magnesium', amount: 1 }],
+  },
+  {
+    id: 'aluminium_forge',
+    name: 'Shell Burning → ²⁷Al',
+    equation: '²⁴Mg + 3 ¹H → ²⁷Al',
+    energyMeV: '8.27 MeV',
+    inputs: [
+      { category: 'elements', type: 'magnesium', amount: 1 },
+      { category: 'elements', type: 'hydrogen', amount: 3 },
+    ],
+    outputs: [{ category: 'elements', type: 'aluminium', amount: 1 }],
   },
   {
     id: 'silicon_forge',
@@ -107,6 +148,39 @@ export const ALPHA_COLLIDER_CHANNELS = [
       { category: 'elements', type: 'hydrogen', amount: 7 },
     ],
     outputs: [{ category: 'elements', type: 'copper', amount: 1 }],
+  },
+  {
+    id: 'zinc_sprocess',
+    name: 's-Process Capture → ⁶⁴Zn',
+    equation: '⁶³Cu + n → ⁶⁴Zn + e⁻ + ν̄ₑ',
+    energyMeV: 'AGB s-Process',
+    inputs: [
+      { category: 'elements', type: 'copper', amount: 1 },
+      { category: 'elements', type: 'hydrogen', amount: 1 },
+    ],
+    outputs: [{ category: 'elements', type: 'zinc', amount: 1 }],
+  },
+  {
+    id: 'silver_rprocess',
+    name: 'Kilonova r-Process → ¹⁰⁷Ag',
+    equation: '⁵⁶Fe + 12 ⁴He + 3 n → ¹⁰⁷Ag',
+    energyMeV: 'NS Merger r-Process',
+    inputs: [
+      { category: 'elements', type: 'iron', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 12 },
+    ],
+    outputs: [{ category: 'elements', type: 'silver', amount: 1 }],
+  },
+  {
+    id: 'gold_rprocess',
+    name: 'Kilonova r-Process → ¹⁹⁷Au',
+    equation: '¹⁰⁷Ag + 22 ⁴He + 2 n → ¹⁹⁷Au',
+    energyMeV: 'NS Merger r-Process',
+    inputs: [
+      { category: 'elements', type: 'silver', amount: 1 },
+      { category: 'elements', type: 'helium', amount: 22 },
+    ],
+    outputs: [{ category: 'elements', type: 'gold', amount: 1 }],
   },
 ];
 
