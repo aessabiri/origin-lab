@@ -35,6 +35,7 @@ const UniverseSimulationView = () => {
 
   const elements = useInventory((state) => state.elements);
   const compounds = useInventory((state) => state.compounds);
+  const discoveredItems = useInventory((state) => state.discoveredItems);
 
   const foldedProteins = useBioStore((state) => state.foldedProteins) || [];
   const assembledOrganelles = useBioStore((state) => state.assembledOrganelles) || [];
@@ -112,6 +113,7 @@ const UniverseSimulationView = () => {
         cosmicAgeYears,
         elements,
         compounds,
+        discoveredItems,
         foldedProteins,
         assembledOrganelles,
         differentiatedCells,
@@ -129,6 +131,7 @@ const UniverseSimulationView = () => {
       cosmicAgeYears,
       elements,
       compounds,
+      discoveredItems,
       foldedProteins,
       assembledOrganelles,
       differentiatedCells,

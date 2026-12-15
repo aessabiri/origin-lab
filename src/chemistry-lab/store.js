@@ -560,12 +560,14 @@ export const useChemistryStore = create(
       },
 
       transmuteContents: (vesselId, inputCounts, outputCounts) => {
+        const newlySynthesized = [];
         set((state) => {
           const vessel = state.vessels[vesselId];
+          if (!vessel) return state;
           const newContents = { ...vessel.contents };
 
           // Remove inputs
-          for (const [chemId, amount] of Object.entries(inputCounts)) {
+          for (const [chemId, amount] of Object.entries(inputCounts || {})) {
             if (newContents[chemId]) {
               newContents[chemId] = Math.max(0, newContents[chemId] - amount);
               if (newContents[chemId] <= 0.1) delete newContents[chemId]; // Float precision buffer
@@ -573,8 +575,11 @@ export const useChemistryStore = create(
           }
 
           // Add outputs
-          for (const [chemId, amount] of Object.entries(outputCounts)) {
+          for (const [chemId, amount] of Object.entries(outputCounts || {})) {
             newContents[chemId] = (newContents[chemId] || 0) + amount;
+            if (amount > 0 && newContents[chemId] >= 0.5) {
+              newlySynthesized.push(chemId);
+            }
           }
 
           return {
@@ -584,6 +589,15 @@ export const useChemistryStore = create(
              }
           };
         });
+
+        if (newlySynthesized.length > 0) {
+          try {
+            const inv = useInventory.getState();
+            newlySynthesized.forEach((chemId) => inv.markDiscovered(chemId));
+          } catch {
+            // Headless-safe
+          }
+        }
       },
 
       bottleVessel: (vesselId) => {

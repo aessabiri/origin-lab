@@ -21,7 +21,14 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
   );
   const fabricatedOrgans = useAnatomyStore((s) => s.fabricatedOrgans) || {};
   const bioprintedTissues = useAnatomyStore((s) => s.bioprintedTissues) || {};
-  const organCount = Math.min(5, Object.keys({ ...fabricatedOrgans, ...bioprintedTissues }).length);
+  const organKeys = new Set([
+    ...Object.keys(fabricatedOrgans),
+    ...Object.keys(bioprintedTissues),
+  ]);
+  const organCount = Math.min(
+    5,
+    Array.from(organKeys).filter((k) => Boolean(fabricatedOrgans[k] || bioprintedTissues[k])).length
+  );
 
   const stops = [
     {

@@ -100,6 +100,7 @@ export function computeNextStarshipObjective(snapshot = {}) {
     cosmicAgeYears = 380000,
     elements = {},
     compounds = {},
+    discoveredItems = [],
     foldedProteins = [],
     assembledOrganelles = [],
     differentiatedCells = [],
@@ -163,14 +164,11 @@ export function computeNextStarshipObjective(snapshot = {}) {
   }
 
   // Step 3: Wet-Chem Prebiotic Synthesis
-  const bioCompoundCount = [
-    compounds.water,
-    compounds.glycine,
-    compounds.phospholipid,
-    compounds.dna,
-    compounds.heme,
-    compounds.glucose,
-  ].filter((v) => (v || 0) >= 1).length;
+  const discoveredSet = new Set(Array.isArray(discoveredItems) ? discoveredItems : []);
+  const bioPrecursors = ['water', 'glycine', 'phospholipid', 'dna', 'heme', 'glucose'];
+  const bioCompoundCount = bioPrecursors.filter(
+    (id) => (compounds[id] || 0) >= 1 || discoveredSet.has(id)
+  ).length;
   if (bioCompoundCount < 2) {
     return {
       stepIndex: 3,

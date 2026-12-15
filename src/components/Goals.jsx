@@ -46,6 +46,7 @@ const Goals = () => {
   const compiledGenome = useCosmicClockStore((s) => s.compiledGenome);
   const elements = useInventory((s) => s.elements);
   const compounds = useInventory((s) => s.compounds);
+  const discoveredItems = useInventory((s) => s.discoveredItems);
   const foldedProteins = useBioStore((s) => s.foldedProteins) || [];
   const assembledOrganelles = useBioStore((s) => s.assembledOrganelles) || [];
   const differentiatedCells = useBioStore((s) => s.differentiatedCells) || [];
@@ -68,6 +69,7 @@ const Goals = () => {
         cosmicAgeYears,
         elements,
         compounds,
+        discoveredItems,
         foldedProteins,
         assembledOrganelles,
         differentiatedCells,
@@ -85,6 +87,7 @@ const Goals = () => {
       cosmicAgeYears,
       elements,
       compounds,
+      discoveredItems,
       foldedProteins,
       assembledOrganelles,
       differentiatedCells,

@@ -37,7 +37,8 @@ const StarshipDeckMapModal = () => {
   const artifacts = useInventory((s) => s.artifacts);
   const quarks = useInventory((s) => s.quarks);
   const ledgerMode = useInventory((s) => s.ledgerMode);
-  const discoveredCount = useInventory((s) => s.discoveredItems?.length || 0);
+  const discoveredItems = useInventory((s) => s.discoveredItems);
+  const discoveredCount = discoveredItems?.length || 0;
   const completedMilestones = useProgressionStore((s) => s.completedMilestones) || [];
 
   const foldedProteins = useBioStore((s) => s.foldedProteins) || [];
@@ -69,6 +70,7 @@ const StarshipDeckMapModal = () => {
         cosmicAgeYears,
         elements,
         compounds,
+        discoveredItems,
         foldedProteins,
         assembledOrganelles,
         differentiatedCells,
@@ -86,6 +88,7 @@ const StarshipDeckMapModal = () => {
       cosmicAgeYears,
       elements,
       compounds,
+      discoveredItems,
       foldedProteins,
       assembledOrganelles,
       differentiatedCells,

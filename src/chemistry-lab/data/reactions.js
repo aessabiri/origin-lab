@@ -153,12 +153,12 @@ const MANUAL_REACTIONS = [
     visual: 'distill',
     heat: -20
   },
-  // Esterification: Ethanol + Vinegar -> Ethyl Acetate
+  // Esterification: Ethanol + Vinegar -> Ethyl Acetate (Fischer acid-catalyzed)
   {
     inputs: { 'ethanol': 1, 'vinegar': 1 },
     conditions: { tempMin: 60 },
     outputs: { 'ethyl-acetate': 1, 'water': 1 },
-    catalyst: 'lipase',
+    catalyst: 'sulfuric-acid',
     visual: 'distill',
     heat: 5
   },
@@ -194,12 +194,12 @@ const MANUAL_REACTIONS = [
     visual: 'fume',
     heat: 50
   },
-  // Photosynthesis (Simplified): CO2 + Water -> Glucose + Oxygen
+  // Artificial Photosynthesis: CO2 + Water -> Glucose + Oxygen (TiO2 Photocatalysis)
   {
     inputs: { 'carbon-dioxide': 6, 'water': 6 },
     conditions: { tempMin: 100, pressureMin: 20 }, // High energy required
     outputs: { 'glucose': 1, 'oxygen': 6 },
-    catalyst: 'polymerase',
+    catalyst: 'titanium-dioxide',
     visual: 'solidify',
     heat: -50 // Endothermic
   },
@@ -943,6 +943,59 @@ const MANUAL_REACTIONS = [
     deltaSJmolK: 24,
     visual: 'condense',
     heat: -8
+  },
+  // Bosch-Meiser Urea Synthesis: 2 NH3 + CO2 -> CH4N2O + H2O
+  {
+    id: 'urea_bosch_meiser',
+    name: 'Bosch-Meiser Urea Synthesis',
+    inputs: { 'ammonia': 2, 'carbon-dioxide': 1 },
+    conditions: { tempMin: 160, pressureMin: 10 },
+    outputs: { 'urea': 1, 'water': 1 },
+    eaKjMol: 62,
+    deltaHKjMol: -102,
+    deltaSJmolK: -165,
+    visual: 'condense',
+    heat: 28
+  },
+  // Methane Thermal Pyrolysis (Arc Cracking): 2 CH4 -> C2H2 + 3 H2
+  {
+    id: 'methane_pyrolysis_acetylene',
+    name: 'Methane Thermal Pyrolysis (Acetylene)',
+    inputs: { 'methane': 2 },
+    conditions: { tempMin: 400 },
+    outputs: { 'acetylene': 1, 'hydrogen': 3 },
+    eaKjMol: 96,
+    deltaHKjMol: 376,
+    deltaSJmolK: 220,
+    visual: 'fume',
+    heat: -35
+  },
+  // Protometabolic Citric Acid Condensation: 6 CH3COOH + 3 O2 -> 2 C6H8O7 + 4 H2O
+  {
+    id: 'citric_acid_condensation',
+    name: 'Protometabolic Citric Acid Condensation',
+    inputs: { 'acetic-acid': 6, 'oxygen': 3 },
+    conditions: { tempMin: 120, pressureMin: 2 },
+    outputs: { 'citric-acid': 2, 'water': 4 },
+    eaKjMol: 58,
+    deltaHKjMol: -215,
+    deltaSJmolK: -120,
+    visual: 'condense',
+    heat: 42
+  },
+  // Butlerow Formose Hexose Reaction: 6 HCHO -> C6H12O6 (Ca(OH)2 catalyzed)
+  {
+    id: 'formose_hexose_synthesis',
+    name: 'Butlerow Formose Hexose Reaction',
+    inputs: { 'formaldehyde': 6 },
+    conditions: { tempMin: 60 },
+    catalyst: 'calcium-hydroxide',
+    outputs: { 'glucose': 1 },
+    eaKjMol: 48,
+    deltaHKjMol: -185,
+    deltaSJmolK: -210,
+    visual: 'solidify',
+    heat: 18
   }
 ];
 

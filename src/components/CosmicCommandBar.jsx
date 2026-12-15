@@ -65,7 +65,8 @@ const CosmicCommandBar = ({
 
   const elements = useInventory((state) => state.elements);
   const compounds = useInventory((state) => state.compounds);
-  const discoveredCount = useInventory((state) => state.discoveredItems?.length || 0);
+  const discoveredItems = useInventory((state) => state.discoveredItems);
+  const discoveredCount = discoveredItems?.length || 0;
   const isSettingsModalOpen = useStore((s) => s.isSettingsModalOpen);
   const setIsSettingsModalOpen = useStore((s) => s.setIsSettingsModalOpen);
   const completedMilestonesCount = useProgressionStore(
@@ -93,6 +94,7 @@ const CosmicCommandBar = ({
         cosmicAgeYears,
         elements,
         compounds,
+        discoveredItems,
         foldedProteins,
         assembledOrganelles,
         differentiatedCells,
@@ -110,6 +112,7 @@ const CosmicCommandBar = ({
       cosmicAgeYears,
       elements,
       compounds,
+      discoveredItems,
       foldedProteins,
       assembledOrganelles,
       differentiatedCells,
