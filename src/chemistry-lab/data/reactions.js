@@ -970,15 +970,15 @@ const MANUAL_REACTIONS = [
     visual: 'fume',
     heat: -35
   },
-  // Protometabolic Citric Acid Condensation: 6 CH3COOH + 3 O2 -> 2 C6H8O7 + 4 H2O
+  // Oxidative Glucose-to-Citric Acid Fermentation: 2 C6H12O6 + 3 O2 -> 2 C6H8O7 + 4 H2O
   {
     id: 'citric_acid_condensation',
-    name: 'Protometabolic Citric Acid Condensation',
-    inputs: { 'acetic-acid': 6, 'oxygen': 3 },
-    conditions: { tempMin: 120, pressureMin: 2 },
+    name: 'Oxidative Citric Acid Fermentation',
+    inputs: { 'glucose': 2, 'oxygen': 3 },
+    conditions: { tempMin: 80, pressureMin: 1 },
     outputs: { 'citric-acid': 2, 'water': 4 },
-    eaKjMol: 58,
-    deltaHKjMol: -215,
+    eaKjMol: 54,
+    deltaHKjMol: -460,
     deltaSJmolK: -120,
     visual: 'condense',
     heat: 42

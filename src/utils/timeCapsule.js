@@ -11,10 +11,10 @@ import { getRegisteredManifestMap } from '../core/bridge/moduleRegistry';
 export const TIME_CAPSULE_VERSION = '2.0.0-argon';
 
 /**
- * Serializes the entire Origin Lab // Argon simulation state across all 6 stores
+ * Serializes the entire Origin Lab // Carbon simulation state across all 6 stores
  * into a portable JSON snapshot object.
  */
-export function createTimeCapsuleSnapshot(label = 'Origin Lab Argon Snapshot') {
+export function createTimeCapsuleSnapshot(label = 'Origin Lab Carbon Snapshot') {
   const inventoryState = useInventory.getState();
   const cosmicState = useCosmicClockStore.getState();
   const planetaryState = usePlanetaryStore.getState();
@@ -301,7 +301,7 @@ export function downloadTimeCapsuleFile() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `origin-lab-argon-${Date.now()}.origin.json`;
+    link.download = `origin-lab-carbon-${Date.now()}.origin.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

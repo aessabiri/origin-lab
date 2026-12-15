@@ -154,27 +154,35 @@ async function runSmoke() {
     });
     await sendCdp('Page.navigate', { url: APP_URL });
 
-    // Wait for React + lazy StartPage boot
-    await new Promise((r) => setTimeout(r, 1400));
-
-    // Verify Atmospheric Start Page renders cleanly with zero overflow & transitions on Start Simulation
-    const startPageRes = await sendCdp('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const text = document.body?.innerText || '';
-        const startBtn = document.querySelector('[aria-label="Start Simulation"]');
-        const settingsBtn = document.querySelector('[aria-label="Game Settings"]');
-        const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-        if (startBtn) startBtn.click();
-        return {
-          hasTitle: text.includes('ORIGIN LAB'),
-          hasStartBtn: Boolean(startBtn),
-          hasSettingsBtn: Boolean(settingsBtn),
-          overflowPx,
-        };
-      })()`,
-    });
-    const startMetrics = startPageRes?.result?.value || {};
+    // Wait for React + lazy StartPage boot (poll up to 6s to avoid cold-load races)
+    const startBootDeadline = Date.now() + 6000;
+    let startMetrics = {};
+    while (Date.now() < startBootDeadline) {
+      const probeRes = await sendCdp('Runtime.evaluate', {
+        returnByValue: true,
+        expression: `(() => {
+          const text = document.body?.innerText || '';
+          const startBtn = document.querySelector('[aria-label="Start Simulation"]');
+          const settingsBtn = document.querySelector('[aria-label="Game Settings"]');
+          const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+          return {
+            hasTitle: text.includes('ORIGIN LAB'),
+            hasStartBtn: Boolean(startBtn),
+            hasSettingsBtn: Boolean(settingsBtn),
+            overflowPx,
+          };
+        })()`,
+      });
+      startMetrics = probeRes?.result?.value || {};
+      if (startMetrics.hasTitle && startMetrics.hasStartBtn && startMetrics.hasSettingsBtn) {
+        await sendCdp('Runtime.evaluate', {
+          returnByValue: true,
+          expression: `document.querySelector('[aria-label="Start Simulation"]')?.click()`,
+        });
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 200));
+    }
     if (!startMetrics.hasTitle || !startMetrics.hasStartBtn || !startMetrics.hasSettingsBtn) {
       throw new Error(`Start Page did not render expected controls: ${JSON.stringify(startMetrics)}`);
     }
@@ -198,7 +206,7 @@ async function runSmoke() {
       { label: '1280x720-laptop', width: 1280, height: 720, deviceScaleFactor: 1, mobile: false },
       { label: '1024x768-tablet', width: 1024, height: 768, deviceScaleFactor: 1, mobile: false },
     ];
-    const views = ['universe', 'particle', 'chemistry', 'biology', 'anatomy', 'planetary'];
+    const views = ['universe', 'particle', 'chemistry', 'biology', 'anatomy', 'planetary', 'tutorials'];
     const visited = [];
     const overflowViolations = [];
     let maxOverflowPx = 0;

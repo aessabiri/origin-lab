@@ -1,4 +1,4 @@
-# 🌌 Origin Lab — Reclaiming Deep Science Through From-Scratch 3D Simulation
+# 🌌 Origin Lab (`v1.0 Carbon`) — Reclaiming Deep Science Through From-Scratch 3D Simulation
 
 > **The Antidote to AI Cognitive Debt:** In an era of instant AI answers, learners get polished outputs without ever building the mental models required to recreate or debug the underlying systems. **Origin Lab** is an open-core, multi-scale 3D scientific game and **modular simulation hub** where knowledge is earned by building reality from first principles—from quarks and Arrhenius chemistry to 3D protein folding, a 206-bone human rig, planetary evolution, and community-engineered disciplines.
 
@@ -22,22 +22,26 @@ flowchart LR
 * **6 Custom GLSL Cosmic Epochs:** `BIG_BANG` (Meta-Void & Mandelbulb Nexus with GPU-safe 36k relativistic detonation) → `PLASMA` (QCD filaments & 12 Hadron confinement bubbles) → `STELLAR_DAWN` (JWST Pop III hypergiants & Herbig-Haro jets) → `GALAXY_FORMATION` (AGN SMBH + Web Worker 4-arm spiral) → `SOLAR_SYSTEM` (Supernova nucleosynthesis) → `EARTH`.
 
 ### ⚛️ 2. Particle Lab (`src/particle-lab/`)
-* HTML5 Canvas subatomic physics with Coulomb forces, strong nuclear binding, and decay cascades.
-* Fuse Quarks $\to$ Nucleons $\to$ Complete 118-element Periodic Table and foundational organic monomers.
+* HTML5 Canvas subatomic physics with Coulomb forces, strong nuclear binding, interactive `☢️ Decay` cascades, 3D Aufbau/Madelung Quantum Orbitals (`QuantumAtom3D`), and a **16-Channel Alpha-Ladder, s-Process & Kilonova r-Process Collider** (`pp_chain` → `gold_rprocess`).
+* Fuse Quarks $\to$ Nucleons $\to$ Complete 118-element Periodic Table and foundational organic monomers, syncing automatically across all laboratories via the **306-Item Universal Codex**.
 
 ### ⚗️ 3. Chemistry Lab (`src/chemistry-lab/`)
-* Tick-based Arrhenius kinetics ($\Delta H$, $\Delta G$, dynamic pH titrations) and modular glassware (Autoclaves, Condensers, Distillation Columns, Miller-Urey Spark Chamber).
-* Synthesize prebiotic compounds (Strecker glycine, Formose sugars, phospholipids) and refine industrial feedstocks (Silicon, Copper) for community engineering modules.
+* Tick-based Arrhenius kinetics ($\Delta H^\circ$, $\Delta G$, $E_a$, Clausius-Clapeyron vacuum boiling, Henderson-Hasselbalch pH titration) across **125 Lavoisier-balanced Cantera-Lite reactions (`Δ = 0`)** activating `32+` Periodic Table elements.
+* Raw Three.js 3D PBR borosilicate glassware, NIST SRD 69 FTIR (`4000–500 cm⁻¹`) spectrometer, PubChem 3D MMFF94s conformer dock, vessel-to-vessel pouring, and strict-mode prebiotic synthesis from Collider elements.
 
 ### 🧫 4. Biology Lab & 5-Stop Bio-Assembly (`src/biology-lab/`)
 * **5-Stop Unified Organogenesis:** Proteins & B-DNA (`InstancedMesh`) → Cryo-EM Organelles (RCSB PDB) → Living Cell → Tissue & ECM → Human Organs, rendered with GLSL molecular impostors.
 * **64-Codon Genetic Studio & AlphaFold DB 3D Folding:** $5' \to 3'$ transcription $\to$ translation $\to$ real-time WebGL secondary ribbons, Ramachandran $(\phi,\psi)$ fold purity, and $\Delta G$ telemetry.
 
 ### 🦴 5. 206-Bone Anatomy Lab (`src/anatomy-lab/`)
-* Granular assembly of all **206 human bones** (80 Axial, 126 Appendicular) with clinical LUMC CT osteology, Bio → Anatomy organ drag-and-snap, 4 clinical layers, closed-chain posture kinematics, and LUCA Genomic Seed compilation.
+* Granular assembly of all **206 human bones** (80 Axial, 126 Appendicular) with clinical LUMC CT osteology, NIH HuBMAP Clinical 3D Organ Suite (`CC-BY 4.0`, `0` `CC-BY-NC` binary nodes on disk), Bio → Anatomy organ drag-and-snap, Hill $O_2$ & Frank-Starling physiology stress presets, and LUCA Genomic Seed compilation.
 
 ### 🌍 6. Planetary Evolution & Human Awakening (`src/components/PlanetaryView.jsx`)
-* Inoculate primordial oceans with your engineered LUCA seed, navigate mass extinctions and the Cambrian Morphogenesis Lab, and awaken `DEMIURGE-SAPIENS-001` to permanently unlock Sovereign Science Sandbox mode.
+* Inoculate primordial oceans with your engineered LUCA seed, click the 3D planet globe to seed biomes or trigger bolide strikes, navigate Great Oxidation (`≥ 12% O₂`) & Snowball hysteresis, and awaken `DEMIURGE-SAPIENS-001` to permanently unlock Sovereign Science Sandbox mode.
+
+### 📖 Unified Cross-Lab Codex, 6-Deck Universal Academy & Game Settings
+* **3-Tab Universal Codex (`LabNotebook.jsx`, `Spectroscope3D.jsx`, `lineageTree.js`):** 306 unique items with 3-tier physical spectroscopy (Standard Model quantum numbers & quark/gluon flux tubes, Bohr/Aufbau shells + NIST ASD `380–750 nm`, PubChem/CPK 3D + molar mass + NIST FTIR + procedural organelles) and bidirectional `Used To Forge →` lineage pathways.
+* **6-Deck Universal Academy (`Tutorials.jsx`), Always-Visible `GameSettingsModal` & Zero-VRAM `StartPage`:** Full interactive field manuals across all 6 Starship Decks with 1-click lab launch and reaction pinning.
 
 ---
 
@@ -56,10 +60,10 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 
 ## 🛠️ Tech Stack & Engineering Discipline
 
-* **Core:** React 18 + Vite + Tailwind CSS + Zustand (Swiss-OLED dark HUD).
-* **3D & Shaders:** **Raw Three.js only** + custom GLSL shaders + Web Workers (`GalaxyWorker.ts`) + Draco-compressed cryo-EM/medical GLBs (`vendor-three` slimmed to ~`139 kB` gzip).
-* **Automated Verification:** Vitest (`49` test suites, `253` unit, integration & architecture/performance tests, `100%` green) + `< 220 kB` entry-chunk budget & multi-viewport (`1280×720` + `1024×768`) 6-lab Headless Chromium WebGL smoke gates in GitHub Actions CI (`.github/workflows/ci.yml`).
-* **Open Science & IP Hygiene:** Verified attributions for EMBL-EBI AlphaFold DB (`CC-BY-4.0`), RCSB PDB (`CC0 1.0`), LUMC AnatomyTOOL, BodyParts3D, and Z-Anatomy (`CC-BY-SA 4.0`) in [`CREDITS.md`](CREDITS.md) and the in-app Credits modal.
+* **Core:** React 18 + Vite + Tailwind CSS + Zustand + Strict TypeScript (`tsc --noEmit` `0` errors) + OLED Zen HUD.
+* **3D & Shaders:** **Raw Three.js only** + custom GLSL/WGSL compute shaders + Web Workers (`GalaxyWorker.ts`, isolated SDK `workerSandbox.ts`) + Draco-compressed clinical GLBs.
+* **Automated Verification:** Vitest (`56` test suites, `288` tests, `100%` green) + `tsc --noEmit` + Binary GLB IP Cleanroom gate (`0` `CC-BY-NC` nodes) + Lavoisier Stoichiometry gate (`125/125` `Δ = 0`) + `< 220 kB` entry-chunk budget & multi-viewport (`1280×720` + `1024×768`) Headless Chromium WebGL smoke gates in GitHub Actions CI (`.github/workflows/ci.yml`).
+* **Open Science & IP Hygiene:** Verified commercial-clean attributions for NIH HuBMAP (`CC-BY 4.0`), EMBL-EBI AlphaFold DB (`CC-BY 4.0`), PubChem & RCSB PDB (`CC0 1.0`), NIST ASD & SRD 69, NASA OSIRIS-REx, LUMC AnatomyTOOL, BodyParts3D, and Z-Anatomy (`CC-BY-SA 4.0`) in [`CREDITS.md`](CREDITS.md) and the in-app Credits modal.
 
 ---
 
@@ -67,15 +71,13 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 
 | Document | Focus |
 | :--- | :--- |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | Current branch state, verified baseline, guardrails & quick developer/agent handoff |
-| [docs/SCIENTIFIC_AND_PROJECT_AUDIT.md](docs/SCIENTIFIC_AND_PROJECT_AUDIT.md) | Full 7-scale scientific accuracy, architecture & UX audit (all P0–P4 items resolved) |
-| [docs/COMMUNITY_HUB_ARCHITECTURE.md](docs/COMMUNITY_HUB_ARCHITECTURE.md) | Modular hub vision, `OriginModuleManifest`, `ModuleBridgeProps` SDK & guardrails |
+| [start.md](start.md) | Live `carbon` mainline state, engineering invariants & session boot protocol |
+| [CHANGELOG.md](CHANGELOG.md) | Permanent 15-month reverse-chronological engineering chronicle (`Phases 1–16`) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Complete Phases 1–16 milestone tracker & Post-1.0 backlog |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | Architectural invariants & quick developer handoff |
+| [docs/COMMUNITY_HUB_ARCHITECTURE.md](docs/COMMUNITY_HUB_ARCHITECTURE.md) | Modular hub vision, `OriginModuleManifest`, `ModuleBridgeProps` SDK & Worker Sandbox |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | 5-step contributor & Community Module Builder guide |
-| [CREDITS.md](CREDITS.md) | Scientific datasets, 3D anatomy attributions & open-source license audit |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Phases 1–8 engineering, Cockpit, Modular Hub & DevOps roadmap |
-| [docs/STARSHIP_3D_COCKPIT_PLAN.md](docs/STARSHIP_3D_COCKPIT_PLAN.md) | 3D Starship Cockpit spec & 6-epoch GLSL overhaul |
-| [docs/CODE_QUALITY.md](docs/CODE_QUALITY.md) | VRAM disposal, fill-rate guards, Raw Three.js invariant & build budgets |
-| [docs/README.md](docs/README.md) | Full documentation index (including lab guides & `docs/archive/`) |
+| [CREDITS.md](CREDITS.md) | Scientific datasets, 3D anatomy attributions & binary GLB license audit |
 
 ---
 

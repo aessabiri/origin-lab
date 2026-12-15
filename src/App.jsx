@@ -31,7 +31,7 @@ const LabLoadingFallback = () => (
     </div>
     <div className="flex flex-col items-center gap-1 text-center">
       <span className="text-xs uppercase tracking-[0.25em] text-cyan-300 font-bold">
-        Initializing Argon Simulation Matrix
+        Initializing Carbon Simulation Matrix
       </span>
       <span className="text-[10px] text-slate-500">Compiling 3D Quantum & Biomechanical Subsystems...</span>
     </div>
