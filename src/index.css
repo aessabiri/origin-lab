@@ -259,3 +259,54 @@ body {
 .btn-tactile:active {
   transform: scale(0.96);
 }
+
+/* Phase 18: Unified Starship OLED Zen Design System Tokens */
+:root {
+  --ol-bg-void: #040811;
+  --ol-bg-surface: #080f1d;
+  --ol-bg-elevated: #0d1629;
+  --ol-border-hairline: rgba(255, 255, 255, 0.08);
+  --ol-border-active: rgba(34, 211, 238, 0.45);
+  --ol-accent-cyan: #22d3ee;
+  --ol-accent-emerald: #10b981;
+  --ol-accent-amber: #f59e0b;
+  --ol-accent-rose: #f43f5e;
+}
+
+.ol-surface {
+  background-color: var(--ol-bg-surface);
+  border: 1px solid var(--ol-border-hairline);
+}
+
+.ol-tactile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--ol-border-hairline);
+  background-color: var(--ol-bg-surface);
+  color: #cbd5e1;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.ol-tactile-btn:hover:not(:disabled) {
+  background-color: var(--ol-bg-elevated);
+  border-color: var(--ol-border-active);
+  color: #f8fafc;
+}
+
+.ol-tactile-btn:focus-visible {
+  outline: 2px solid var(--ol-accent-cyan);
+  outline-offset: 2px;
+}
+
+.ol-tactile-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ol-tactile-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

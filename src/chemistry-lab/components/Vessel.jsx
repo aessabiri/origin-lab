@@ -386,14 +386,21 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
             </div>
           )}
 
-          {/* Bottom Hardware Controls Console */}
-          <VesselControls 
-            id={id}
-            hasTempControl={hasTempControl}
-            hasPressureControl={hasPressureControl}
-            vessel={vessel}
-            currentStats={currentStats}
-          />
+          {/* Bottom Hardware Controls Console (Full controls on selected or single vessel; compact summary on unselected multi-vessel benches) */}
+          {isSelected || Object.keys(vesselsMap || {}).length <= 1 ? (
+            <VesselControls 
+              id={id}
+              hasTempControl={hasTempControl}
+              hasPressureControl={hasPressureControl}
+              vessel={vessel}
+              currentStats={currentStats}
+            />
+          ) : (
+            <div className="w-full px-3 py-2 rounded-xl bg-[#040811] border border-white/[0.08] flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+              <span>{Math.round(vessel.temp ?? 20)}°C · {(vessel.pressure ?? 1).toFixed(1)} atm</span>
+              <span className="text-cyan-300 font-bold">Click to control →</span>
+            </div>
+          )}
         </div>
 
       </div>

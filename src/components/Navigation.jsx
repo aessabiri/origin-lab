@@ -11,52 +11,43 @@ import {
   GraduationCap,
   Unlock,
   Lock,
-  RotateCcw,
-  Rocket,
   Scale
 } from 'lucide-react';
 import { useStore } from '../store';
 import { usePlanetaryStore } from '../store/planetaryStore';
 import { useAnatomyStore } from '../anatomy-lab/store';
 import { STARSHIP_DECKS } from '../constants/starshipDecks';
-import { resetAllOriginStores } from '../utils/storeReset.js';
 
 const DECK_ICONS = {
   universe: {
     Icon: Sparkles,
-    gradient: 'from-purple-500/25 to-fuchsia-600/10',
-    borderActive: 'border-purple-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(192,132,252,0.35)]',
+    activeSurface: 'bg-cyan-500/15',
+    borderActive: 'border-cyan-400/60',
   },
   particle: {
     Icon: Atom,
-    gradient: 'from-cyan-500/25 to-sky-600/10',
-    borderActive: 'border-cyan-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(56,189,248,0.35)]',
+    activeSurface: 'bg-sky-500/15',
+    borderActive: 'border-sky-400/60',
   },
   chemistry: {
     Icon: FlaskConical,
-    gradient: 'from-emerald-500/25 to-teal-600/10',
-    borderActive: 'border-emerald-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(52,211,153,0.35)]',
+    activeSurface: 'bg-emerald-500/15',
+    borderActive: 'border-emerald-400/60',
   },
   biology: {
     Icon: Dna,
-    gradient: 'from-teal-500/25 to-emerald-600/10',
-    borderActive: 'border-teal-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(45,212,191,0.35)]',
+    activeSurface: 'bg-teal-500/15',
+    borderActive: 'border-teal-400/60',
   },
   anatomy: {
     Icon: Bone,
-    gradient: 'from-rose-500/25 to-pink-600/10',
-    borderActive: 'border-rose-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(244,63,94,0.35)]',
+    activeSurface: 'bg-rose-500/15',
+    borderActive: 'border-rose-400/60',
   },
   planetary: {
     Icon: Globe2,
-    gradient: 'from-blue-500/25 to-indigo-600/10',
-    borderActive: 'border-blue-400',
-    shadowGlow: 'shadow-[0_0_18px_rgba(96,165,250,0.35)]',
+    activeSurface: 'bg-sky-500/15',
+    borderActive: 'border-sky-400/60',
   },
 };
 
@@ -123,18 +114,6 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleNav]);
 
-  const handleReset = () => {
-    if (
-      window.confirm(
-        'WARNING: This will collapse the universe back into a singularity. All progress will be lost. Are you sure?'
-      )
-    ) {
-      resetAllOriginStores();
-      setIntroComplete(true);
-      handleSelectView('particle');
-    }
-  };
-
   const isNavOpen = !isNavCollapsed || isHoverPeek;
 
   if (isHidden) {
@@ -189,10 +168,10 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
                 key={item.id}
                 onClick={() => handleSelectView(item.id)}
                 title={`${item.label} — ${item.desc} (Alt+${Number(item.stage)})`}
-                className={`relative w-14 xl:w-16 py-2 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 group shrink-0 border cursor-pointer ${
+                className={`relative w-14 xl:w-16 py-2 rounded-xl flex flex-col items-center justify-center transition-colors duration-150 group shrink-0 border cursor-pointer ${
                   isActive
-                    ? `bg-gradient-to-b ${item.gradient} ${item.borderActive} ${item.shadowGlow}`
-                    : 'bg-[#090e1a]/70 hover:bg-[#111a2e] border-white/[0.06] hover:border-cyan-500/35 text-slate-400 hover:text-white'
+                    ? `${item.activeSurface} ${item.borderActive}`
+                    : 'bg-[#080f1d] hover:bg-[#0d1629] border-white/[0.08] hover:border-cyan-500/35 text-slate-400 hover:text-white'
                 }`}
               >
                 {isActive && (
@@ -279,14 +258,6 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
             title="Scientific Credits & Open-Source Licenses"
           >
             <Scale className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            onClick={handleReset}
-            className="w-12 h-8 rounded-xl flex items-center justify-center text-rose-500/60 hover:text-rose-400 bg-white/5 hover:bg-rose-950/40 border border-transparent hover:border-rose-500/30 transition-all group cursor-pointer"
-            title="Collapse Singularity (Reset Everything)"
-          >
-            <RotateCcw className="w-3.5 h-3.5 group-hover:-rotate-90 transition-transform duration-300" />
           </button>
         </div>
       </aside>

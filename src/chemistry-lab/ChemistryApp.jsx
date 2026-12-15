@@ -109,58 +109,56 @@ const ChemistryApp = () => {
           aria-label="Chemistry Bench Controls"
           className="h-11 shrink-0 w-full bg-[#060c18]/95 border-b border-white/[0.08] px-3 flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar z-20"
         >
-          {/* Left: Bench Identity & Quick Dose */}
+          {/* Left: Bench Identity & Compact Quick Dose Select */}
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs font-mono font-black uppercase tracking-wider text-emerald-300 hidden xl:inline">
               ⚗️ Bench ({activeVesselsCount})
             </span>
-            <div className="flex items-center gap-1 bg-[#091224] border border-slate-800 rounded-lg px-2 py-0.5 text-[10px] font-mono">
-              <span className="text-slate-400 font-bold uppercase mr-0.5">Dose:</span>
-              {[
-                { val: 10, label: '10mL' },
-                { val: 25, label: '25mL' },
-                { val: 50, label: '50mL' },
-                { val: 'stoich', label: '⚖️ Stoich' },
-                { val: 'custom', label: 'Custom…' },
-              ].map((opt) => (
-                <button
-                  key={String(opt.val)}
-                  type="button"
-                  onClick={() => setQuickDoseMode(opt.val)}
-                  className={`px-1.5 py-0.5 rounded font-bold transition-all cursor-pointer ${
-                    quickDoseMode === opt.val
-                      ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-200'
-                      : 'text-slate-400 hover:text-white border border-transparent'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <label className="flex items-center gap-1.5 bg-[#080f1d] border border-white/[0.08] rounded-lg px-2 py-0.5 text-[10px] font-mono">
+              <span className="text-slate-400 font-bold uppercase">Dose</span>
+              <select
+                aria-label="Quick Dose"
+                value={String(quickDoseMode)}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setQuickDoseMode(raw === 'stoich' || raw === 'custom' ? raw : Number(raw));
+                }}
+                className="bg-transparent text-emerald-200 font-bold focus:outline-none cursor-pointer"
+              >
+                <option value="10" className="bg-[#080f1d] text-slate-200">10 mL</option>
+                <option value="25" className="bg-[#080f1d] text-slate-200">25 mL</option>
+                <option value="50" className="bg-[#080f1d] text-slate-200">50 mL</option>
+                <option value="stoich" className="bg-[#080f1d] text-emerald-300">⚖️ Stoichiometric</option>
+                <option value="custom" className="bg-[#080f1d] text-slate-200">Custom…</option>
+              </select>
+            </label>
           </div>
 
-          {/* Center: Compact Simulation Speed Controls (Absorbs floating TimeControls) */}
-          <div className="flex items-center gap-0.5 bg-[#091224] border border-slate-800 rounded-lg p-0.5 text-[10px] font-mono shrink-0">
-            {[
-              { val: 0, label: '⏸' },
-              { val: 1, label: '1x' },
-              { val: 2, label: '2x' },
-              { val: 5, label: '5x' },
-            ].map((spd) => (
-              <button
-                key={spd.val}
-                type="button"
-                onClick={() => setTimeSpeed(spd.val)}
-                title={spd.val === 0 ? 'Pause Kinetics' : `Run Kinetics at ${spd.val}x`}
-                className={`px-2 py-0.5 rounded font-bold transition-all cursor-pointer ${
-                  timeSpeed === spd.val
-                    ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50'
-                    : 'text-slate-400 hover:text-white border border-transparent'
-                }`}
-              >
-                {spd.label}
-              </button>
-            ))}
+          {/* Center: Compact Pause/Resume + Kinetics Speed Select */}
+          <div className="flex items-center gap-1 bg-[#080f1d] border border-white/[0.08] rounded-lg px-1.5 py-0.5 text-[10px] font-mono shrink-0">
+            <button
+              type="button"
+              onClick={() => setTimeSpeed(timeSpeed === 0 ? 1 : 0)}
+              aria-label={timeSpeed === 0 ? 'Resume Kinetics' : 'Pause Kinetics'}
+              title={timeSpeed === 0 ? 'Resume Kinetics' : 'Pause Kinetics'}
+              className={`px-1.5 py-0.5 rounded font-bold transition-colors cursor-pointer ${
+                timeSpeed === 0
+                  ? 'bg-amber-500/20 text-amber-200'
+                  : 'text-emerald-300 hover:text-white'
+              }`}
+            >
+              {timeSpeed === 0 ? '▶' : '⏸'}
+            </button>
+            <select
+              aria-label="Kinetics Speed"
+              value={String(timeSpeed === 0 ? 1 : timeSpeed)}
+              onChange={(e) => setTimeSpeed(Number(e.target.value))}
+              className="bg-transparent text-slate-200 font-bold focus:outline-none cursor-pointer"
+            >
+              <option value="1" className="bg-[#080f1d] text-slate-200">1x Speed</option>
+              <option value="2" className="bg-[#080f1d] text-slate-200">2x Speed</option>
+              <option value="5" className="bg-[#080f1d] text-emerald-300">5x Speed</option>
+            </select>
           </div>
 
           {/* Right: 3D PBR, Fume Hood, and 3D & Spectra Dock */}

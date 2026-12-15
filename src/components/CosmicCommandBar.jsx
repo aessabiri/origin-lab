@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   Play,
   Pause,
@@ -23,6 +23,8 @@ import { useStore } from '../store';
 import { useBioStore } from '../biology-lab/store';
 import { useAnatomyStore } from '../anatomy-lab/store';
 import { usePlanetaryStore } from '../store/planetaryStore';
+import { useAstrogationStore } from '../store/astrogationStore';
+import { MAIN_ROUTE_SECTORS } from '../constants/galaxySectors';
 import { useShallow } from 'zustand/react/shallow';
 import { computeNextStarshipObjective } from '../constants/starshipDecks';
 import { cosmicAudio } from '../utils/cosmicAudioBus';
@@ -69,6 +71,15 @@ const CosmicCommandBar = ({
   const discoveredCount = discoveredItems?.length || 0;
   const isSettingsModalOpen = useStore((s) => s.isSettingsModalOpen);
   const setIsSettingsModalOpen = useStore((s) => s.setIsSettingsModalOpen);
+  const unlockedSectorIds = useAstrogationStore((s) => s.unlockedSectorIds);
+  const isGalaxyMapOpen = useAstrogationStore((s) => s.isGalaxyMapOpen);
+  const setIsGalaxyMapOpen = useAstrogationStore((s) => s.setIsGalaxyMapOpen);
+  const syncMilestoneProgress = useAstrogationStore((s) => s.syncMilestoneProgress);
+  const hasSyncedAstroRef = useRef(false);
+  const unlockedMainSectorCount = useMemo(() => {
+    const set = new Set(unlockedSectorIds || []);
+    return MAIN_ROUTE_SECTORS.filter((s) => set.has(s.id)).length;
+  }, [unlockedSectorIds]);
   const completedMilestonesCount = useProgressionStore(
     (state) => state.completedMilestones?.length || 0
   );
@@ -137,6 +148,17 @@ const CosmicCommandBar = ({
     return () => clearInterval(interval);
   }, [timeScale, tickCosmicClock]);
 
+  // Progressive galaxy sector unlocks whenever a campaign milestone advances on any deck
+  useEffect(() => {
+    const silent = !hasSyncedAstroRef.current;
+    hasSyncedAstroRef.current = true;
+    syncMilestoneProgress(
+      nextObjective.stepIndex,
+      { simulationMode, campaignCompleted },
+      { silent }
+    );
+  }, [nextObjective.stepIndex, simulationMode, campaignCompleted, syncMilestoneProgress]);
+
   const epoch = resolveCosmicEpoch(cosmicAgeYears);
 
   const ledgerPills = [
@@ -164,10 +186,10 @@ const CosmicCommandBar = ({
         <button
           type="button"
           onClick={() => onViewChange && onViewChange('universe')}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-500/20 to-cyan-500/20 hover:from-purple-500/35 hover:to-cyan-500/35 border border-cyan-400/50 cursor-pointer group shrink-0 transition-all shadow-[0_0_14px_rgba(34,211,238,0.2)]"
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#080f1d] hover:bg-cyan-500/15 border border-cyan-400/45 cursor-pointer group shrink-0 transition-colors"
           title="Jump to 3D Starship Cockpit View"
         >
-          <span className="text-sm leading-none group-hover:scale-110 transition-transform">🛸</span>
+          <span className="text-sm leading-none group-hover:scale-105 transition-transform">🛸</span>
           <span className="font-display text-[10px] font-bold tracking-[0.14em] text-cyan-200 group-hover:text-white uppercase">
             COCKPIT
           </span>
@@ -175,11 +197,29 @@ const CosmicCommandBar = ({
 
         <button
           type="button"
+          aria-label="Open Galaxy Map"
+          onClick={() => setIsGalaxyMapOpen(!isGalaxyMapOpen)}
+          className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors ${
+            isGalaxyMapOpen
+              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
+              : 'bg-[#080f1d] hover:bg-cyan-500/15 border-cyan-400/35 text-cyan-200'
+          }`}
+          title="Open Progressive Galaxy Astrogation Map (M)"
+        >
+          <span className="text-xs leading-none">🗺️</span>
+          <span className="hidden md:inline">Galaxy</span>
+          <span className="px-1 rounded bg-cyan-500/15 text-cyan-300 text-[9px]">
+            S{unlockedMainSectorCount}/10
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setIsDeckMapOpen(true)}
-          className="flex items-center justify-center p-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 cursor-pointer group shrink-0 transition-all"
+          className="flex items-center justify-center p-1.5 rounded-lg bg-[#080f1d] hover:bg-cyan-500/15 border border-white/[0.1] hover:border-cyan-400/40 cursor-pointer group shrink-0 transition-colors"
           title="Starship Schematic"
         >
-          <Rocket className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
+          <Rocket className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-105 transition-transform" />
         </button>
 
         {/* Epoch & Cosmic Age Readout */}
