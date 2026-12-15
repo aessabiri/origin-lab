@@ -79,6 +79,7 @@ const AnatomyWorkbench = () => {
   const [activeSubgroup, setActiveSubgroup] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
+  const [showAdvancedPhysiology, setShowAdvancedPhysiology] = useState(false);
 
   const systemicHomeostasis = useMemo(
     () =>
@@ -568,68 +569,87 @@ const AnatomyWorkbench = () => {
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-2 border-t border-slate-800">
-              <div className="flex items-center justify-between text-[9px] font-bold uppercase text-amber-300">
-                <span>🪐 Gravity Skeletal Load</span>
-                <span>{testGravityG.toFixed(2)}G / {gravityStress.skeletalLoadCapacityG.toFixed(2)}G</span>
-              </div>
-              <div className="grid grid-cols-4 gap-1">
-                {GRAVITY_PRESETS.map((preset) => {
-                  const active = Math.abs(testGravityG - preset.gravityG) < 0.05;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => setTestGravityG(preset.gravityG)}
-                      title={preset.note}
-                      className={`py-1.5 px-1 rounded-lg text-[8.5px] font-bold border cursor-pointer ${
-                        active
-                          ? preset.gravityG > gravityStress.skeletalLoadCapacityG
-                            ? 'bg-rose-500/30 border-rose-400 text-rose-200'
-                            : 'bg-amber-500/25 border-amber-400 text-amber-200'
-                          : 'bg-[#090f1e] border-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-1.5 pt-2 border-t border-slate-800">
-              <div className="flex items-center justify-between text-[9px] text-slate-400">
-                <span>🏥 Clinical Pathophysiology:</span>
+            {/* Progressive Disclosure: Gravity Load & Clinical Pathophysiology */}
+            <div className="pt-2 border-t border-white/[0.08] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  aria-expanded={showAdvancedPhysiology}
+                  onClick={() => setShowAdvancedPhysiology((v) => !v)}
+                  className="flex-1 py-1.5 px-2.5 rounded-lg bg-[#080f1d] hover:bg-[#0d1629] border border-white/[0.08] hover:border-cyan-400/40 text-left text-[9.5px] font-bold uppercase tracking-wider text-slate-200 flex items-center justify-between cursor-pointer transition-colors"
+                >
+                  <span>⚙️ Advanced Biomechanics &amp; Pathology</span>
+                  <span className="text-cyan-300">{showAdvancedPhysiology ? '▴' : '▾'}</span>
+                </button>
                 {activePathology && (
                   <button
                     type="button"
                     onClick={applyRegenerativeRepair}
-                    className="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-black uppercase cursor-pointer"
+                    className="px-2 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[9px] uppercase cursor-pointer shrink-0"
                   >
-                    🧬 Stem-Cell Repair →
+                    🧬 Repair
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {Object.values(CLINICAL_PATHOLOGIES).map((p) => {
-                  const isSelected = activePathology === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => triggerPathology(p.id)}
-                      title={`${p.label}: ${p.description}`}
-                      className={`py-1.5 px-2 rounded-lg text-[9px] font-bold truncate border cursor-pointer text-left ${
-                        isSelected
-                          ? 'bg-rose-500/25 border-rose-400 text-rose-200'
-                          : 'bg-[#090f1e] border-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {p.icon} {p.label}
-                    </button>
-                  );
-                })}
-              </div>
+
+              {showAdvancedPhysiology && (
+                <div className="space-y-3 pt-1">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[9px] font-bold uppercase text-amber-300">
+                      <span>🪐 Gravity Skeletal Load</span>
+                      <span>{testGravityG.toFixed(2)}G / {gravityStress.skeletalLoadCapacityG.toFixed(2)}G</span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1">
+                      {GRAVITY_PRESETS.map((preset) => {
+                        const active = Math.abs(testGravityG - preset.gravityG) < 0.05;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => setTestGravityG(preset.gravityG)}
+                            title={preset.note}
+                            className={`py-1.5 px-1 rounded-lg text-[8.5px] font-bold border cursor-pointer ${
+                              active
+                                ? preset.gravityG > gravityStress.skeletalLoadCapacityG
+                                  ? 'bg-rose-500/30 border-rose-400 text-rose-200'
+                                  : 'bg-amber-500/25 border-amber-400 text-amber-200'
+                                : 'bg-[#080f1d] border-white/[0.08] text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[9px] text-slate-400">
+                      <span>🏥 Clinical Pathophysiology:</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {Object.values(CLINICAL_PATHOLOGIES).map((p) => {
+                        const isSelected = activePathology === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => triggerPathology(p.id)}
+                            title={`${p.label}: ${p.description}`}
+                            className={`py-1.5 px-2 rounded-lg text-[9px] font-bold truncate border cursor-pointer text-left ${
+                              isSelected
+                                ? 'bg-rose-500/25 border-rose-400 text-rose-200'
+                                : 'bg-[#080f1d] border-white/[0.08] text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {p.icon} {p.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <button

@@ -95,6 +95,7 @@ const TopDownOrganogenesisLab = ({
     useStore.getState().showMessage(t.survived ? t.passMsg : t.failMsg);
   };
   const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
+  const [showBioTools, setShowBioTools] = useState(false);
 
   const activeSystem =
     TIER_1_ORGAN_SYSTEMS.find((s) => s.id === selectedOrganSystemId) || TIER_1_ORGAN_SYSTEMS[0];
@@ -137,10 +138,10 @@ const TopDownOrganogenesisLab = ({
 
   return (
     <div className="flex flex-col h-full w-full bg-[#060a12] p-3 gap-2.5 overflow-hidden select-none">
-      {/* UNIFIED TOP BAR: Target Tabs + Survival/Sandbox Toggle + Seed LUCA to Earth */}
-      <div className="bg-[#0b1220] rounded-2xl px-3 py-2 border border-white/10 shrink-0 flex items-center justify-between gap-2 overflow-x-auto">
+      {/* UNIFIED TOP BAR: Target Tabs + Primary LUCA Seed + Compact Bio Tools Popover */}
+      <div className="relative bg-[#040811] rounded-xl px-3 py-2 border border-white/[0.08] shrink-0 flex items-center justify-between gap-2 z-20">
         {activeStage === 'organ' ? (
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1 custom-scrollbar">
             {ORGAN_CATEGORY_TABS.map((tab) => {
               const isSelected = activeSystem.id === tab.id;
               return (
@@ -160,7 +161,7 @@ const TopDownOrganogenesisLab = ({
             })}
           </div>
         ) : (
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1 custom-scrollbar">
             {Object.values(
               activeStage === 'molecule'
                 ? LEVEL_1_MACROMOLECULES
@@ -219,32 +220,7 @@ const TopDownOrganogenesisLab = ({
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {activeStage === 'cell' && (
-            <button
-              type="button"
-              onClick={() =>
-                setCellLabMode((m) => (m === 'bioreactor' ? 'petri_dish' : 'bioreactor'))
-              }
-              title="Toggle between 3D Cell Bioreactor and Live 2D Darwinian Microbial Petri Dish"
-              className={`px-2.5 py-1 rounded-xl border font-mono text-[9px] font-bold uppercase shrink-0 cursor-pointer transition-all ${
-                cellLabMode === 'petri_dish'
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-                  : 'bg-[#080d18] border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/15'
-              }`}
-            >
-              {cellLabMode === 'petri_dish' ? '🧫 3D Cell Bioreactor' : '🔬 Darwinian Petri Dish'}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setIsCompileModalOpen(true)}
-            title="Compile 3D Anatomy + Bio Assembly into a Certified LUCA Seed"
-            className="px-2.5 py-1 rounded-xl border border-cyan-400/60 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 font-mono text-[9px] font-bold uppercase shrink-0 cursor-pointer transition-all"
-          >
-            🧬 Seed Compiler
-          </button>
-
+        <div className="flex items-center gap-1.5 shrink-0 relative">
           <button
             type="button"
             onClick={handleSeedLucaToEarth}
@@ -254,12 +230,12 @@ const TopDownOrganogenesisLab = ({
                 ? "Seed certified LUCA organism into Earth's Archean Ocean (Planetary View)"
                 : 'Assemble at least 1 Organelle or Living Cell first in Survival Mode'
             }
-            className={`px-2.5 py-1 rounded-xl border font-mono text-[9px] font-bold uppercase shrink-0 transition-all ${
+            className={`px-2.5 py-1 rounded-lg border font-mono text-[9.5px] font-bold uppercase shrink-0 transition-colors ${
               !canSeedLuca
-                ? 'bg-[#080d18] border-white/5 text-slate-600 cursor-not-allowed opacity-50'
+                ? 'bg-[#080f1d] border-white/[0.06] text-slate-600 cursor-not-allowed opacity-50'
                 : seededOrganism
-                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 hover:bg-emerald-500/30 cursor-pointer'
-                : 'bg-teal-500/20 border-teal-400 text-teal-200 hover:bg-teal-500/30 cursor-pointer'
+                ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 hover:bg-emerald-500/30 cursor-pointer'
+                : 'bg-teal-500/20 border-teal-400/60 text-teal-200 hover:bg-teal-500/30 cursor-pointer'
             }`}
           >
             {seededOrganism ? '🌍 Earth Seeded ✓' : '🌍 Seed LUCA to Earth'}
@@ -267,20 +243,68 @@ const TopDownOrganogenesisLab = ({
 
           <button
             type="button"
-            onClick={() => setDemiurgeSurvivalMode(!demiurgeSurvivalMode)}
-            title={
-              demiurgeSurvivalMode
-                ? 'Survival Mode: enforces Physics/Chemistry Universal Ledger & prior-stop prerequisites'
-                : 'Sandbox Mode: free experimentation without stock gating'
-            }
-            className={`px-2.5 py-1 rounded-xl border font-mono text-[9px] font-bold uppercase shrink-0 cursor-pointer ${
-              demiurgeSurvivalMode
-                ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                : 'bg-[#080d18] border-white/10 text-slate-400 hover:text-white'
+            aria-label="Bio Tools"
+            aria-expanded={showBioTools}
+            onClick={() => setShowBioTools((v) => !v)}
+            className={`px-2.5 py-1 rounded-lg border font-mono text-[9.5px] font-bold uppercase shrink-0 cursor-pointer transition-colors ${
+              showBioTools
+                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
+                : 'bg-[#080f1d] hover:bg-[#0d1629] border-white/[0.1] text-slate-200 hover:text-cyan-200'
             }`}
           >
-            {demiurgeSurvivalMode ? '🔒 Survival' : '🧪 Sandbox'}
+            ⚙️ Bio Tools {showBioTools ? '▴' : '▾'}
           </button>
+
+          {showBioTools && (
+            <div
+              role="menu"
+              aria-label="Bio Tools Menu"
+              className="absolute right-0 top-full mt-1.5 w-60 p-2 rounded-xl bg-[#040811] border border-white/[0.12] shadow-2xl z-40 flex flex-col gap-1.5"
+            >
+              {activeStage === 'cell' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCellLabMode((m) => (m === 'bioreactor' ? 'petri_dish' : 'bioreactor'));
+                    setShowBioTools(false);
+                  }}
+                  className={`w-full text-left px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors ${
+                    cellLabMode === 'petri_dish'
+                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                      : 'bg-[#080f1d] border-white/[0.08] text-emerald-300 hover:border-emerald-400/40'
+                  }`}
+                >
+                  {cellLabMode === 'petri_dish' ? '🧫 Switch to 3D Bioreactor' : '🔬 Open Darwinian Petri Dish'}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCompileModalOpen(true);
+                  setShowBioTools(false);
+                }}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-200 font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors"
+              >
+                🧬 Seed Compiler
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDemiurgeSurvivalMode(!demiurgeSurvivalMode);
+                  setShowBioTools(false);
+                }}
+                className={`w-full text-left px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors ${
+                  demiurgeSurvivalMode
+                    ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
+                    : 'bg-[#080f1d] border-white/[0.08] text-slate-300 hover:border-white/25'
+                }`}
+              >
+                {demiurgeSurvivalMode ? '🔒 Survival Mode (Active)' : '🧪 Sandbox Mode (Free)'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

@@ -45,6 +45,7 @@ const PlanetaryView = () => {
   const [globeMode, setGlobeMode] = useState('3d');
   const [globeTool, setGlobeTool] = useState('seed'); // 'seed' | 'strike'
   const [timeWarp, setTimeWarp] = useState(1);
+  const [showCatastrophes, setShowCatastrophes] = useState(false);
   const setIsBirthModalOpen = useStore((s) => s.setIsBirthModalOpen);
   const setCurrentView = useStore((s) => s.setCurrentView);
   const isHomininiUnlocked = Boolean(cladogram?.some((c) => c.id === 'hominini' && c.unlocked));
@@ -128,18 +129,29 @@ const PlanetaryView = () => {
             </div>
 
             <div>
-              <h2 className="text-xs font-black text-amber-300 border-b border-amber-500/20 pb-2 uppercase tracking-wider flex items-center gap-2 mb-2.5">
-                <span>☄️</span> Catastrophic Events
-              </h2>
-              <div className="space-y-2">
-                <CatastropheButton title="Supervolcano Eruption" desc="Volcanic winter, acidifies ocean, -40% biomass" icon="🌋" cooldown={catastropheCooldowns?.SUPERVOLCANO || 0} onClick={() => triggerCatastrophicEvent('SUPERVOLCANO')} variant="red" />
-                <CatastropheButton title="Chicxulub Asteroid Strike" desc="Mass extinction, firestorms, -75% biomass" icon="☄️" cooldown={catastropheCooldowns?.ASTEROID_IMPACT || 0} onClick={() => triggerCatastrophicEvent('ASTEROID_IMPACT')} variant="amber" />
-                <CatastropheButton title="Carrington Solar Flare" desc="Strips ozone, radiation mutagenic surge" icon="☀️" cooldown={catastropheCooldowns?.SOLAR_SUPERFLARE || 0} onClick={() => triggerCatastrophicEvent('SOLAR_SUPERFLARE')} variant="yellow" />
-                <CatastropheButton title="Cryogenian Snowball Freeze" desc="Global glaciation plunge, runaway albedo" icon="❄️" cooldown={catastropheCooldowns?.GLACIATION || 0} onClick={() => triggerCatastrophicEvent('GLACIATION')} variant="blue" />
-                {era === 'ANTHROPOCENE' && (
-                  <CatastropheButton title="Biosphere Geo-Engineering" desc="Capture carbon & balance biosphere equilibrium" icon="🌐" cooldown={catastropheCooldowns?.GEOENGINEERING || 0} onClick={() => triggerCatastrophicEvent('GEOENGINEERING')} variant="cyan" />
-                )}
-              </div>
+              <button
+                type="button"
+                aria-expanded={showCatastrophes}
+                onClick={() => setShowCatastrophes((v) => !v)}
+                className="w-full py-2 px-2.5 rounded-xl bg-[#080f1d] hover:bg-[#0d1629] border border-amber-400/30 text-xs font-mono font-bold text-amber-300 uppercase tracking-wider flex items-center justify-between gap-2 cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <span>☄️</span>
+                  <span>Extinction &amp; Geo-Events</span>
+                </span>
+                <span>{showCatastrophes ? '▴' : '▾'}</span>
+              </button>
+              {showCatastrophes && (
+                <div className="space-y-2 mt-2.5">
+                  <CatastropheButton title="Supervolcano Eruption" desc="Volcanic winter, acidifies ocean, -40% biomass" icon="🌋" cooldown={catastropheCooldowns?.SUPERVOLCANO || 0} onClick={() => triggerCatastrophicEvent('SUPERVOLCANO')} variant="red" />
+                  <CatastropheButton title="Chicxulub Asteroid Strike" desc="Mass extinction, firestorms, -75% biomass" icon="☄️" cooldown={catastropheCooldowns?.ASTEROID_IMPACT || 0} onClick={() => triggerCatastrophicEvent('ASTEROID_IMPACT')} variant="amber" />
+                  <CatastropheButton title="Carrington Solar Flare" desc="Strips ozone, radiation mutagenic surge" icon="☀️" cooldown={catastropheCooldowns?.SOLAR_SUPERFLARE || 0} onClick={() => triggerCatastrophicEvent('SOLAR_SUPERFLARE')} variant="yellow" />
+                  <CatastropheButton title="Cryogenian Snowball Freeze" desc="Global glaciation plunge, runaway albedo" icon="❄️" cooldown={catastropheCooldowns?.GLACIATION || 0} onClick={() => triggerCatastrophicEvent('GLACIATION')} variant="blue" />
+                  {era === 'ANTHROPOCENE' && (
+                    <CatastropheButton title="Biosphere Geo-Engineering" desc="Capture carbon & balance biosphere equilibrium" icon="🌐" cooldown={catastropheCooldowns?.GEOENGINEERING || 0} onClick={() => triggerCatastrophicEvent('GEOENGINEERING')} variant="cyan" />
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="mt-auto pt-3 border-t border-cyan-500/20">

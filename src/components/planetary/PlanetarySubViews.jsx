@@ -111,12 +111,12 @@ export const TabButton = ({ active, onClick, label, icon }) => (
 );
 
 export const NeuralStageCard = ({ stage, desc, achieved, icon }) => (
-  <div className={`p-2.5 rounded-xl border flex items-center gap-3 transition-all ${
+  <div className={`p-2.5 rounded-xl border flex items-center gap-3 transition-colors ${
     achieved
-      ? 'bg-indigo-950/40 border-indigo-500/40 shadow-sm'
-      : 'bg-[#060a14]/40 border-slate-800/60 opacity-40'
+      ? 'bg-cyan-500/12 border-cyan-400/40'
+      : 'bg-[#040811]/60 border-white/[0.08] opacity-50'
   }`}>
-    <span className="text-lg p-1.5 rounded-lg bg-[#060a14] border border-indigo-500/20">{icon}</span>
+    <span className="text-lg p-1.5 rounded-lg bg-[#080f1d] border border-white/[0.08]">{icon}</span>
     <div className="flex-1">
       <div className="flex justify-between items-center">
         <span className="text-xs font-bold text-slate-200">{stage}</span>
@@ -466,6 +466,16 @@ export const PlanetaryTopBar = ({
         }`}
       >
         {activeTab === TABS.MORPHOGENESIS ? '← 🌐 Biosphere' : '🦎 Evo-Devo'}
+      </button>
+      <button
+        type="button"
+        aria-label="Open Universal Codex"
+        onClick={() => useStore.getState().setIsCodexVisible(true)}
+        title="Open Universal Codex (C)"
+        className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
+      >
+        <span>📖</span>
+        <span>Codex</span>
       </button>
       {isHomininiUnlocked && (
         <button
