@@ -2,6 +2,17 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { broadcastSimulationMode } from './store/modeSyncRegistry.js';
 import { useProgressionStore } from './store/progressionStore.js';
+import { cosmicAudio } from './utils/cosmicAudioBus.js';
+
+function applyGlobalSettingsSideEffects(settings) {
+  if (!settings) return;
+  if (settings.masterVolume !== undefined) {
+    cosmicAudio.setMasterVolume(settings.masterVolume);
+  }
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.classList.toggle('reduce-motion', Boolean(settings.reducedMotion));
+  }
+}
 
 const DEFAULT_TARGET_PLANET = {
   name: 'Earth (Sol-III)',
@@ -45,9 +56,10 @@ export const useStore = create(
       isDeckMapOpen: false,
       isBirthModalOpen: false,
       isCreditsModalOpen: false,
+      isSettingsModalOpen: false,
       activeTransitDeck: null,
       isNavCollapsed: false,
-      introComplete: true, // Bypass intro screen
+      introComplete: false, // Atmospheric Start Page on fresh sessions
       message: '',
 
       // --- Actions ---
@@ -56,6 +68,7 @@ export const useStore = create(
       setIsDeckMapOpen: (isDeckMapOpen) => set({ isDeckMapOpen: Boolean(isDeckMapOpen) }),
       setIsBirthModalOpen: (isBirthModalOpen) => set({ isBirthModalOpen: Boolean(isBirthModalOpen) }),
       setIsCreditsModalOpen: (isCreditsModalOpen) => set({ isCreditsModalOpen: Boolean(isCreditsModalOpen) }),
+      setIsSettingsModalOpen: (isSettingsModalOpen) => set({ isSettingsModalOpen: Boolean(isSettingsModalOpen) }),
       setTargetPlanet: (targetPlanet) =>
         set((state) => ({
           targetPlanet: { ...state.targetPlanet, ...(targetPlanet || {}) },
@@ -74,9 +87,12 @@ export const useStore = create(
       setDiscoveredOrganelles: (discoveredOrganelles) => set({ discoveredOrganelles }),
       
       setIntroComplete: (introComplete) => set({ introComplete }),
-      setGlobalSettings: (settings) => set((state) => ({ 
-        globalSettings: { ...state.globalSettings, ...settings } 
-      })),
+      setGlobalSettings: (settings) =>
+        set((state) => {
+          const nextSettings = { ...state.globalSettings, ...settings };
+          applyGlobalSettingsSideEffects(nextSettings);
+          return { globalSettings: nextSettings };
+        }),
       setUniverseMilestone: (milestone, value = true) => set((state) => ({
         universeMilestones: { ...state.universeMilestones, [milestone]: value }
       })),
@@ -85,6 +101,7 @@ export const useStore = create(
       setCurrentView: (currentView) =>
         set((state) => ({
           currentView,
+          introComplete: true,
           activeTransitDeck: currentView !== state.currentView ? currentView : state.activeTransitDeck,
         })),
 
@@ -146,6 +163,7 @@ export const useStore = create(
           isDeckMapOpen: false,
           isBirthModalOpen: false,
           isCreditsModalOpen: false,
+          isSettingsModalOpen: false,
           activeTransitDeck: null,
           universeMilestones: {
             galaxyFormed: false,
@@ -175,6 +193,9 @@ export const useStore = create(
       onRehydrateStorage: () => (state) => {
         if (state?.simulationMode) {
           broadcastSimulationMode(state.simulationMode);
+        }
+        if (state?.globalSettings) {
+          applyGlobalSettingsSideEffects(state.globalSettings);
         }
       },
     }

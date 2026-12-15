@@ -536,6 +536,16 @@ const UniverseSimulationView = () => {
           >
             {isPureSpace ? '[H] Show HUD' : '[H] Pure Space'}
           </button>
+
+          <button
+            type="button"
+            aria-label="Game Settings"
+            onClick={() => useStore.getState().setIsSettingsModalOpen(true)}
+            title="Game Settings"
+            className="w-8 h-8 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400/50 backdrop-blur-xl text-xs flex items-center justify-center text-slate-200 hover:text-cyan-200 cursor-pointer transition-all shrink-0"
+          >
+            ⚙️
+          </button>
         </div>
       )}
 

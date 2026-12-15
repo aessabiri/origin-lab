@@ -4,7 +4,18 @@ class CosmicAudioBus {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.masterVolume = 0.5;
     this.muteListeners = new Set();
+  }
+
+  getMasterVolume() {
+    return this.masterVolume;
+  }
+
+  setMasterVolume(vol) {
+    const parsed = Number(vol);
+    this.masterVolume = Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 0.5;
+    return this.masterVolume;
   }
 
   get isMuted() {
@@ -52,6 +63,7 @@ class CosmicAudioBus {
   }
 
   playChime(freq = 528, duration = 0.22, type = 'sine') {
+    if (this.masterVolume <= 0.001) return;
     const ctx = this.initContext();
     if (!ctx) return;
     try {
@@ -62,7 +74,8 @@ class CosmicAudioBus {
       osc.frequency.setValueAtTime(freq, now);
       osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + duration);
 
-      gain.gain.setValueAtTime(0.08, now);
+      const peakGain = Math.max(0.002, Math.min(0.25, 0.08 * (this.masterVolume * 2)));
+      gain.gain.setValueAtTime(peakGain, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
       osc.connect(gain);
@@ -79,6 +92,7 @@ class CosmicAudioBus {
   }
 
   playBoneSnap(assembledCount = 1) {
+    if (this.masterVolume <= 0.001) return;
     const ctx = this.initContext();
     if (!ctx) return;
     try {
@@ -88,7 +102,8 @@ class CosmicAudioBus {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(440 + Math.min(206, assembledCount) * 3.5, now);
       osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
-      gain.gain.setValueAtTime(0.12, now);
+      const peakGain = Math.max(0.002, Math.min(0.3, 0.12 * (this.masterVolume * 2)));
+      gain.gain.setValueAtTime(peakGain, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       osc.connect(gain);
       gain.connect(ctx.destination);

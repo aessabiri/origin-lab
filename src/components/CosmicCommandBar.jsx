@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   Play,
   Pause,
@@ -6,17 +6,11 @@ import {
   BookOpen,
   Compass,
   Dna,
-  Activity,
   Clock,
-  Download,
-  Upload,
-  Volume2,
-  VolumeX,
   Rocket,
   Lock,
   Unlock,
   Settings,
-  Scale
 } from 'lucide-react';
 import {
   useCosmicClockStore,
@@ -72,8 +66,8 @@ const CosmicCommandBar = ({
   const elements = useInventory((state) => state.elements);
   const compounds = useInventory((state) => state.compounds);
   const discoveredCount = useInventory((state) => state.discoveredItems?.length || 0);
-  const ledgerMode = useInventory((state) => state.ledgerMode || 'standard');
-  const cycleLedgerMode = useInventory((state) => state.cycleLedgerMode);
+  const isSettingsModalOpen = useStore((s) => s.isSettingsModalOpen);
+  const setIsSettingsModalOpen = useStore((s) => s.setIsSettingsModalOpen);
   const completedMilestonesCount = useProgressionStore(
     (state) => state.completedMilestones?.length || 0
   );
@@ -154,41 +148,6 @@ const CosmicCommandBar = ({
     quickSeedAllLabs();
     cosmicAudio.playSynthesisChord();
     useStore.getState().showMessage('⚡ Universal Ledger Seeded — All Atomic & Prebiotic Stocks Charged!');
-  };
-
-  const [isMuted, setIsMuted] = useState(false);
-  const [isSystemMenuOpen, setIsSystemMenuOpen] = useState(false);
-  const fileInputRef = useRef(null);
-
-  const handleToggleAudio = () => {
-    const nextMuted = cosmicAudio.toggleMute();
-    setIsMuted(nextMuted);
-    if (!nextMuted) cosmicAudio.playChime(660, 0.18, 'sine');
-  };
-
-  const handleExportTimeCapsule = async () => {
-    const { downloadTimeCapsuleFile } = await import('../utils/timeCapsule.js');
-    downloadTimeCapsuleFile();
-    cosmicAudio.playChime(784, 0.2, 'triangle');
-    useStore.getState().showMessage('💾 Time Capsule (.origin.json) exported!');
-  };
-
-  const handleImportTimeCapsule = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      try {
-        const { restoreTimeCapsuleSnapshot } = await import('../utils/timeCapsule.js');
-        restoreTimeCapsuleSnapshot(String(ev.target?.result || ''));
-        cosmicAudio.playSynthesisChord();
-        useStore.getState().showMessage('📂 Time Capsule restored across all 6 laboratories!');
-      } catch (err) {
-        useStore.getState().showMessage(`⚠️ Invalid Time Capsule file: ${err.message}`);
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
   };
 
   if (isHidden) {
@@ -365,99 +324,20 @@ const CosmicCommandBar = ({
           </button>
         )}
 
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".json,.origin.json"
-          onChange={handleImportTimeCapsule}
-          className="hidden"
-        />
-
-        {/* Compact System Popover (Ledger Law, Time Capsule Export/Import, Audio Mute, Credits) */}
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setIsSystemMenuOpen((v) => !v)}
-            aria-label="System Settings"
-            aria-expanded={isSystemMenuOpen}
-            title="System Tools: Ledger Law, Time Capsule Save/Load, Audio & Credits"
-            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-              isSystemMenuOpen
-                ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
-                : 'bg-[#090f1d] border-white/[0.08] text-slate-400 hover:text-cyan-300'
-            }`}
-          >
-            <Settings className="w-3.5 h-3.5" />
-          </button>
-
-          {isSystemMenuOpen && (
-            <div className="absolute right-0 top-9 z-50 w-56 rounded-2xl bg-[#070d1a]/95 backdrop-blur-2xl border border-cyan-500/30 shadow-2xl p-2 space-y-1 text-[10.5px] font-mono">
-              <button
-                type="button"
-                onClick={() => {
-                  cycleLedgerMode();
-                  const next = useInventory.getState().ledgerMode;
-                  const labels = {
-                    standard: '⚖️ Ledger Law: Standard (Blueprint Crafting + Stoichiometric Reactors)',
-                    strict: '🔬 Ledger Law: Strict Mass Conservation (All Labs Deplete Stock)',
-                    blueprint: '🔓 Ledger Law: Pure Unlock-Tree (Discovered Stock Non-Depleting)',
-                  };
-                  useStore.getState().showMessage(labels[next] || labels.standard);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center justify-between text-cyan-200 cursor-pointer"
-              >
-                <span>Ledger Law</span>
-                <span className="text-[9px] uppercase font-bold text-amber-300">
-                  {ledgerMode === 'strict' ? 'Strict' : ledgerMode === 'blueprint' ? 'Blueprint' : 'Standard'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleExportTimeCapsule();
-                  setIsSystemMenuOpen(false);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center gap-2 text-slate-200 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Export Time Capsule</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  fileInputRef.current?.click();
-                  setIsSystemMenuOpen(false);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-emerald-500/15 text-left flex items-center gap-2 text-slate-200 cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Import Time Capsule</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleToggleAudio}
-                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center justify-between text-slate-200 cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-cyan-400" />}
-                  <span>Acoustic Audio</span>
-                </span>
-                <span className="text-[9px] uppercase text-slate-400">{isMuted ? 'Muted' : 'On'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  useStore.getState().setIsCreditsModalOpen(true);
-                  setIsSystemMenuOpen(false);
-                }}
-                className="w-full px-2.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/15 text-left flex items-center gap-2 text-slate-200 cursor-pointer"
-              >
-                <Scale className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Credits &amp; Licenses</span>
-              </button>
-            </div>
-          )}
-        </div>
+        {/* Always-Visible Game Settings Modal Trigger */}
+        <button
+          type="button"
+          onClick={() => setIsSettingsModalOpen(true)}
+          aria-label="Game Settings"
+          title="Game Settings (Simulation Mode, Ledger Law, 3D Quality, Audio & Saves)"
+          className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+            isSettingsModalOpen
+              ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
+              : 'bg-[#090f1d] border-white/[0.08] text-slate-300 hover:text-cyan-300 hover:border-cyan-500/40'
+          }`}
+        >
+          <Settings className="w-3.5 h-3.5" />
+        </button>
 
         <button
           onClick={onToggleGuide}

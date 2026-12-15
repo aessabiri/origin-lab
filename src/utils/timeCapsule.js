@@ -33,10 +33,12 @@ export function createTimeCapsuleSnapshot(label = 'Origin Lab Argon Snapshot') {
       campaignCompleted: Boolean(rootState.campaignCompleted),
       humanBirthCertificate: rootState.humanBirthCertificate || null,
       targetPlanet: rootState.targetPlanet || null,
+      globalSettings: rootState.globalSettings || null,
     },
     cosmic: {
       cosmicAgeYears: cosmicState.cosmicAgeYears,
       timeScale: cosmicState.timeScale,
+      autoHarvestEnabled: Boolean(cosmicState.autoHarvestEnabled),
       compiledGenome: cosmicState.compiledGenome
     },
     inventory: {
@@ -120,6 +122,7 @@ export function restoreTimeCapsuleSnapshot(payload) {
       useStore.getState().setTargetPlanet(data.starship.targetPlanet);
     }
     useStore.setState((state) => ({
+      introComplete: true,
       campaignCompleted:
         data.starship.campaignCompleted !== undefined
           ? Boolean(data.starship.campaignCompleted)
@@ -129,17 +132,26 @@ export function restoreTimeCapsuleSnapshot(payload) {
           ? data.starship.humanBirthCertificate
           : state.humanBirthCertificate,
     }));
+    if (data.starship.globalSettings) {
+      useStore.getState().setGlobalSettings(data.starship.globalSettings);
+    }
     if (data.starship.simulationMode) {
       useStore.getState().setSimulationMode(data.starship.simulationMode);
     }
+  } else {
+    useStore.setState({ introComplete: true });
   }
 
   if (data.cosmic) {
-    useCosmicClockStore.setState({
+    useCosmicClockStore.setState((state) => ({
       cosmicAgeYears: Number(data.cosmic.cosmicAgeYears ?? 13800000000),
       timeScale: Number(data.cosmic.timeScale ?? 1),
+      autoHarvestEnabled:
+        data.cosmic.autoHarvestEnabled !== undefined
+          ? Boolean(data.cosmic.autoHarvestEnabled)
+          : state.autoHarvestEnabled,
       compiledGenome: data.cosmic.compiledGenome ?? null
-    });
+    }));
   }
 
   if (data.inventory) {
