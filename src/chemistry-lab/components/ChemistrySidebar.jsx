@@ -51,6 +51,8 @@ const ChemistrySidebar = () => {
   const isSandbox = gameMode === 'sandbox' || isGlobalSandbox;
   const globalElements = useInventory(state => state.elements);
   const globalCompounds = useInventory(state => state.compounds);
+  const discoveredItems = useInventory(state => state.discoveredItems);
+  const ledgerMode = useInventory(state => state.ledgerMode || 'standard');
   const addToLocalInventory = useChemistryStore(state => state.addToLocalInventory);
   const setInspectedChemical = useChemistryStore(state => state.setInspectedChemical);
   const seedPrimordialFeedstock = useChemistryStore(state => state.seedPrimordialFeedstock);
@@ -83,8 +85,21 @@ const ChemistrySidebar = () => {
     e.dataTransfer.effectAllowed = 'copy';
   };
 
-  // Merge local pantry with live Universal Ledger (elements & compounds > 0)
+  // Merge local pantry with live Universal Ledger & globally discovered cross-lab items
   const mergedReagents = useMemo(() => {
+    const isChemUsable = (id) => {
+      const info = MATTER_DEFINITIONS[id];
+      if (!info) return false;
+      if (info.isChemical) return true;
+      if (info.inventoryCategory === 'elements' || info.inventoryCategory === 'compounds') return true;
+      const cat = info.category || '';
+      return [
+        'Atom', 'Isotope', 'Molecule', 'Compound', 'Acid', 'Base',
+        'Salt', 'Oxide', 'Alloy', 'Semiconductor', 'Amino Acid',
+        'Sugar', 'Lipid', 'Biochemistry',
+      ].some((c) => cat.includes(c));
+    };
+
     const merged = { ...(localInventory || {}) };
     Object.entries(globalElements || {}).forEach(([id, count]) => {
       if (count > 0) merged[id] = Math.max(merged[id] || 0, count);
@@ -92,8 +107,31 @@ const ChemistrySidebar = () => {
     Object.entries(globalCompounds || {}).forEach(([id, count]) => {
       if (count > 0) merged[id] = Math.max(merged[id] || 0, count);
     });
+
+    (discoveredItems || []).forEach((id) => {
+      if (!isChemUsable(id)) return;
+      const actual = Math.max(
+        merged[id] || 0,
+        globalElements?.[id] || 0,
+        globalCompounds?.[id] || 0
+      );
+      if (ledgerMode === 'strict' && !isSandbox) {
+        if (actual > 0) merged[id] = actual;
+      } else {
+        merged[id] = Math.max(1, actual);
+      }
+    });
+
+    if (isSandbox) {
+      FEATURED_BIO_PRODUCTS.forEach((id) => {
+        if (isChemUsable(id)) {
+          merged[id] = Math.max(1, merged[id] || 0);
+        }
+      });
+    }
+
     return merged;
-  }, [localInventory, globalElements, globalCompounds]);
+  }, [localInventory, globalElements, globalCompounds, discoveredItems, ledgerMode, isSandbox]);
 
   // Filtered reagents in bench (local + live global inventory)
   const filteredReagents = useMemo(() => {
@@ -108,7 +146,11 @@ const ChemistrySidebar = () => {
 
       if (selectedCategory === 'all') return true;
       if (selectedCategory === 'atomic') return chem.category === 'Atom' || chem.category === 'Isotope';
-      if (selectedCategory === 'molecular') return ['Molecule', 'Compound', 'Gas', 'Solution'].includes(chem.category);
+      if (selectedCategory === 'molecular') {
+        return ['Molecule', 'Compound', 'Gas', 'Solution', 'Salt', 'Oxide', 'Alloy'].some((c) =>
+          (chem.category || '').includes(c)
+        );
+      }
       if (selectedCategory === 'acid-base') return ['Acid', 'Base'].includes(chem.category) || id.includes('acid') || id.includes('hydroxide');
       if (selectedCategory === 'bio') return ['Biochemistry', 'Amino Acid', 'Protein', 'Sugar', 'Lipid'].some(c => (chem.category || '').includes(c));
       if (selectedCategory === 'semiconductor') return chem.category === 'Semiconductor' || ['silicon', 'silicon-dioxide', 'boron', 'phosphorus', 'copper'].includes(id);
@@ -232,7 +274,7 @@ const ChemistrySidebar = () => {
                   <ResourceExchange 
                     labName="Chemistry Lab"
                     onImport={handleImport}
-                    allowedCategories={['Atomic', 'Molecular', 'Biochemistry']}
+                    allowedCategories={['Atomic', 'Molecular', 'Biological']}
                     excludedCategories={['Fundamental']} 
                     excludedSubcategories={['Hadrons']}
                   />

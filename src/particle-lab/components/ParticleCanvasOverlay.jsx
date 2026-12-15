@@ -178,6 +178,8 @@ const ParticleCanvasOverlay = ({
 
         {/* Universal Codex Button */}
         <button
+          type="button"
+          aria-label="Open Universal Codex"
           onClick={() => setIsCodexVisible(true)}
           className="px-3.5 h-11 bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-white rounded-xl backdrop-blur-xl border border-amber-400/50 shadow-[0_0_20px_rgba(245,158,11,0.3)] flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
           title="Open Universal Codex"

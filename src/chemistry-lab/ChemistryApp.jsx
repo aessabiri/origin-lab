@@ -204,6 +204,17 @@ const ChemistryApp = () => {
               <span>3D &amp; Spectra Dock</span>
               {showVsepr3D ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             </button>
+
+            <button
+              type="button"
+              aria-label="Open Universal Codex"
+              onClick={() => useStore.getState().setIsCodexVisible(true)}
+              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+              title="Open Universal Codex (C)"
+            >
+              <span>📖</span>
+              <span>Codex</span>
+            </button>
           </div>
         </div>
 

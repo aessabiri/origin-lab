@@ -511,6 +511,16 @@ const UniverseSimulationView = () => {
               >
                 🚀 Decks
               </button>
+
+              <button
+                type="button"
+                aria-label="Open Universal Codex"
+                onClick={() => useStore.getState().setIsCodexVisible(true)}
+                title="Open Universal Codex (C)"
+                className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-amber-500/20 border border-amber-400/40 hover:border-amber-300/70 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-amber-200 hover:text-white cursor-pointer transition-all shrink-0"
+              >
+                📖 Codex
+              </button>
             </>
           )}
 

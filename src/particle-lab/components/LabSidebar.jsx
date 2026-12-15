@@ -10,12 +10,13 @@ const CATEGORY_ICONS = {
   'Quarks': '⚛️',
   'Leptons': '⚡',
   'Bosons': '✨',
+  'Atoms': '🌐',
   'Molecules': '🧬'
 };
 
 const LabSidebar = ({ onDragStart }) => {
   const { isPaletteVisible, uiScale, infoPanelType, setInfoPanelType } = useParticleStore();
-  const { discoveredMolecules } = useDiscoveredMatter();
+  const { discoveredAtoms, discoveredMolecules } = useDiscoveredMatter();
   const [workbenchTab, setWorkbenchTab] = useState('palette'); // 'palette' | 'collider' | 'inspector'
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
@@ -31,7 +32,7 @@ const LabSidebar = ({ onDragStart }) => {
   const inspectedInfo = infoPanelType ? PARTICLE_INFO[infoPanelType] : null;
 
   const categories = useMemo(() => {
-    return ['All', ...Object.keys(elementaryParticleGroups), 'Molecules'];
+    return ['All', ...Object.keys(elementaryParticleGroups), 'Atoms', 'Molecules'];
   }, []);
 
   const filteredGroups = useMemo(() => {
@@ -48,8 +49,17 @@ const LabSidebar = ({ onDragStart }) => {
       }
     });
 
+    if (activeCategory === 'All' || activeCategory === 'Atoms') {
+      const matchedAtoms = (discoveredAtoms || []).filter(p =>
+        !term || PARTICLE_NAMES[p.type]?.toLowerCase().includes(term) || p.type.toLowerCase().includes(term)
+      );
+      if (matchedAtoms.length > 0 || (!term && activeCategory === 'Atoms')) {
+        result['Atoms'] = matchedAtoms;
+      }
+    }
+
     if (activeCategory === 'All' || activeCategory === 'Molecules') {
-      const matchedMolecules = discoveredMolecules.filter(p =>
+      const matchedMolecules = (discoveredMolecules || []).filter(p =>
         !term || PARTICLE_NAMES[p.type]?.toLowerCase().includes(term) || p.type.toLowerCase().includes(term)
       );
       if (matchedMolecules.length > 0 || (!term && activeCategory === 'Molecules')) {
@@ -58,7 +68,7 @@ const LabSidebar = ({ onDragStart }) => {
     }
 
     return result;
-  }, [searchTerm, activeCategory, discoveredMolecules]);
+  }, [searchTerm, activeCategory, discoveredAtoms, discoveredMolecules]);
 
   return (
     <aside 

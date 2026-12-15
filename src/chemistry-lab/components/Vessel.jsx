@@ -48,7 +48,23 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
     setIsDragOver(false);
     if (vessel.status === 'broken') return;
     if (!vessel.isOpen) return; 
-    const chemicalId = e.dataTransfer.getData('chemicalId');
+    let chemicalId = e.dataTransfer.getData('chemicalId');
+    if (!chemicalId) {
+      const rawText = e.dataTransfer.getData('text/plain');
+      if (rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          if (parsed?.type && MATTER_DEFINITIONS[parsed.type]) {
+            chemicalId = parsed.type;
+          }
+        } catch {
+          const trimmed = rawText.trim();
+          if (MATTER_DEFINITIONS[trimmed]) {
+            chemicalId = trimmed;
+          }
+        }
+      }
+    }
     if (chemicalId) {
       setSelectedVesselId(id);
       if (quickDoseMode === 'custom') {

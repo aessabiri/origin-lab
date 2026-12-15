@@ -488,9 +488,13 @@ export const useChemistryStore = create(
           (globalInv.elements?.[chemicalId] || 0) +
           (globalInv.compounds?.[chemicalId] || 0);
         const available = localAvailable + globalAvailable;
+        const isDiscoveredGlobally =
+          Array.isArray(globalInv.discoveredItems) &&
+          globalInv.discoveredItems.includes(chemicalId);
         
         if (state.gameMode !== 'sandbox' && !useStore.getState().isSandboxMode) {
-          if (available < 1) {
+          const canPourWithoutStock = globalInv.ledgerMode !== 'strict' && isDiscoveredGlobally;
+          if (available < 1 && !canPourWithoutStock) {
             get().setMessage(`Not unlocked in Local Store or Universal Ledger! Forge or import first.`);
             return;
           }

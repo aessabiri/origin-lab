@@ -13,6 +13,7 @@ import { useDecay, DECAY_CONFIG } from '../hooks/useDecay.js';
 import { useParticleStore } from '../store.js';
 import { findAssemblableMolecules } from '../utils/moleculeDetection.js';
 import { useDiscoveredMatter } from '../../hooks/useDiscoveredMatter.js';
+import { syncSynthesisUtil } from '../../hooks/useResourceSync.js';
 
 const MOLECULE_PARTICLE_TYPES = new Set(
   MOLECULE_RECIPES.map(r => r.type)
@@ -469,6 +470,11 @@ const ParticleCanvas = ({ onDragStart }) => {
       if (!cfg) return;
       const products = cfg.products || cfg.channels?.[0]?.products || [];
       products.forEach((prod, idx) => {
+        try {
+          syncSynthesisUtil(prod.type, prod.count);
+        } catch {
+          // Ignore sync errors in headless tests
+        }
         for (let i = 0; i < prod.count; i++) {
           spawned.push({
             id: `${prod.type}-decay-${Date.now()}-${idx}-${i}-${Math.random().toString(36).slice(2, 5)}`,

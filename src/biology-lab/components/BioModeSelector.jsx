@@ -2,6 +2,7 @@ import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useBioStore } from '../store';
 import { useAnatomyStore } from '../../anatomy-lab/store';
+import { useStore } from '../../store';
 import Bio3DIcon from './assembly/Bio3DIcon';
 
 const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) => {
@@ -131,6 +132,18 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
       >
         <span className="text-sm leading-none">🎯</span>
         <span className="text-[9.5px] font-mono font-bold uppercase tracking-tight">Goals</span>
+      </button>
+
+      {/* Direct Universal Codex Trigger */}
+      <button
+        type="button"
+        aria-label="Open Universal Codex"
+        onClick={() => useStore.getState().setIsCodexVisible(true)}
+        title="Open Universal Codex (C)"
+        className="py-1.5 px-3 rounded-xl border bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/45 text-amber-200 transition-all duration-150 flex items-center gap-1.5 cursor-pointer shrink-0"
+      >
+        <span className="text-sm leading-none">📖</span>
+        <span className="text-[9.5px] font-mono font-bold uppercase tracking-tight">Codex</span>
       </button>
     </nav>
   );

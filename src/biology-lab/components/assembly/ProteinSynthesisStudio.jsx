@@ -41,8 +41,19 @@ import ReactorControlPanel, {
 } from './ReactorControlPanel';
 
 export const getInventoryStockForSub = (subId, inventoryState) => {
-  if (subId === 'iron') return inventoryState.elements?.iron ?? 0;
-  return inventoryState.compounds?.[subId] ?? inventoryState.elements?.[subId] ?? 0;
+  const raw =
+    subId === 'iron'
+      ? (inventoryState?.elements?.iron ?? 0)
+      : (inventoryState?.compounds?.[subId] ?? inventoryState?.elements?.[subId] ?? 0);
+  if (raw > 0) return raw;
+  if (
+    inventoryState?.ledgerMode !== 'strict' &&
+    Array.isArray(inventoryState?.discoveredItems) &&
+    inventoryState.discoveredItems.includes(subId)
+  ) {
+    return 1;
+  }
+  return 0;
 };
 
 const SUB_SYMBOL_MAP = {
@@ -137,6 +148,8 @@ const ProteinSynthesisStudio = ({
 
   const invElements = useInventory((s) => s.elements);
   const invCompounds = useInventory((s) => s.compounds);
+  const invDiscovered = useInventory((s) => s.discoveredItems);
+  const invLedgerMode = useInventory((s) => s.ledgerMode || 'standard');
   const executeTransaction = useInventory((s) => s.executeTransaction);
 
   const [afStructures, setAfStructures] = useState(null);
@@ -362,7 +375,12 @@ const ProteinSynthesisStudio = ({
 
   const handleInfuseSub = (subId) => {
     if (demiurgeSurvivalMode) {
-      const stock = getInventoryStockForSub(subId, { elements: invElements, compounds: invCompounds });
+      const stock = getInventoryStockForSub(subId, {
+        elements: invElements,
+        compounds: invCompounds,
+        discoveredItems: invDiscovered,
+        ledgerMode: invLedgerMode,
+      });
       if (stock < 1) {
         useStore
           .getState()
@@ -381,7 +399,13 @@ const ProteinSynthesisStudio = ({
   const handlePrimeAll = () => {
     if (demiurgeSurvivalMode) {
       const missing = reqIds.find(
-        (id) => getInventoryStockForSub(id, { elements: invElements, compounds: invCompounds }) < 1
+        (id) =>
+          getInventoryStockForSub(id, {
+            elements: invElements,
+            compounds: invCompounds,
+            discoveredItems: invDiscovered,
+            ledgerMode: invLedgerMode,
+          }) < 1
       );
       if (missing) {
         useStore

@@ -390,6 +390,9 @@ export const useBioStore = create(
         let nextCellDesign = state.currentCellDesign;
         if (allOrgPartsReady) {
           const mappedType = organelleId === 'plasma_membrane' ? 'membrane' : organelleId;
+          try {
+            useInventory.getState().markDiscovered(mappedType);
+          } catch (e) {}
           const alreadyInCell = (state.currentCellDesign?.organelles || []).some(
             (o) => o.type === mappedType
           );

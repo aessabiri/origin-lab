@@ -55,6 +55,29 @@ const App = () => {
     }
   }, [discoveredItems, checkProgress]);
 
+  // Global 'C' shortcut to toggle the Universal Codex
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      ) {
+        return;
+      }
+      if (e.key && e.key.toLowerCase() === 'c') {
+        const st = useStore.getState();
+        if (st.introComplete) {
+          st.setIsCodexVisible(!st.isCodexVisible);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <div className="w-full h-screen flex flex-col bg-[#030508] text-white overflow-hidden select-none">
       {/* Persistent Top Cosmic Command Bar (hidden in pure 3D Cosmic Cockpit view) */}
