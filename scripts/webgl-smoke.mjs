@@ -146,10 +146,52 @@ async function runSmoke() {
 
     await sendCdp('Page.enable');
     await sendCdp('Runtime.enable');
+    await sendCdp('Emulation.setDeviceMetricsOverride', {
+      width: 1280,
+      height: 720,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
     await sendCdp('Page.navigate', { url: APP_URL });
 
-    // Wait for React + Three.js Cosmos stage boot
-    await new Promise((r) => setTimeout(r, 2200));
+    // Wait for React + lazy StartPage boot
+    await new Promise((r) => setTimeout(r, 1400));
+
+    // Verify Atmospheric Start Page renders cleanly with zero overflow & transitions on Start Simulation
+    const startPageRes = await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const text = document.body?.innerText || '';
+        const startBtn = document.querySelector('[aria-label="Start Simulation"]');
+        const settingsBtn = document.querySelector('[aria-label="Game Settings"]');
+        const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        if (startBtn) startBtn.click();
+        return {
+          hasTitle: text.includes('ORIGIN LAB'),
+          hasStartBtn: Boolean(startBtn),
+          hasSettingsBtn: Boolean(settingsBtn),
+          overflowPx,
+        };
+      })()`,
+    });
+    const startMetrics = startPageRes?.result?.value || {};
+    if (!startMetrics.hasTitle || !startMetrics.hasStartBtn || !startMetrics.hasSettingsBtn) {
+      throw new Error(`Start Page did not render expected controls: ${JSON.stringify(startMetrics)}`);
+    }
+    if ((startMetrics.overflowPx || 0) > 2) {
+      throw new Error(`Start Page horizontal overflow detected: ${startMetrics.overflowPx}px`);
+    }
+
+    // Wait for Three.js Cosmos stage boot after Start Simulation
+    await new Promise((r) => setTimeout(r, 1800));
+
+    const introAfterRes = await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `Boolean(window.__ORIGIN_STORE__?.getState?.()?.introComplete)`,
+    });
+    if (!introAfterRes?.result?.value) {
+      throw new Error('Clicking Start Simulation did not set introComplete === true');
+    }
 
     // Exercise all 6 core labs across both 1280x720 (Classroom Laptop) & 1024x768 (Tablet) viewports
     const viewports = [
@@ -197,6 +239,69 @@ async function runSmoke() {
         }
         visited.push(`${vp.label}:${view}`);
       }
+    }
+
+    // Verify Universal Codex (Encyclopedia, 3D Spectroscope, Lineage) & Game Settings Modal overlays
+    await sendCdp('Emulation.setDeviceMetricsOverride', {
+      width: 1280,
+      height: 720,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const st = window.__ORIGIN_STORE__?.getState?.();
+        st?.setCurrentView?.('particle');
+        st?.setIsCodexVisible?.(true);
+      })()`,
+    });
+    await new Promise((r) => setTimeout(r, 380));
+    const codexOverflowRes = await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const btns = Array.from(document.querySelectorAll('button'));
+        const specBtn = btns.find(b => /3D Spectroscope/i.test(b.textContent || ''));
+        if (specBtn) specBtn.click();
+        return Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      })()`,
+    });
+    await new Promise((r) => setTimeout(r, 320));
+    const lineageRes = await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const btns = Array.from(document.querySelectorAll('button'));
+        const linBtn = btns.find(b => /Lineage Map/i.test(b.textContent || ''));
+        if (linBtn) linBtn.click();
+        return Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      })()`,
+    });
+    await new Promise((r) => setTimeout(r, 220));
+    await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const st = window.__ORIGIN_STORE__?.getState?.();
+        st?.setIsCodexVisible?.(false);
+        st?.setIsSettingsModalOpen?.(true);
+      })()`,
+    });
+    await new Promise((r) => setTimeout(r, 260));
+    const settingsOverflowRes = await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        window.__ORIGIN_STORE__?.getState?.()?.setIsSettingsModalOpen?.(false);
+        return ov;
+      })()`,
+    });
+    for (const [label, res] of [
+      ['codex', codexOverflowRes],
+      ['lineage', lineageRes],
+      ['settings', settingsOverflowRes],
+    ]) {
+      const ov = Number(res?.result?.value || 0);
+      if (ov > maxOverflowPx) maxOverflowPx = ov;
+      if (ov > 2) overflowViolations.push(`1280x720-laptop/${label}: overflow ${ov}px`);
     }
 
     // 4. Cosmic Epoch GPU Frame-Time & Shader Sweep (BIG_BANG, PLASMA, STELLAR_DAWN) + Deck 7 WebGL Modules

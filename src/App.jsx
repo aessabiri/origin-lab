@@ -79,40 +79,7 @@ const App = () => {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    if (!introComplete) {
-    return (
-      <div className="w-full h-screen bg-[#030508] text-white overflow-hidden select-none">
-        <Suspense fallback={<LabLoadingFallback />}>
-          <StartPage />
-        </Suspense>
-
-        <Suspense fallback={null}>
-          {isSettingsModalOpen && <GameSettingsModal />}
-          {isCreditsModalOpen && <CreditsModal />}
-        </Suspense>
-
-        {message && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="fixed bottom-5 right-5 z-[100] max-w-md px-4 py-2.5 rounded-2xl bg-[#071120]/95 backdrop-blur-xl border border-cyan-400/50 text-cyan-100 shadow-[0_0_25px_rgba(34,211,238,0.28)] font-mono text-xs flex items-center justify-between gap-3"
-          >
-            <span className="leading-snug">{message}</span>
-            <button
-              type="button"
-              onClick={() => useStore.setState({ message: '' })}
-              className="text-slate-400 hover:text-white cursor-pointer text-xs font-bold px-1"
-              aria-label="Dismiss notification"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return () => window.removeEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   if (!introComplete) {
