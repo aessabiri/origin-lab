@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Settings, Upload, Scale, Rocket, FlaskConical, Play } from 'lucide-react';
+import { Settings, Upload, Scale, Rocket, FlaskConical, Play, GraduationCap } from 'lucide-react';
 import { useStore } from '../store.js';
 import { useInventory } from '../store/inventory.js';
 import { useAnatomyStore } from '../anatomy-lab/store.js';
@@ -130,6 +130,16 @@ export default function StartPage() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            aria-label="Open Universal Academy"
+            onClick={() => setCurrentView('tutorials')}
+            className="px-2.5 py-1.5 rounded-xl bg-[#091020] hover:bg-[#101c34] border border-white/10 text-slate-300 hover:text-white text-[10.5px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <GraduationCap className="w-3.5 h-3.5 text-cyan-300" />
+            <span className="hidden sm:inline">Academy</span>
+          </button>
+
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
