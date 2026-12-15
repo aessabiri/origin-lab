@@ -1,87 +1,90 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
 import Codex from './Codex';
 const Spectroscope3D = lazy(() => import('./Spectroscope3D'));
 import { useStore } from '../store';
+import { useInventory } from '../store/inventory';
 import { useParticleStore } from '../particle-lab/store';
-import { useProgressionStore } from '../store/progressionStore';
-import { resetAllOriginStores } from '../utils/storeReset';
-import { PARTICLE_NAMES } from '../constants/particles';
-import { useDiscoveredMatter } from '../hooks/useDiscoveredMatter';
-import { MATTER_DEFINITIONS, getMatterInfo } from '../constants/matterRegistry';
-
-import { buildLineageTree, aggregateFundamentalConstituents } from '../utils/lineageTree.js';
+import { useChemistryStore } from '../chemistry-lab/store';
+import { getMatterInfo } from '../constants/matterRegistry';
+import { getUniversalCodexData } from '../utils/codexData';
+import {
+  buildLineageTree,
+  aggregateFundamentalConstituents,
+  getDownstreamPathways,
+} from '../utils/lineageTree.js';
 import ParticleIcon from '../particle-lab/components/ParticleIcon.jsx';
 
-const TABS = {
+export const TABS = {
   CODEX: 'Codex',
-  LINEAGE: 'Lineage',
   SPECTROSCOPE: 'Spectroscope',
-  SETTINGS: 'Settings',
-  SYSTEM: 'System',
-  GOALS: 'Goals',
+  LINEAGE: 'Lineage',
 };
 
-const THEME_MAP = {
-  particle: {
-    bg: 'bg-gray-900',
-    sidebar: 'bg-gray-950',
-    border: 'border-gray-700',
-    accent: 'text-amber-300',
-    accentBg: 'bg-amber-500/20',
-    tabActive: 'bg-amber-900/30 text-amber-400 border-amber-800/50',
-    icon: '⚛️'
-  },
-  chemistry: {
-    bg: 'bg-slate-900',
-    sidebar: 'bg-slate-950',
-    border: 'border-slate-700',
-    accent: 'text-emerald-400',
-    accentBg: 'bg-emerald-500/20',
-    tabActive: 'bg-emerald-900/30 text-emerald-400 border-emerald-800/50',
-    icon: '⚗️'
-  },
-  biology: {
-    bg: 'bg-teal-950',
-    sidebar: 'bg-teal-900',
-    border: 'border-teal-800',
-    accent: 'text-teal-300',
-    accentBg: 'bg-teal-500/20',
-    tabActive: 'bg-teal-800/50 text-teal-200 border-teal-700/50',
-    icon: '🧫'
-  },
-  biotech: { 
-    bg: 'bg-indigo-950',
-    sidebar: 'bg-indigo-900',
-    border: 'border-indigo-800',
-    accent: 'text-indigo-300',
-    accentBg: 'bg-indigo-500/20',
-    tabActive: 'bg-indigo-800/50 text-indigo-200 border-indigo-700/50',
-    icon: '🧬'
-  }
-};
-
-const LabNotebook = ({ isOpen, onClose, initialTab = TABS.CODEX, onDragStart, onParticleClick, particleCategories, discoveredParticles }) => {
-  const [activeTab, setActiveTab] = useState(initialTab);
+const LabNotebook = ({
+  isOpen,
+  onClose,
+  initialTab = TABS.CODEX,
+  onDragStart,
+  onParticleClick,
+}) => {
+  const safeInitialTab = Object.values(TABS).includes(initialTab) ? initialTab : TABS.CODEX;
+  const [activeTab, setActiveTab] = useState(safeInitialTab);
   const [inspectedItem, setInspectedItem] = useState(null);
   const [isHiddenForDrag, setIsHiddenForDrag] = useState(false);
 
-  const {
-    executeReset,
-    isSandboxMode,
-    currentView
-  } = useStore();
+  const isSandboxMode = useStore((s) => s.isSandboxMode);
+  const currentView = useStore((s) => s.currentView);
+  const discoveredItems = useInventory((s) => s.discoveredItems) || [];
 
-  const { uiScale = 1, setUiScale } = useParticleStore();
-  const { level = 1, xp = 0, completedQuests = [], completedMilestones = [] } = useProgressionStore();
+  const codexGroups = useMemo(() => getUniversalCodexData(), []);
+  const allCodexIds = useMemo(() => {
+    const list = [];
+    codexGroups.forEach((g) =>
+      g.subcategories.forEach((s) => s.particles.forEach((p) => list.push(p)))
+    );
+    return list;
+  }, [codexGroups]);
 
-  const { discoveredAtoms, discoveredMolecules } = useDiscoveredMatter();
-  const theme = THEME_MAP[currentView] || THEME_MAP.particle;
+  const discoveredSet = useMemo(() => new Set(discoveredItems), [discoveredItems]);
+  const totalUnlockedCount = useMemo(
+    () => (isSandboxMode ? allCodexIds.length : allCodexIds.filter((id) => discoveredSet.has(id)).length),
+    [allCodexIds, discoveredSet, isSandboxMode]
+  );
+
+  // Never open Spectroscope or Lineage blank: default to most recently discovered item or 'water'
+  const activeItemId = useMemo(() => {
+    if (inspectedItem) return inspectedItem;
+    for (let i = discoveredItems.length - 1; i >= 0; i--) {
+      const candidate = discoveredItems[i];
+      if (allCodexIds.includes(candidate)) return candidate;
+    }
+    return 'water';
+  }, [inspectedItem, discoveredItems, allCodexIds]);
+
+  const activeInfo = useMemo(() => getMatterInfo(activeItemId) || { name: activeItemId }, [activeItemId]);
+  const isSpecimenUnlocked = isSandboxMode || discoveredSet.has(activeItemId);
+
+  const selectableGroups = useMemo(() => {
+    return codexGroups
+      .map((g) => {
+        const items = [];
+        g.subcategories.forEach((s) => {
+          s.particles.forEach((p) => {
+            if (isSandboxMode || discoveredSet.has(p) || p === activeItemId) {
+              items.push(p);
+            }
+          });
+        });
+        return { name: g.name, items };
+      })
+      .filter((g) => g.items.length > 0);
+  }, [codexGroups, isSandboxMode, discoveredSet, activeItemId]);
 
   useEffect(() => {
-    if (isOpen && initialTab) {
+    if (isOpen && Object.values(TABS).includes(initialTab)) {
       setActiveTab(initialTab);
     }
-    
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
         onClose();
@@ -94,11 +97,103 @@ const LabNotebook = ({ isOpen, onClose, initialTab = TABS.CODEX, onDragStart, on
 
   if (!isOpen) return null;
 
-  const handleParticleSelection = (particleId) => {
+  const handleSelectForLineage = (particleId) => {
     setInspectedItem(particleId);
     setActiveTab(TABS.LINEAGE);
     if (onParticleClick) onParticleClick(particleId);
   };
+
+  const handleSelectForSpectroscope = (particleId) => {
+    setInspectedItem(particleId);
+    setActiveTab(TABS.SPECTROSCOPE);
+  };
+
+  const handleSendToActiveLab = () => {
+    if (!activeItemId || !isSpecimenUnlocked) return;
+    if (currentView === 'particle' || currentView === 'physics') {
+      const pStore = useParticleStore.getState();
+      const spawned = {
+        id: `${activeItemId}-codex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        type: activeItemId,
+        x: 380 + (Math.random() - 0.5) * 80,
+        y: 260 + (Math.random() - 0.5) * 60,
+        scale: 1,
+      };
+      pStore.setParticles([...(pStore.particles || []), spawned]);
+      useStore.getState().showMessage(`⚛️ Spawned ${activeInfo.name} onto Particle Lab canvas!`);
+      onClose();
+      return;
+    }
+
+    if (currentView === 'chemistry') {
+      const cStore = useChemistryStore.getState();
+      const vessels = cStore.vessels || {};
+      const target =
+        (cStore.selectedVesselId && vessels[cStore.selectedVesselId]) ||
+        Object.values(vessels).find((v) => v && v.status !== 'broken' && v.isOpen) ||
+        Object.values(vessels)[0];
+      if (target && target.status !== 'broken') {
+        cStore.addToVessel(target.id, activeItemId, 25);
+        useStore.getState().showMessage(`⚗️ Poured 25 mL ${activeInfo.name} into ${target.name || target.id}!`);
+        onClose();
+        return;
+      }
+    }
+
+    useStore
+      .getState()
+      .showMessage(`✅ ${activeInfo.name} is unlocked across all compatible laboratories via the Universal Ledger.`);
+  };
+
+  const renderSpecimenBar = () => (
+    <div className="shrink-0 px-5 py-3 bg-[#080f1e]/95 border-b border-cyan-500/20 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-[#0e1729] border border-cyan-500/30 p-1">
+          <ParticleIcon type={activeItemId} color={activeInfo.color} isCompound={activeInfo.isChemical} />
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-black text-white truncate">{activeInfo.name}</span>
+            <span className="px-2 py-0.5 rounded bg-cyan-950/90 border border-cyan-500/30 text-[9px] font-mono font-bold uppercase text-cyan-300">
+              {activeInfo.category || 'Specimen'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <select
+          aria-label="Select Codex Specimen"
+          value={activeItemId}
+          onChange={(e) => setInspectedItem(e.target.value)}
+          className="bg-[#0b1324] border border-cyan-500/30 rounded-xl px-3 py-1.5 text-xs font-mono text-cyan-100 focus:outline-none focus:border-cyan-400 max-w-[210px] cursor-pointer"
+        >
+          {selectableGroups.map((group) => (
+            <optgroup key={group.name} label={group.name}>
+              {group.items.map((id) => {
+                const itemMeta = getMatterInfo(id);
+                return (
+                  <option key={id} value={id}>
+                    {itemMeta.name || id}
+                  </option>
+                );
+              })}
+            </optgroup>
+          ))}
+        </select>
+
+        {isSpecimenUnlocked && (
+          <button
+            type="button"
+            onClick={handleSendToActiveLab}
+            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-amber-500/20 hover:from-cyan-500/35 hover:to-amber-500/35 border border-cyan-400/50 text-cyan-100 text-[11px] font-mono font-bold uppercase tracking-wider transition-all cursor-pointer active:scale-95"
+          >
+            ⚡ Send to Active Lab
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
   const renderContent = () => {
     switch (activeTab) {
@@ -107,147 +202,39 @@ const LabNotebook = ({ isOpen, onClose, initialTab = TABS.CODEX, onDragStart, on
           <Codex
             isVisible={true}
             isEmbedded={true}
-            particleCategories={particleCategories}
-            discoveredParticles={discoveredParticles}
-            onParticleClick={handleParticleSelection}
+            onParticleClick={handleSelectForLineage}
+            onOpenSpectroscope={handleSelectForSpectroscope}
             onDragStart={onDragStart}
             onDragStateChange={setIsHiddenForDrag}
           />
         );
+      case TABS.SPECTROSCOPE:
+        return (
+          <div className="h-full flex flex-col">
+            {renderSpecimenBar()}
+            <div className="flex-1 min-h-0 p-4">
+              <Suspense
+                fallback={
+                  <div className="w-full h-full flex items-center justify-center font-mono text-xs text-cyan-400">
+                    Initializing 3D Spectroscope...
+                  </div>
+                }
+              >
+                <Spectroscope3D itemId={activeItemId} />
+              </Suspense>
+            </div>
+          </div>
+        );
       case TABS.LINEAGE:
         return (
           <div className="h-full flex flex-col">
+            {renderSpecimenBar()}
             <div className="flex-1 overflow-auto">
-                <LineageView itemId={inspectedItem} theme={theme} onSelect={setInspectedItem} />
-            </div>
-            {inspectedItem && (
-                <div className="p-4 flex justify-center border-t border-white/5">
-                    <button 
-                        onClick={() => setActiveTab(TABS.SPECTROSCOPE)}
-                        className={`px-6 py-2 rounded-full ${theme.accentBg} ${theme.accent} border border-white/10 font-bold uppercase tracking-widest text-xs hover:scale-105 transition-transform flex items-center gap-2 shadow-xl`}
-                    >
-                        <span>🔬</span> Visual Spectrum Analysis
-                    </button>
-                </div>
-            )}
-          </div>
-        );
-      case TABS.SPECTROSCOPE:
-        return (
-            <div className="p-8 h-full flex flex-col">
-                <div className="flex-1 min-h-0">
-                    <Suspense fallback={
-                      <div className="w-full h-full flex items-center justify-center font-mono text-xs text-cyan-400">
-                        Initializing 3D Spectroscope...
-                      </div>
-                    }>
-                      <Spectroscope3D itemId={inspectedItem} />
-                    </Suspense>
-                </div>
-                <div className="mt-6 flex justify-center gap-8">
-                    <button 
-                        onClick={() => setActiveTab(TABS.LINEAGE)}
-                        className="text-[10px] text-gray-500 hover:text-white transition-colors uppercase font-black tracking-[0.2em] flex items-center gap-2"
-                    >
-                        <span>🌳</span> View Lineage
-                    </button>
-                    <button 
-                        onClick={() => setActiveTab(TABS.CODEX)}
-                        className="text-[10px] text-gray-500 hover:text-white transition-colors uppercase font-black tracking-[0.2em] flex items-center gap-2"
-                    >
-                        <span>🧬</span> Return to Codex
-                    </button>
-                </div>
-            </div>
-        );
-      case TABS.SETTINGS:
-        return (
-          <div className="p-8 max-w-2xl mx-auto">
-            <h2 className={`text-3xl font-bold ${theme.accent} mb-8`}>Lab Settings</h2>
-            
-            <div className={`bg-gray-800/50 p-6 rounded-xl border ${theme.border}`}>
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-xl font-bold text-gray-200">UI Scale</span>
-                <span className={`font-mono ${theme.accent}`}>{(uiScale * 100).toFixed(0)}%</span>
-              </div>
-              <input 
-                type="range" 
-                min="0.5" 
-                max="1.5" 
-                step="0.1" 
-                value={uiScale} 
-                onChange={e => setUiScale(parseFloat(e.target.value))}
-                className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-white"
+              <LineageView
+                itemId={activeItemId}
+                onSelect={(nextId) => setInspectedItem(nextId)}
+                onOpenSpectroscope={() => setActiveTab(TABS.SPECTROSCOPE)}
               />
-              <p className="text-gray-400 text-sm mt-2">Adjust the size of particles and interface elements.</p>
-            </div>
-          </div>
-        );
-      case TABS.SYSTEM:
-        return (
-          <div className="p-8 max-w-2xl mx-auto flex flex-col items-center text-center">
-            <h2 className="text-3xl font-bold text-red-400 mb-8">System Controls</h2>
-            
-            <div className="bg-red-900/20 p-8 rounded-xl border border-red-800 mb-8 w-full">
-              <h3 className="text-xl font-bold text-red-200 mb-2">Factory Reset</h3>
-              <p className="text-red-300/70 mb-6">Irreversible. Wipes all progress, inventory ledger, discovered particles, and resets all simulation labs to singularity.</p>
-              <button 
-                onClick={() => {
-                  if (confirm('Are you absolutely sure? All labs and discoveries will be reset.')) {
-                    resetAllOriginStores();
-                    const gStore = useStore.getState();
-                    gStore.setIntroComplete?.(true);
-                    gStore.setIsNavCollapsed?.(false);
-                    gStore.setCurrentView?.('particle');
-                    onClose();
-                  }
-                }}
-                className="px-8 py-3 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg shadow-lg transition-colors"
-              >
-                Reset Everything
-              </button>
-            </div>
-
-            <div className={`bg-gray-800/50 p-6 rounded-xl border ${theme.border} w-full`}>
-              <h3 className="text-xl font-bold text-gray-200 mb-2">Version Info</h3>
-              <p className="text-gray-400 font-mono">Origin Lab v0.3.0</p>
-              <p className="text-gray-500 text-sm mt-2">Running in {isSandboxMode ? 'Sandbox' : 'Adventure'} Mode</p>
-            </div>
-          </div>
-        );
-      case TABS.GOALS:
-        const nextLevelXp = level * 1000;
-        const progressPct = Math.min(100, Math.round((xp % 1000) / 10));
-
-        return (
-          <div className="p-8 max-w-3xl mx-auto">
-            <h2 className={`text-3xl font-black ${theme.accent} mb-8 flex items-center gap-3`}>
-              <span>🎯</span> Research Telemetry & Goals
-            </h2>
-            <div className={`bg-[#0c1220] p-6 rounded-2xl border border-cyan-500/20 shadow-xl space-y-4`}>
-              <div className="flex justify-between items-center">
-                <span className="text-xs font-mono uppercase tracking-widest text-cyan-400 font-bold">Evolution Level</span>
-                <span className="text-xl font-mono font-black text-white">Tier {level}</span>
-              </div>
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs font-mono text-slate-400">
-                  <span>Experience Progress</span>
-                  <span className="text-cyan-300 font-bold">{xp} / {nextLevelXp} XP</span>
-                </div>
-                <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                  <div 
-                    className="bg-gradient-to-r from-cyan-500 to-indigo-500 h-full transition-all duration-500" 
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-              <StatCard label="Atoms" value={discoveredAtoms.length} color="text-cyan-400" border="border-cyan-500/20" />
-              <StatCard label="Molecules" value={discoveredMolecules.length} color="text-emerald-400" border="border-emerald-500/20" />
-              <StatCard label="Quests" value={completedQuests.length} color="text-amber-400" border="border-amber-500/20" />
-              <StatCard label="Milestones" value={completedMilestones.length} color="text-purple-400" border="border-purple-500/20" />
             </div>
           </div>
         );
@@ -257,38 +244,66 @@ const LabNotebook = ({ isOpen, onClose, initialTab = TABS.CODEX, onDragStart, on
   };
 
   return (
-    <div className={`fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 transition-opacity duration-150 ${isHiddenForDrag ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} onClick={onClose}>
-      <div className={`${theme.bg} border ${theme.border} rounded-2xl shadow-2xl w-full max-w-6xl h-[85vh] flex overflow-hidden`} onClick={e => e.stopPropagation()}>
-        
-        {/* Sidebar */}
-        <div className={`w-64 ${theme.sidebar} border-r ${theme.border} flex flex-col transition-colors duration-500`}>
-          <div className={`p-6 border-b ${theme.border}`}>
-            <h1 className="text-xl font-bold text-white tracking-wider flex items-center gap-2">
-              <span className="text-2xl">{theme.icon}</span> LAB NOTES
+    <div
+      className={`fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 transition-opacity duration-150 ${
+        isHiddenForDrag ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-label="Universal Codex"
+        className="bg-[#060a14]/95 border border-cyan-500/30 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] w-full max-w-6xl h-[86vh] flex overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Left Navigation Rail (Strictly 3 Scientific Codex Tabs) */}
+        <div className="w-56 shrink-0 bg-[#04070f] border-r border-cyan-500/20 flex flex-col">
+          <div className="p-5 border-b border-cyan-500/20">
+            <h1 className="text-base font-black text-white tracking-wider flex items-center gap-2 uppercase font-mono">
+              <span className="text-xl">📖</span> UNIVERSAL CODEX
             </h1>
+            <p className="text-[10px] font-mono text-cyan-400 mt-1.5 font-bold">
+              {totalUnlockedCount} / {allCodexIds.length} Unlocked
+            </p>
           </div>
-          
-          <nav className="flex-1 p-4 space-y-2">
-            <TabButton active={activeTab === TABS.CODEX} onClick={() => setActiveTab(TABS.CODEX)} icon="🧬" theme={theme}>Codex</TabButton>
-            <TabButton active={activeTab === TABS.LINEAGE} onClick={() => setActiveTab(TABS.LINEAGE)} icon="🌳" theme={theme}>Lineage</TabButton>
-            <TabButton active={activeTab === TABS.SPECTROSCOPE} onClick={() => setActiveTab(TABS.SPECTROSCOPE)} icon="🔬" theme={theme}>Spectroscope</TabButton>
-            <TabButton active={activeTab === TABS.GOALS} onClick={() => setActiveTab(TABS.GOALS)} icon="🎯" theme={theme}>Goals</TabButton>
-            <TabButton active={activeTab === TABS.SETTINGS} onClick={() => setActiveTab(TABS.SETTINGS)} icon="⚙️" theme={theme}>Settings</TabButton>
-            <TabButton active={activeTab === TABS.SYSTEM} onClick={() => setActiveTab(TABS.SYSTEM)} icon="⚠️" theme={theme}>System</TabButton>
+
+          <nav aria-label="Codex Sections" className="flex-1 p-3 space-y-1.5">
+            <TabButton
+              active={activeTab === TABS.CODEX}
+              onClick={() => setActiveTab(TABS.CODEX)}
+              icon="📖"
+            >
+              Encyclopedia
+            </TabButton>
+            <TabButton
+              active={activeTab === TABS.SPECTROSCOPE}
+              onClick={() => setActiveTab(TABS.SPECTROSCOPE)}
+              icon="🔬"
+            >
+              3D Spectroscope
+            </TabButton>
+            <TabButton
+              active={activeTab === TABS.LINEAGE}
+              onClick={() => setActiveTab(TABS.LINEAGE)}
+              icon="🌳"
+            >
+              Lineage Map
+            </TabButton>
           </nav>
 
-          <div className={`p-4 border-t ${theme.border}`}>
-            <button 
+          <div className="p-3 border-t border-cyan-500/20">
+            <button
+              type="button"
               onClick={onClose}
-              className="w-full py-2 px-4 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition-colors font-semibold"
+              className="w-full py-2 px-4 bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white rounded-xl transition-colors font-mono text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
-              Close Notebook
+              Close Codex
             </button>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto relative">
+        {/* Main Panel */}
+        <div className="flex-1 min-w-0 overflow-hidden relative flex flex-col">
           {renderContent()}
         </div>
       </div>
@@ -296,79 +311,59 @@ const LabNotebook = ({ isOpen, onClose, initialTab = TABS.CODEX, onDragStart, on
   );
 };
 
-const TreeNode = ({ node, onSelect, isRoot = false, level = 0 }) => {
+const TreeNode = ({ node, onSelect, isRoot = false, level = 0, maxDepth = 2 }) => {
   if (!node) return null;
   const hasChildren = node.children && node.children.length > 0;
+  const shouldExpandChildren = hasChildren && level < maxDepth;
 
   return (
     <div className="flex flex-col items-center select-none">
-      {/* Node Card */}
       <button
+        type="button"
         onClick={() => onSelect(node.type)}
-        className={`group relative flex items-center gap-3 px-4 py-2.5 rounded-2xl border transition-all duration-200 hover:scale-105 active:scale-95 shadow-xl ${
-          isRoot 
-            ? 'bg-gradient-to-r from-[#172338] to-[#101929] border-cyan-400 ring-2 ring-cyan-400/50 shadow-[0_0_25px_rgba(6,182,212,0.3)] z-20' 
+        className={`group relative flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border transition-all duration-200 hover:scale-105 active:scale-95 shadow-xl cursor-pointer ${
+          isRoot
+            ? 'bg-gradient-to-r from-[#172338] to-[#101929] border-cyan-400 ring-2 ring-cyan-400/50 shadow-[0_0_25px_rgba(6,182,212,0.3)] z-20'
             : 'bg-[#0f1728]/90 hover:bg-[#152038] border-cyan-500/30 hover:border-amber-400/60'
         }`}
       >
-        {/* Quantity Badge */}
         {node.count > 1 && (
-          <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-xs font-black">
+          <span className="px-1.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono text-[11px] font-black">
             {node.count}×
           </span>
         )}
 
-        {/* Mini Icon */}
-        <div className="w-8 h-8 relative flex items-center justify-center">
+        <div className="w-7 h-7 relative flex items-center justify-center shrink-0">
           <ParticleIcon type={node.type} color={node.color} />
         </div>
 
-        {/* Text Details */}
         <div className="flex flex-col items-start text-left">
-          <span className="text-xs font-bold text-white group-hover:text-cyan-200 transition-colors">
+          <span className="text-xs font-bold text-white group-hover:text-cyan-200 transition-colors whitespace-nowrap">
             {node.name}
           </span>
-          <span className="text-[9px] font-mono text-slate-400 uppercase tracking-widest">
+          <span className="text-[9px] font-mono text-slate-400 uppercase tracking-widest whitespace-nowrap">
             {node.category}
           </span>
         </div>
 
-        {/* Hover inspect tooltip */}
-        {!isRoot && (
-          <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-[#0a0f18] border border-cyan-500/40 text-[9px] font-mono text-cyan-300 px-2 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-30">
-            Focus Lineage
-          </div>
+        {hasChildren && !shouldExpandChildren && (
+          <span className="ml-1 px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-500/30 text-[9px] font-mono text-cyan-300">
+            +{node.children.length}
+          </span>
         )}
       </button>
 
-      {/* Children Branches */}
-      {hasChildren && (
-        <div className="flex flex-col items-center w-full mt-3">
-          {/* Vertical stem down from parent */}
-          <div className="w-0.5 h-6 bg-gradient-to-b from-cyan-400/80 to-cyan-500/30"></div>
-
-          {/* Children container with horizontal connector */}
-          <div className="relative flex justify-center gap-6 pt-3">
-            {node.children.length > 1 && (
-              <div 
-                className="absolute top-0 h-0.5 bg-cyan-500/40 rounded-full" 
-                style={{ 
-                  left: '20px', 
-                  right: '20px' 
-                }} 
-              />
-            )}
-
+      {shouldExpandChildren && (
+        <div className="flex flex-col items-center w-full mt-2.5">
+          <div className="w-0.5 h-5 bg-gradient-to-b from-cyan-400/80 to-cyan-500/30"></div>
+          <div className="relative flex flex-wrap justify-center gap-4 pt-3">
             {node.children.map((child, idx) => (
               <div key={`${child.type}-${idx}-${level}`} className="relative flex flex-col items-center">
-                {/* Vertical connector line from crossbar */}
-                {node.children.length > 1 && (
-                  <div className="w-0.5 h-3 bg-cyan-500/40 -mt-3 mb-0"></div>
-                )}
-                <TreeNode 
-                  node={child} 
-                  onSelect={onSelect} 
-                  level={level + 1} 
+                <TreeNode
+                  node={child}
+                  onSelect={onSelect}
+                  level={level + 1}
+                  maxDepth={maxDepth}
                 />
               </div>
             ))}
@@ -379,98 +374,100 @@ const TreeNode = ({ node, onSelect, isRoot = false, level = 0 }) => {
   );
 };
 
-const LineageView = ({ itemId, theme, onSelect }) => {
-  if (!itemId) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full text-slate-500 p-8">
-        <span className="text-6xl mb-4">🌳</span>
-        <h3 className="text-2xl font-black font-sans uppercase tracking-wider text-slate-300">
-          The Tree of Matter
-        </h3>
-        <p className="mt-2 text-sm text-slate-500 font-mono">
-          Select any element, molecule, or hadron in the Codex to trace its subatomic ancestry.
-        </p>
-      </div>
-    );
-  }
+function hasDeeperLevels(node, depth = 0, limit = 2) {
+  if (!node || !node.children || node.children.length === 0) return false;
+  if (depth >= limit) return true;
+  return node.children.some((c) => hasDeeperLevels(c, depth + 1, limit));
+}
 
-  const info = getMatterInfo(itemId);
-  const treeData = buildLineageTree(itemId);
-  const fundamentalStats = aggregateFundamentalConstituents(itemId);
+const LineageView = ({ itemId, onSelect, onOpenSpectroscope }) => {
+  const [expandSubatomic, setExpandSubatomic] = useState(false);
+
+  useEffect(() => {
+    setExpandSubatomic(false);
+  }, [itemId]);
+
+  const info = useMemo(() => getMatterInfo(itemId), [itemId]);
+  const treeData = useMemo(() => buildLineageTree(itemId), [itemId]);
+  const fundamentalStats = useMemo(() => aggregateFundamentalConstituents(itemId), [itemId]);
+  const downstream = useMemo(() => getDownstreamPathways(itemId, 12), [itemId]);
+  const canExpandMore = useMemo(() => hasDeeperLevels(treeData, 0, 2), [treeData]);
+
+  if (!itemId) return null;
 
   return (
-    <div className="p-6 min-h-full flex flex-col items-center max-w-6xl mx-auto custom-scrollbar">
-      
-      {/* Header & Subtitle */}
-      <div className="w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b border-cyan-500/20 mb-6">
+    <div className="p-5 min-h-full flex flex-col items-center max-w-5xl mx-auto custom-scrollbar space-y-6">
+      {/* Header */}
+      <div className="w-full flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-cyan-500/20">
         <div>
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">🧬</span>
-            <h2 className="text-2xl font-black font-sans uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300">
-              Lineage: {info.name}
-            </h2>
-          </div>
-          <p className="text-xs text-slate-400 mt-1 font-mono">
-            Recursive breakdown from macroscopic compound down to fundamental quarks & leptons
+          <h2 className="text-xl font-black font-sans uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300">
+            🌳 Ancestry &amp; Synthesis: {info.name}
+          </h2>
+          <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
+            Click any ancestor or downstream pathway to trace reality across scales
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-xl bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold">
-            {info.category || 'Compound'}
-          </span>
+          {canExpandMore && (
+            <button
+              type="button"
+              onClick={() => setExpandSubatomic((v) => !v)}
+              className={`px-3 py-1.5 rounded-xl border text-[10px] font-mono font-bold uppercase cursor-pointer transition-colors ${
+                expandSubatomic
+                  ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+              }`}
+            >
+              {expandSubatomic ? 'Compact Atomic View' : 'Expand Subatomic Nucleons'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenSpectroscope}
+            className="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[10px] font-mono font-bold uppercase cursor-pointer"
+          >
+            🔬 Inspect in 3D
+          </button>
         </div>
       </div>
 
-      {/* Main Interactive Tree Container */}
-      <div className="w-full flex-1 flex justify-center items-start py-6 px-4 overflow-x-auto custom-scrollbar">
+      {/* Upstream Ancestry Tree */}
+      <div className="w-full flex justify-center items-start py-4 px-3 overflow-x-auto custom-scrollbar rounded-2xl bg-[#040812]/80 border border-white/[0.06]">
         {treeData ? (
-          <TreeNode node={treeData} onSelect={onSelect} isRoot={true} />
+          <TreeNode
+            node={treeData}
+            onSelect={onSelect}
+            isRoot={true}
+            maxDepth={expandSubatomic ? 5 : 2}
+          />
         ) : (
-          <p className="text-slate-500 font-mono text-sm">No constituent sub-particles available.</p>
+          <p className="text-slate-500 font-mono text-sm">Elementary constituent of universal matter.</p>
         )}
       </div>
 
-      {/* Fundamental Ledger Summary Cards */}
-      <div className="w-full mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-[#0f1726]/90 border border-amber-500/30 flex flex-col gap-1 shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-amber-400 uppercase font-black">Up Quarks (u)</span>
-            <span className="text-xs">⚡</span>
-          </div>
-          <span className="text-2xl font-mono font-black text-amber-300">
-            {fundamentalStats.upQuarks}
-          </span>
+      {/* Exact Fundamental Constituents Ledger */}
+      <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="p-3.5 rounded-2xl bg-[#0b1324] border border-amber-500/30 flex flex-col gap-0.5">
+          <span className="text-[10px] font-mono text-amber-400 uppercase font-black">Up Quarks (u)</span>
+          <span className="text-2xl font-mono font-black text-amber-300">{fundamentalStats.upQuarks}</span>
           <span className="text-[9px] font-mono text-slate-500">+2/3 e charge each</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#0f1726]/90 border border-indigo-500/30 flex flex-col gap-1 shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-indigo-400 uppercase font-black">Down Quarks (d)</span>
-            <span className="text-xs">⚡</span>
-          </div>
-          <span className="text-2xl font-mono font-black text-indigo-300">
-            {fundamentalStats.downQuarks}
-          </span>
+        <div className="p-3.5 rounded-2xl bg-[#0b1324] border border-indigo-500/30 flex flex-col gap-0.5">
+          <span className="text-[10px] font-mono text-indigo-400 uppercase font-black">Down Quarks (d)</span>
+          <span className="text-2xl font-mono font-black text-indigo-300">{fundamentalStats.downQuarks}</span>
           <span className="text-[9px] font-mono text-slate-500">-1/3 e charge each</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#0f1726]/90 border border-cyan-500/30 flex flex-col gap-1 shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-cyan-400 uppercase font-black">Electrons (e⁻)</span>
-            <span className="text-xs">✨</span>
-          </div>
-          <span className="text-2xl font-mono font-black text-cyan-300">
-            {fundamentalStats.electrons}
-          </span>
+        <div className="p-3.5 rounded-2xl bg-[#0b1324] border border-cyan-500/30 flex flex-col gap-0.5">
+          <span className="text-[10px] font-mono text-cyan-400 uppercase font-black">Electrons (e⁻)</span>
+          <span className="text-2xl font-mono font-black text-cyan-300">{fundamentalStats.electrons}</span>
           <span className="text-[9px] font-mono text-slate-500">-1 e charge each</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#0f1726]/90 border border-emerald-500/30 flex flex-col gap-1 shadow-lg">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-emerald-400 uppercase font-black">Net Charge (Q)</span>
-            <span className="text-xs">⚖️</span>
-          </div>
+        <div className="p-3.5 rounded-2xl bg-[#0b1324] border border-emerald-500/30 flex flex-col gap-0.5">
+          <span className="text-[10px] font-mono text-emerald-400 uppercase font-black">Net Charge (Q)</span>
           <span className="text-2xl font-mono font-black text-emerald-300">
             {fundamentalStats.netCharge >= 0 ? `+${fundamentalStats.netCharge}` : fundamentalStats.netCharge} e
           </span>
@@ -478,34 +475,69 @@ const LineageView = ({ itemId, theme, onSelect }) => {
         </div>
       </div>
 
-      {/* Description card */}
-      <div className="w-full mt-4 p-4 rounded-2xl bg-[#0a0e17]/80 border border-cyan-500/15 text-center text-xs text-slate-400 font-sans">
-        "{info.description || 'Elementary constituent of universal matter.'}"
+      {/* Bidirectional Downstream Synthesis Pathways ("Used To Forge ->") */}
+      <div className="w-full space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-mono font-black uppercase tracking-widest text-emerald-300">
+            🚀 Used To Forge → ({downstream.length} Downstream Pathways)
+          </h3>
+        </div>
+        {downstream.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {downstream.map((p, idx) => (
+              <button
+                key={`${p.kind}-${p.reactionId || p.targetType}-${idx}`}
+                type="button"
+                onClick={() => p.targetType && onSelect(p.targetType)}
+                className="p-3 rounded-xl bg-[#0b1324] hover:bg-[#111e38] border border-emerald-500/25 hover:border-emerald-400/60 text-left transition-all cursor-pointer flex flex-col gap-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-white truncate">{p.name}</span>
+                  <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30 shrink-0">
+                    {p.kind === 'reaction' ? '⚗️ Rxn' : '⚛️ Forge'}
+                  </span>
+                </div>
+                {p.equation ? (
+                  <span className="text-[10px] font-mono text-cyan-300 truncate">{p.equation}</span>
+                ) : (
+                  <span className="text-[10px] font-mono text-slate-400 truncate">{p.category}</span>
+                )}
+                {typeof p.deltaHKjMol === 'number' && (
+                  <span className="text-[9px] font-mono text-amber-300">
+                    ΔH° = {p.deltaHKjMol > 0 ? `+${p.deltaHKjMol}` : p.deltaHKjMol} kJ/mol
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="p-3.5 rounded-xl bg-[#0a101d] border border-white/[0.06] text-xs font-mono text-slate-500">
+            Terminal apex structure in the current synthesis catalog.
+          </div>
+        )}
       </div>
 
+      {/* Description */}
+      <div className="w-full p-3.5 rounded-2xl bg-[#0a0e17]/80 border border-cyan-500/15 text-center text-xs text-slate-400 font-sans">
+        "{info.description || 'Fundamental constituent of universal matter.'}"
+      </div>
     </div>
   );
 };
 
-const TabButton = ({ children, active, onClick, icon, theme }) => (
+const TabButton = ({ children, active, onClick, icon }) => (
   <button
+    type="button"
     onClick={onClick}
-    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
-      active 
-        ? `${theme.tabActive} border shadow-inner` 
-        : 'text-gray-400 hover:bg-white/5 hover:text-gray-200'
+    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 cursor-pointer border ${
+      active
+        ? 'bg-cyan-500/15 text-cyan-200 border-cyan-400/50 shadow-[0_0_15px_rgba(34,211,238,0.15)]'
+        : 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
     }`}
   >
-    <span className="text-xl">{icon}</span>
-    <span className="font-semibold text-sm uppercase tracking-wider">{children}</span>
+    <span className="text-lg">{icon}</span>
+    <span className="font-mono font-bold text-xs uppercase tracking-wider">{children}</span>
   </button>
-);
-
-const StatCard = ({ label, value, color, border }) => (
-  <div className={`bg-gray-800/50 p-6 rounded-xl border ${border} flex items-center justify-between`}>
-    <span className="text-gray-400 font-bold uppercase text-xs tracking-tighter">{label}</span>
-    <span className={`text-3xl font-mono font-bold ${color}`}>{value}</span>
-  </div>
 );
 
 export default LabNotebook;
