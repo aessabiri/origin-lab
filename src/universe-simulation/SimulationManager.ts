@@ -14,6 +14,7 @@ import { EarthStage } from './stages/EarthStage';
 import { AudioManager } from './AudioManager';
 import { WarpVertexShader, WarpFragmentShader } from './shaders/WarpShaders';
 import { CockpitRig } from './CockpitSceneBuilder.js';
+import { FlightController, FlightTelemetry } from './FlightController';
 
 export enum Epoch {
   BIG_BANG,
@@ -42,6 +43,7 @@ export class SimulationManager {
   private onUpdateCallback: ((time: number) => void) | null = null;
   private onArkReadyCallback: (() => void) | null = null;
   private cockpitRig!: any;
+  private flightController!: FlightController;
   private manualCockpitEnabled: boolean = true;
 
   // Time Controls
@@ -111,6 +113,7 @@ export class SimulationManager {
 
       // Dedicated depth-cleared 3D Starship Cockpit rig (Cosmos Bridge only)
       this.cockpitRig = new CockpitRig(width / height);
+      this.flightController = new FlightController(this.scene);
 
       this.resizeListener = () => this.onWindowResize();
       window.addEventListener('resize', this.resizeListener);
@@ -447,6 +450,54 @@ export class SimulationManager {
     }
   }
 
+  public setFlightMode(enabled: boolean) {
+    if (!this.flightController) return;
+    const allow = Boolean(enabled) && this.epoch !== Epoch.BIG_BANG;
+    this.flightController.setEnabled(allow, this.camera);
+    if (this.controls) {
+      this.controls.enabled = !allow;
+    }
+  }
+
+  public isFlightMode(): boolean {
+    return Boolean(this.flightController && this.flightController.isEnabled());
+  }
+
+  public setWaypointTarget(
+    sectorId: string | null,
+    direction: [number, number, number] = [0, 0, -1],
+    label = '',
+    onArrive?: (sectorId: string) => void
+  ) {
+    if (this.flightController) {
+      this.flightController.setWaypoint(sectorId, direction, label, onArrive);
+    }
+  }
+
+  public setFlightThrustInput(val: number) {
+    if (this.flightController) {
+      this.flightController.setThrustInput(val);
+    }
+  }
+
+  public steerShipBy(dYaw: number, dPitch: number) {
+    if (this.flightController) {
+      this.flightController.steerBy(dYaw, dPitch);
+    }
+  }
+
+  public triggerAutopilotJump(onArrive?: (sectorId: string) => void) {
+    if (!this.flightController || this.epoch === Epoch.BIG_BANG) return false;
+    if (this.controls) {
+      this.controls.enabled = false;
+    }
+    return this.flightController.triggerAutopilotJump(onArrive);
+  }
+
+  public getFlightTelemetry(): FlightTelemetry | null {
+    return this.flightController ? this.flightController.getTelemetry() : null;
+  }
+
   public onArkReady(cb: () => void) {
     this.onArkReadyCallback = cb;
   }
@@ -505,9 +556,22 @@ export class SimulationManager {
     if (this.currentStage) {
       this.currentStage.update(this.simTime * 1000, simDelta, this.renderer);
       const target = this.currentStage.getFocusTarget();
-      if (target && this.controls) this.controls.target.lerp(target, 0.1);
+      if (target && this.controls && (!this.flightController || !this.flightController.isEnabled())) {
+        this.controls.target.lerp(target, 0.1);
+      }
     }
-    if (this.controls && this.controls.enabled) this.controls.update();
+    const flightActive = Boolean(
+      this.flightController && this.flightController.isEnabled() && this.epoch !== Epoch.BIG_BANG
+    );
+    if (flightActive) {
+      if (this.controls && this.controls.enabled) this.controls.enabled = false;
+      this.flightController.update(realDelta, this.camera, this.warpPass);
+    } else {
+      if (this.flightController) {
+        this.flightController.update(realDelta, this.camera, this.warpPass);
+      }
+      if (this.controls && this.controls.enabled) this.controls.update();
+    }
     if (this.warpPass) this.warpPass.uniforms.time.value = time * 0.001;
     if (this.composer) this.composer.render();
 
@@ -594,6 +658,9 @@ export class SimulationManager {
     if (this.currentStage) {
       this.currentStage.destroy();
       this.currentStage = null;
+    }
+    if (this.flightController) {
+      this.flightController.dispose();
     }
     if (this.cockpitRig) {
       this.cockpitRig.dispose();

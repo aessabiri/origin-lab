@@ -6,6 +6,8 @@ import { useInventory } from '../store/inventory';
 import { useBioStore } from '../biology-lab/store';
 import { useAnatomyStore, computeSystemicHomeostasis } from '../anatomy-lab/store';
 import { computeNextStarshipObjective } from '../constants/starshipDecks';
+import { getSectorById, MAIN_ROUTE_SECTORS } from '../constants/galaxySectors';
+import { useAstrogationStore } from '../store/astrogationStore';
 import { cosmicAudio } from '../utils/cosmicAudioBus';
 import {
   useCosmicClockStore,
@@ -59,6 +61,15 @@ const UniverseSimulationView = () => {
   const igniteBigBangToPlasma = useCosmicClockStore((state) => state.igniteBigBangToPlasma);
   const lastSyncedEpochRef = useRef(cosmicYearsToEpochIndex(cosmicAgeYears));
 
+  const currentSectorId = useAstrogationStore((state) => state.currentSectorId);
+  const selectedWaypointId = useAstrogationStore((state) => state.selectedWaypointId);
+  const unlockedSectorIds = useAstrogationStore((state) => state.unlockedSectorIds);
+  const flightModeEnabled = useAstrogationStore((state) => state.flightModeEnabled);
+  const toggleFlightMode = useAstrogationStore((state) => state.toggleFlightMode);
+  const setIsGalaxyMapOpen = useAstrogationStore((state) => state.setIsGalaxyMapOpen);
+  const syncMilestoneProgress = useAstrogationStore((state) => state.syncMilestoneProgress);
+  const arriveAtSector = useAstrogationStore((state) => state.arriveAtSector);
+
   const [currentEpoch, setCurrentEpoch] = useState(() => cosmicYearsToEpochIndex(cosmicAgeYears));
   const [isPaused, setIsPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -67,6 +78,8 @@ const UniverseSimulationView = () => {
   const [hoveredCockpitBtn, setHoveredCockpitBtn] = useState(null);
   const [bigBangStatus, setBigBangStatus] = useState(null);
   const [isPureSpace, setIsPureSpace] = useState(false);
+  const [flightTelemetry, setFlightTelemetry] = useState(null);
+  const hasInitializedAstroSyncRef = useRef(false);
 
   const togglePureSpace = useCallback(() => {
     setIsPureSpace((prev) => {
@@ -79,13 +92,17 @@ const UniverseSimulationView = () => {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-      if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key?.toLowerCase();
+      if (key === 'h') {
         togglePureSpace();
+      } else if (key === 'f' && currentEpoch !== Epoch.BIG_BANG) {
+        toggleFlightMode();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [togglePureSpace]);
+  }, [togglePureSpace, toggleFlightMode, currentEpoch]);
 
   const systemicHomeostasis = useMemo(
     () =>
@@ -194,6 +211,9 @@ const UniverseSimulationView = () => {
       if (now - lastStatusPush > 120) {
         lastStatusPush = now;
         setBigBangStatus(manager.getBigBangStatus());
+        if (manager.isFlightMode()) {
+          setFlightTelemetry(manager.getFlightTelemetry());
+        }
       }
     });
 
@@ -267,6 +287,55 @@ const UniverseSimulationView = () => {
       }
     }
   }, [cosmicAgeYears]);
+
+  // Progressive galaxy astrogation milestone unlock synchronization
+  useEffect(() => {
+    const silent = !hasInitializedAstroSyncRef.current;
+    hasInitializedAstroSyncRef.current = true;
+    syncMilestoneProgress(
+      nextObjective.stepIndex,
+      { simulationMode, campaignCompleted },
+      { silent }
+    );
+  }, [nextObjective.stepIndex, simulationMode, campaignCompleted, syncMilestoneProgress]);
+
+  const handleSectorArrival = useCallback(
+    (sectorId) => {
+      const res = arriveAtSector(sectorId);
+      if (!res?.sector) return;
+      handleSelectEpoch(res.sector.epochIndex);
+      managerRef.current?.getCockpitRig?.()?.triggerWarpKickback?.();
+      cosmicAudio.playSynthesisChord();
+    },
+    [arriveAtSector, handleSelectEpoch]
+  );
+
+  // Sync flight mode & 3D waypoint beacon with SimulationManager
+  useEffect(() => {
+    const manager = managerRef.current;
+    if (!manager) return;
+    const allowFlight = flightModeEnabled && currentEpoch !== Epoch.BIG_BANG;
+    manager.setFlightMode(allowFlight);
+    const wp = getSectorById(selectedWaypointId) || getSectorById(currentSectorId);
+    if (wp) {
+      manager.setWaypointTarget(wp.id, wp.beaconDirection, wp.name, handleSectorArrival);
+    }
+    if (allowFlight) {
+      setFlightTelemetry(manager.getFlightTelemetry());
+    } else {
+      setFlightTelemetry(null);
+    }
+  }, [flightModeEnabled, currentEpoch, selectedWaypointId, currentSectorId, handleSectorArrival]);
+
+  const activeWaypoint = useMemo(
+    () => getSectorById(selectedWaypointId) || getSectorById(currentSectorId),
+    [selectedWaypointId, currentSectorId]
+  );
+
+  const unlockedMainCount = useMemo(() => {
+    const unlockedSet = new Set(unlockedSectorIds || []);
+    return MAIN_ROUTE_SECTORS.filter((s) => unlockedSet.has(s.id)).length;
+  }, [unlockedSectorIds]);
 
   const handleTogglePause = useCallback(() => {
     if (!managerRef.current) return;
@@ -508,6 +577,30 @@ const UniverseSimulationView = () => {
 
               <button
                 type="button"
+                aria-label="Open Galaxy Map"
+                onClick={() => setIsGalaxyMapOpen(true)}
+                title="Open Progressive Galaxy Astrogation Chart (M)"
+                className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-cyan-400/40 hover:border-cyan-300/70 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-cyan-200 hover:text-white cursor-pointer transition-all shrink-0"
+              >
+                🗺️ Galaxy ({unlockedMainCount}/10)
+              </button>
+
+              <button
+                type="button"
+                aria-label="Toggle Ship Steering"
+                onClick={toggleFlightMode}
+                title="Toggle Kinematic Ship Steering (F)"
+                className={`px-2.5 py-1.5 rounded-full border backdrop-blur-xl text-[10px] font-mono font-bold uppercase cursor-pointer transition-all shrink-0 ${
+                  flightModeEnabled
+                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-100'
+                    : 'bg-[#050b18]/85 hover:bg-emerald-500/15 border-white/15 hover:border-emerald-400/50 text-slate-200 hover:text-emerald-200'
+                }`}
+              >
+                ✈️ {flightModeEnabled ? 'Steer ON [F]' : 'Steer [F]'}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => useStore.getState().setIsDeckMapOpen(true)}
                 title="Open Starship Decks"
                 className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400/50 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-slate-200 hover:text-white cursor-pointer transition-all shrink-0"
@@ -557,6 +650,84 @@ const UniverseSimulationView = () => {
         <div className="absolute bottom-[32%] left-1/2 -translate-x-1/2 z-30 pointer-events-none px-4 py-1.5 rounded-full bg-[#040916]/85 border border-cyan-400/60 shadow-[0_0_24px_rgba(34,211,238,0.35)] flex items-center gap-2 text-cyan-100 text-xs font-bold tracking-wider uppercase whitespace-nowrap">
           <span className="text-base leading-none">{hoveredCockpitBtn.icon || '🛸'}</span>
           <span>{hoveredCockpitBtn.shortTitle || hoveredCockpitBtn.label}</span>
+        </div>
+      )}
+
+      {/* Lightweight Kinematic Flight & Waypoint Beacon HUD */}
+      {currentEpoch !== Epoch.BIG_BANG && flightModeEnabled && !isPureSpace && activeWaypoint && (
+        <div
+          aria-label="Ship Flight HUD"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(94vw,640px)] px-3.5 py-2.5 rounded-xl bg-[#040811]/92 border border-cyan-400/35 backdrop-blur-md flex flex-col gap-2 pointer-events-auto"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-bold">
+                {activeWaypoint.code}
+              </span>
+              <span className="text-white font-bold truncate">{activeWaypoint.name}</span>
+              <span className="text-slate-400 shrink-0">
+                {activeWaypoint.distanceRemainingKly.toFixed(1)} kly
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={
+                  (flightTelemetry?.alignmentDot ?? 0) > 0.9
+                    ? 'text-emerald-300 font-bold'
+                    : 'text-amber-300'
+                }
+              >
+                {(flightTelemetry?.alignmentDot ?? 0) > 0.9 ? '● BEACON LOCKED' : '○ ALIGN TO GATE'}
+              </span>
+              <span className="text-cyan-300 font-bold">
+                {(flightTelemetry?.speed ?? 0).toFixed(2)} c
+              </span>
+            </div>
+          </div>
+
+          <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              className="h-full bg-cyan-400 transition-all duration-100"
+              style={{ width: `${flightTelemetry?.waypointProgress ?? 0}%` }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[9.5px] text-slate-400">
+              WASD / Arrows Steer · Q/E Pitch · Shift Boost · [F] Exit
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onPointerDown={() => managerRef.current?.setFlightThrustInput(1.0)}
+                onPointerUp={() => managerRef.current?.setFlightThrustInput(0)}
+                onPointerLeave={() => managerRef.current?.setFlightThrustInput(0)}
+                className="px-2 py-1 rounded bg-[#080f1d] hover:bg-cyan-500/20 border border-white/[0.1] font-mono text-[10px] font-bold text-cyan-200 cursor-pointer"
+              >
+                ▲ Thrust
+              </button>
+              <button
+                type="button"
+                onPointerDown={() => managerRef.current?.setFlightThrustInput(-1.0)}
+                onPointerUp={() => managerRef.current?.setFlightThrustInput(0)}
+                onPointerLeave={() => managerRef.current?.setFlightThrustInput(0)}
+                className="px-2 py-1 rounded bg-[#080f1d] hover:bg-amber-500/20 border border-white/[0.1] font-mono text-[10px] font-bold text-amber-200 cursor-pointer"
+              >
+                ▼ Brake
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  managerRef.current?.triggerAutopilotJump((arrivedId) => {
+                    handleSectorArrival(arrivedId);
+                  })
+                }
+                className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 font-mono text-[10px] font-bold text-emerald-200 cursor-pointer"
+              >
+                ⚡ Autopilot Warp
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

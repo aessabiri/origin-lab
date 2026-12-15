@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { useStore } from './store.js';
 import { useInventory } from './store/inventory.js';
 import { useProgressionStore } from './store/progressionStore.js';
+import { useAstrogationStore } from './store/astrogationStore.js';
 import Navigation from './components/Navigation.jsx';
 import CosmicCommandBar from './components/CosmicCommandBar.jsx';
 import StarshipTransitOverlay from './components/StarshipTransitOverlay.jsx';
@@ -11,6 +12,7 @@ const StartPage = lazy(() => import('./components/StartPage.jsx'));
 const GameSettingsModal = lazy(() => import('./components/GameSettingsModal.jsx'));
 const LabNotebook = lazy(() => import('./components/LabNotebook.jsx'));
 const StarshipDeckMapModal = lazy(() => import('./components/StarshipDeckMapModal.jsx'));
+const GalaxyAstrogationModal = lazy(() => import('./components/GalaxyAstrogationModal.jsx'));
 const HumanBirthAwakeningModal = lazy(() => import('./components/HumanBirthAwakeningModal.jsx'));
 const CreditsModal = lazy(() => import('./components/CreditsModal.jsx'));
 const CommunityModuleHost = lazy(() => import('./components/CommunityModuleHost.jsx'));
@@ -45,6 +47,7 @@ const App = () => {
   const isCodexVisible = useStore((s) => s.isCodexVisible);
   const setIsCodexVisible = useStore((s) => s.setIsCodexVisible);
   const isDeckMapOpen = useStore((s) => s.isDeckMapOpen);
+  const isGalaxyMapOpen = useAstrogationStore((s) => s.isGalaxyMapOpen);
   const isBirthModalOpen = useStore((s) => s.isBirthModalOpen);
   const isCreditsModalOpen = useStore((s) => s.isCreditsModalOpen);
   const isSettingsModalOpen = useStore((s) => s.isSettingsModalOpen);
@@ -75,6 +78,12 @@ const App = () => {
         const st = useStore.getState();
         if (st.introComplete) {
           st.setIsCodexVisible(!st.isCodexVisible);
+        }
+      } else if (e.key && e.key.toLowerCase() === 'm') {
+        const st = useStore.getState();
+        if (st.introComplete) {
+          const astro = useAstrogationStore.getState();
+          astro.setIsGalaxyMapOpen(!astro.isGalaxyMapOpen);
         }
       }
     };
@@ -156,6 +165,7 @@ const App = () => {
         )}
         {isSettingsModalOpen && <GameSettingsModal />}
         {isDeckMapOpen && <StarshipDeckMapModal />}
+        {isGalaxyMapOpen && <GalaxyAstrogationModal />}
         {isBirthModalOpen && <HumanBirthAwakeningModal />}
         {isCreditsModalOpen && <CreditsModal />}
       </Suspense>

@@ -4,6 +4,7 @@ import { usePlanetaryStore } from '../store/planetaryStore';
 import { useAnatomyStore } from '../anatomy-lab/store';
 import { useBioStore } from '../biology-lab/store';
 import { useProgressionStore } from '../store/progressionStore';
+import { useAstrogationStore } from '../store/astrogationStore';
 import { useStore } from '../store';
 import { useModuleSaveStore } from '../core/bridge/moduleSaveStore';
 import { getRegisteredManifestMap } from '../core/bridge/moduleRegistry';
@@ -21,6 +22,7 @@ export function createTimeCapsuleSnapshot(label = 'Origin Lab Carbon Snapshot') 
   const anatomyState = useAnatomyStore.getState();
   const bioState = useBioStore.getState();
   const progressionState = useProgressionStore.getState();
+  const astrogationState = useAstrogationStore.getState();
   const rootState = useStore.getState();
 
   return {
@@ -103,6 +105,15 @@ export function createTimeCapsuleSnapshot(label = 'Origin Lab Carbon Snapshot') 
       level: progressionState.level ?? 1,
       completedMilestones: progressionState.completedMilestones || ['big_bang'],
       completedQuests: progressionState.completedQuests || [],
+    },
+    astrogation: {
+      currentSectorId: astrogationState.currentSectorId,
+      selectedWaypointId: astrogationState.selectedWaypointId,
+      unlockedSectorIds: astrogationState.unlockedSectorIds || ['sec_01_baryon_fog'],
+      visitedSectorIds: astrogationState.visitedSectorIds || ['sec_01_baryon_fog'],
+      claimedAnomalyIds: astrogationState.claimedAnomalyIds || [],
+      totalJumpsCompleted: astrogationState.totalJumpsCompleted ?? 0,
+      lastUnlockedSectorId: astrogationState.lastUnlockedSectorId || null,
     },
     modules: useModuleSaveStore.getState().getSerializedModules()
   };
@@ -278,6 +289,30 @@ export function restoreTimeCapsuleSnapshot(payload) {
       completedQuests: Array.isArray(data.progression.completedQuests)
         ? data.progression.completedQuests
         : state.completedQuests,
+    }));
+  }
+
+  if (data.astrogation) {
+    useAstrogationStore.setState((state) => ({
+      currentSectorId: data.astrogation.currentSectorId || state.currentSectorId,
+      selectedWaypointId: data.astrogation.selectedWaypointId || state.selectedWaypointId,
+      unlockedSectorIds: Array.isArray(data.astrogation.unlockedSectorIds)
+        ? data.astrogation.unlockedSectorIds
+        : state.unlockedSectorIds,
+      visitedSectorIds: Array.isArray(data.astrogation.visitedSectorIds)
+        ? data.astrogation.visitedSectorIds
+        : state.visitedSectorIds,
+      claimedAnomalyIds: Array.isArray(data.astrogation.claimedAnomalyIds)
+        ? data.astrogation.claimedAnomalyIds
+        : state.claimedAnomalyIds,
+      totalJumpsCompleted:
+        data.astrogation.totalJumpsCompleted !== undefined
+          ? Number(data.astrogation.totalJumpsCompleted)
+          : state.totalJumpsCompleted,
+      lastUnlockedSectorId:
+        data.astrogation.lastUnlockedSectorId !== undefined
+          ? data.astrogation.lastUnlockedSectorId
+          : state.lastUnlockedSectorId,
     }));
   }
 

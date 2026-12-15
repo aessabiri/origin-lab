@@ -7,6 +7,7 @@ import { useProgressionStore } from '../store/progressionStore.js';
 import { usePlanetaryStore } from '../store/planetaryStore.js';
 import { useAnatomyStore } from '../anatomy-lab/store.js';
 import { useCosmicClockStore } from '../store/cosmicClockStore.js';
+import { useAstrogationStore } from '../store/astrogationStore.js';
 import { useModuleSaveStore } from '../core/bridge/moduleSaveStore';
 
 export const resetAllOriginStores = () => {
@@ -18,6 +19,7 @@ export const resetAllOriginStores = () => {
   try { useProgressionStore.getState().resetProgression?.(); } catch (e) {}
   try { usePlanetaryStore.getState().resetPlanet?.(); } catch (e) {}
   try { useAnatomyStore.getState().resetSkeleton?.(); } catch (e) {}
+  try { useAstrogationStore.getState().resetAstrogation?.(); } catch (e) {}
   try {
     useCosmicClockStore.setState({
       cosmicAgeYears: 0,
