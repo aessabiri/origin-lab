@@ -77,8 +77,8 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-08 19:00 CET`
-- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — Phase 14 (Waves 1–5) verified, committed, and pushed to `origin/carbon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
+- **Last Updated:** `2026-12-15 21:15 CET`
+- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — Phase 14 (`026fd7e`, Waves 1–5) verified, committed, and pushed to `origin/carbon`; **Phase 15** ([`docs/PHASE15_CODEX_SETTINGS_STARTPAGE_PLAN.md`](docs/PHASE15_CODEX_SETTINGS_STARTPAGE_PLAN.md)) documented and active across Waves 1–4 (private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
 - **Verified Health Baseline:**
   - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors across all `40` `.ts`/`.tsx` files
   - **Binary IP & Stoichiometry Judges:** `scripts/check-glb-licenses.mjs` (`0` `CC-BY-NC` nodes across `15` `.glb` files on disk) + `scripts/check-stoichiometry.mjs` (`124/124` Cantera-Lite reactions `Δ = 0`, `32+` Periodic Table elements activated)
