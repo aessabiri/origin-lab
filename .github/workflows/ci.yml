@@ -32,6 +32,9 @@ jobs:
       - name: Enforce Lavoisier stoichiometry conservation gate
         run: node scripts/check-stoichiometry.mjs
 
+      - name: Verify Deck 7 Module SDK Contracts
+        run: node scripts/verify-module-sdk.mjs
+
       - name: Run Vitest unit, integration & module contract suite
         run: npm test -- --run
 

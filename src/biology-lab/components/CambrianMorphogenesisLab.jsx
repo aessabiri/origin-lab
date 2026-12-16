@@ -1,10 +1,18 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useBioStore } from '../store';
 import { usePlanetaryStore } from '../../store/planetaryStore';
 import { useAnatomyStore } from '../../anatomy-lab/store';
 import { useStore } from '../../store';
 import { cosmicAudio } from '../../utils/cosmicAudioBus';
+import {
+  TURING_MORPHOGEN_PRESETS,
+  TURING_GRID_SIZE,
+  createTuringGrid,
+  stepGrayScottGrid,
+  renderTuringRgbaBuffer,
+  detectTuringComputeBackend,
+} from '../utils/turingMorphogenesisCompute';
 
 /**
  * Pure deterministic calculator for Cambrian Multicellular Morphogenesis metrics.
@@ -70,6 +78,9 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
   const { morphogenesisConfig, setMorphogenesisConfig } = useBioStore();
   const bioprintedTissues = useAnatomyStore((s) => s.bioprintedTissues) || {};
   const synthesizeBioTissue = useAnatomyStore((s) => s.synthesizeBioTissue);
+  const [mutationSeed, setMutationSeed] = useState(0);
+  const turingPatternId = morphogenesisConfig?.turingPattern || 'stripes';
+  const computeBackend = useMemo(() => detectTuringComputeBackend(), []);
 
   const metrics = useMemo(
     () => computeMorphogenesisMetrics(morphogenesisConfig),
@@ -111,6 +122,24 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
     const organismGroup = new THREE.Group();
     scene.add(organismGroup);
 
+    // Gray-Scott Turing Reaction-Diffusion Skin Texture (MeshStandardMaterial — fast & leak-free)
+    const turingGrid = createTuringGrid(TURING_GRID_SIZE, mutationSeed);
+    stepGrayScottGrid(turingGrid, turingPatternId, 75, 1.0);
+    const primarySkinHex =
+      morphogenesisConfig?.skeleton === 'exoskeleton' ? 0xf59e0b : 0x2dd4bf;
+    const secondarySkinHex =
+      morphogenesisConfig?.skeleton === 'exoskeleton' ? 0x451a03 : 0x082f49;
+    const rgbaData = renderTuringRgbaBuffer(turingGrid, primarySkinHex, secondarySkinHex);
+    const turingTexture = new THREE.DataTexture(
+      rgbaData,
+      TURING_GRID_SIZE,
+      TURING_GRID_SIZE,
+      THREE.RGBAFormat
+    );
+    turingTexture.wrapS = THREE.RepeatWrapping;
+    turingTexture.wrapT = THREE.RepeatWrapping;
+    turingTexture.needsUpdate = true;
+
     const segCount = morphogenesisConfig?.segments || 7;
     const isRadial = morphogenesisConfig?.symmetry === 'radial';
     const isEndo =
@@ -122,15 +151,16 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
     const segmentMeshes = [];
 
     if (isRadial) {
-      // Radial Cnidarian / Medusoid Body Plan
+      // Radial Cnidarian / Medusoid Body Plan with Turing Reaction-Diffusion Bell Skin
       const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(1.6, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.65),
-        new THREE.MeshPhysicalMaterial({
-          color: 0x14b8a6,
+        new THREE.SphereGeometry(1.6, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.65),
+        new THREE.MeshStandardMaterial({
+          map: turingTexture,
           emissive: 0x0f766e,
-          transmission: 0.7,
+          emissiveIntensity: 0.35,
+          roughness: 0.32,
           transparent: true,
-          opacity: 0.65,
+          opacity: 0.86,
           side: THREE.DoubleSide
         })
       );
@@ -155,15 +185,16 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
         const segGroup = new THREE.Group();
         segGroup.position.set(0, 0, zPos);
 
-        // Outer Mesoderm Somite
-        const somiteMat = new THREE.MeshPhysicalMaterial({
-          color: morphogenesisConfig?.skeleton === 'exoskeleton' ? 0xf59e0b : 0x14b8a6,
+        // Outer Mesoderm Somite with Live Gray-Scott Turing Morphogen Coat
+        const somiteMat = new THREE.MeshStandardMaterial({
+          map: turingTexture,
           emissive: morphogenesisConfig?.skeleton === 'exoskeleton' ? 0x78350f : 0x115e59,
-          roughness: 0.25,
+          emissiveIntensity: 0.28,
+          roughness: 0.35,
           transparent: true,
-          opacity: isEndo ? 0.48 : 0.82
+          opacity: isEndo ? 0.62 : 0.92
         });
-        const somite = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 24), somiteMat);
+        const somite = new THREE.Mesh(new THREE.SphereGeometry(radius, 22, 20), somiteMat);
         somite.scale.set(1.2, 0.85, 0.9);
         segGroup.add(somite);
 
@@ -245,9 +276,21 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
 
     return () => {
       cancelAnimationFrame(animId);
+      scene.traverse((obj) => {
+        if (obj.geometry && typeof obj.geometry.dispose === 'function') {
+          obj.geometry.dispose();
+        }
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (m && typeof m.dispose === 'function') m.dispose();
+          });
+        }
+      });
+      turingTexture.dispose();
       renderer.dispose();
     };
-  }, [morphogenesisConfig]);
+  }, [morphogenesisConfig, turingPatternId, mutationSeed]);
 
   const handleEvolveClade = () => {
     const planetary = usePlanetaryStore.getState();
@@ -386,7 +429,7 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
                   onClick={() => setMorphogenesisConfig({ locomotion: opt.id })}
                   className={`py-2 px-2.5 rounded-xl font-mono text-[9px] font-bold uppercase border transition-all cursor-pointer text-left ${
                     morphogenesisConfig.locomotion === opt.id
-                      ? 'bg-indigo-500/25 border-indigo-400 text-indigo-200'
+                      ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
                       : 'bg-[#080d18] border-white/10 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -410,6 +453,41 @@ const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
               onChange={(e) => setMorphogenesisConfig({ segments: Number(e.target.value) })}
               className="w-full h-1.5 accent-teal-400 bg-slate-800 rounded-lg cursor-pointer"
             />
+          </div>
+
+          {/* 5b. Gray-Scott Turing Reaction-Diffusion Morphogen Pattern */}
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between text-[9px] font-mono font-bold text-slate-400 uppercase">
+              <span>Turing Morphogen PDE</span>
+              <button
+                type="button"
+                onClick={() => setMutationSeed((s) => s + 1)}
+                className="px-2 py-0.5 rounded bg-[#080f1d] hover:bg-teal-500/20 border border-teal-400/40 text-teal-300 text-[8.5px] cursor-pointer"
+              >
+                ⚡ Mutate Coat
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-1">
+              {Object.values(TURING_MORPHOGEN_PRESETS).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  title={preset.bioAnalog}
+                  onClick={() => setMorphogenesisConfig({ turingPattern: preset.id })}
+                  className={`py-1.5 px-1 rounded-lg font-mono text-[8.5px] font-bold uppercase border transition-colors cursor-pointer ${
+                    turingPatternId === preset.id
+                      ? 'bg-teal-500/20 border-teal-400 text-teal-200'
+                      : 'bg-[#080f1d] border-white/[0.08] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+            <div className="text-[8.5px] font-mono text-slate-500 flex justify-between">
+              <span>{TURING_MORPHOGEN_PRESETS[turingPatternId]?.bioAnalog}</span>
+              <span className="text-cyan-400 uppercase">{computeBackend}</span>
+            </div>
           </div>
 
           {/* 6. 3D Bio-Tissue Printing Bridge into Anatomy Lab */}
