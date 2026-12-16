@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -8,9 +8,8 @@ import {
   Dna,
   Clock,
   Rocket,
-  Lock,
-  Unlock,
   Settings,
+  Package,
 } from 'lucide-react';
 import {
   useCosmicClockStore,
@@ -76,6 +75,26 @@ const CosmicCommandBar = ({
   const setIsGalaxyMapOpen = useAstrogationStore((s) => s.setIsGalaxyMapOpen);
   const syncMilestoneProgress = useAstrogationStore((s) => s.syncMilestoneProgress);
   const hasSyncedAstroRef = useRef(false);
+  const stockPopoverRef = useRef(null);
+  const [isStockOpen, setIsStockOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isStockOpen) return;
+    const handleOutsideClick = (e) => {
+      if (stockPopoverRef.current && !stockPopoverRef.current.contains(e.target)) {
+        setIsStockOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setIsStockOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [isStockOpen]);
   const unlockedMainSectorCount = useMemo(() => {
     const set = new Set(unlockedSectorIds || []);
     return MAIN_ROUTE_SECTORS.filter((s) => set.has(s.id)).length;
@@ -161,12 +180,17 @@ const CosmicCommandBar = ({
 
   const epoch = resolveCosmicEpoch(cosmicAgeYears);
 
-  const ledgerPills = [
-    { key: 'H', count: elements?.hydrogen || 0, color: 'text-sky-400 border-sky-500/30' },
-    { key: 'He', count: elements?.helium || 0, color: 'text-amber-300 border-amber-500/30' },
-    { key: 'C', count: elements?.carbon || 0, color: 'text-emerald-400 border-emerald-500/30' },
-    { key: 'O', count: elements?.oxygen || 0, color: 'text-rose-400 border-rose-500/30' },
-    { key: 'H₂O', count: compounds?.water || 0, color: 'text-cyan-300 border-cyan-500/30' }
+  const ledgerStockRows = [
+    { key: 'H', label: 'Hydrogen', count: elements?.hydrogen || 0, color: 'text-sky-400' },
+    { key: 'He', label: 'Helium', count: elements?.helium || 0, color: 'text-amber-300' },
+    { key: 'C', label: 'Carbon', count: elements?.carbon || 0, color: 'text-emerald-400' },
+    { key: 'N', label: 'Nitrogen', count: elements?.nitrogen || 0, color: 'text-indigo-300' },
+    { key: 'O', label: 'Oxygen', count: elements?.oxygen || 0, color: 'text-rose-400' },
+    { key: 'Si', label: 'Silicon', count: elements?.silicon || 0, color: 'text-slate-300' },
+    { key: 'Fe', label: 'Iron', count: elements?.iron || 0, color: 'text-orange-300' },
+    { key: 'H₂O', label: 'Water', count: compounds?.water || 0, color: 'text-cyan-300' },
+    { key: 'NH₃', label: 'Ammonia', count: compounds?.ammonia || 0, color: 'text-teal-300' },
+    { key: 'CO₂', label: 'Carbon Dioxide', count: compounds?.['carbon-dioxide'] || 0, color: 'text-rose-300' },
   ];
 
   const handleQuickSeed = () => {
@@ -181,25 +205,13 @@ const CosmicCommandBar = ({
 
   return (
     <header className="h-11 w-full bg-[#04070e]/95 border-b border-white/[0.08] px-3 flex items-center justify-between gap-2 z-50 backdrop-blur-xl select-none shrink-0">
-      {/* Left: Prominent Starship Cockpit Jump Button, Deck Map Icon & Living Cosmic Clock */}
+      {/* Left: Galaxy Astrogation & Unified Living Cosmic Clock */}
       <div className="flex items-center gap-2 min-w-0">
-        <button
-          type="button"
-          onClick={() => onViewChange && onViewChange('universe')}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#080f1d] hover:bg-cyan-500/15 border border-cyan-400/45 cursor-pointer group shrink-0 transition-colors"
-          title="Jump to 3D Starship Cockpit View"
-        >
-          <span className="text-sm leading-none group-hover:scale-105 transition-transform">🛸</span>
-          <span className="font-display text-[10px] font-bold tracking-[0.14em] text-cyan-200 group-hover:text-white uppercase">
-            COCKPIT
-          </span>
-        </button>
-
         <button
           type="button"
           aria-label="Open Galaxy Map"
           onClick={() => setIsGalaxyMapOpen(!isGalaxyMapOpen)}
-          className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors ${
             isGalaxyMapOpen
               ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
               : 'bg-[#080f1d] hover:bg-cyan-500/15 border-cyan-400/35 text-cyan-200'
@@ -213,16 +225,7 @@ const CosmicCommandBar = ({
           </span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setIsDeckMapOpen(true)}
-          className="flex items-center justify-center p-1.5 rounded-lg bg-[#080f1d] hover:bg-cyan-500/15 border border-white/[0.1] hover:border-cyan-400/40 cursor-pointer group shrink-0 transition-colors"
-          title="Starship Schematic"
-        >
-          <Rocket className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-105 transition-transform" />
-        </button>
-
-        {/* Epoch & Cosmic Age Readout */}
+        {/* Epoch, Cosmic Age & Merged Pause/Speed Select */}
         <div className="flex items-center gap-1.5 bg-[#090f1d] border border-white/[0.07] rounded-lg px-2 py-1 shrink-0">
           <Clock className="w-3 h-3 text-cyan-400 shrink-0" />
           <span className="font-mono text-[10.5px] font-bold text-cyan-300 tabular-telemetry tracking-tight">
@@ -250,14 +253,15 @@ const CosmicCommandBar = ({
             title="Scrub Cosmic Timeline (0 s → 13.8 Ga)"
             className="hidden 2xl:block w-20 h-1 accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer"
           />
-        </div>
 
-        {/* Time Scale Controls */}
-        <div className="hidden md:flex items-center gap-0.5 bg-[#090f1d] border border-white/[0.07] rounded-lg p-0.5 shrink-0">
+          <span className="hidden md:inline-block w-px h-3.5 bg-white/10 mx-0.5" />
+
           <button
+            type="button"
             onClick={togglePause}
+            aria-label={timeScale === 0 ? 'Resume Cosmic Clock' : 'Pause Cosmic Clock'}
             title={timeScale === 0 ? 'Resume Cosmic Clock' : 'Pause Cosmic Clock'}
-            className={`p-1 rounded transition-colors cursor-pointer ${
+            className={`hidden md:inline-flex p-0.5 rounded transition-colors cursor-pointer ${
               timeScale === 0
                 ? 'bg-amber-500/20 text-amber-300'
                 : 'text-slate-400 hover:text-white'
@@ -265,23 +269,22 @@ const CosmicCommandBar = ({
           >
             {timeScale === 0 ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
           </button>
-          {[1, 10, 100].map((spd) => (
-            <button
-              key={spd}
-              onClick={() => setTimeScale(spd)}
-              className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-bold transition-all cursor-pointer ${
-                timeScale === spd
-                  ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/40'
-                  : 'text-slate-500 hover:text-slate-300'
-              }`}
-            >
-              {spd}x
-            </button>
-          ))}
+
+          <select
+            aria-label="Cosmic Time Scale"
+            value={String(timeScale === 0 ? 1 : timeScale)}
+            onChange={(e) => setTimeScale(Number(e.target.value))}
+            title="Cosmic Clock Speed"
+            className="hidden md:inline-block bg-transparent text-cyan-200 font-mono text-[9.5px] font-bold focus:outline-none cursor-pointer"
+          >
+            <option value="1" className="bg-[#080f1d] text-slate-200">1x</option>
+            <option value="10" className="bg-[#080f1d] text-slate-200">10x</option>
+            <option value="100" className="bg-[#080f1d] text-cyan-300">100x</option>
+          </select>
         </div>
       </div>
 
-      {/* Center: Persistent AuDHD Guided Next-Action Pill + Ledger Ticker */}
+      {/* Center: Persistent AuDHD Guided Next-Action Pill + Compact Universal Ledger Popover */}
       <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
@@ -293,7 +296,7 @@ const CosmicCommandBar = ({
             }
           }}
           title={nextObjective.detail}
-          className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold flex items-center gap-1.5 truncate max-w-[300px] xl:max-w-[380px] transition-all cursor-pointer active:scale-95 ${
+          className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold flex items-center gap-1.5 truncate max-w-[280px] xl:max-w-[380px] transition-all cursor-pointer active:scale-95 ${
             nextObjective.isCampaignComplete
               ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/25'
               : nextObjective.isReadyForBirth
@@ -308,45 +311,82 @@ const CosmicCommandBar = ({
           <span className="hidden sm:inline text-[9px] text-cyan-300 shrink-0">→</span>
         </button>
 
-        <div className="hidden xl:flex items-center gap-1 shrink-0">
-          {ledgerPills.map((pill) => (
+        {/* Compact Universal Ledger Stock Popover */}
+        <div ref={stockPopoverRef} className="relative shrink-0">
+          <button
+            type="button"
+            aria-label="Universal Ledger Stock"
+            aria-expanded={isStockOpen}
+            onClick={() => setIsStockOpen((v) => !v)}
+            title="Inspect Universal Ledger Stock & Starship Decks"
+            className={`px-2 py-1 rounded-lg border text-[10px] font-mono font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              isStockOpen
+                ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-100'
+                : 'bg-[#090e1a] border-white/[0.09] text-slate-300 hover:text-cyan-200 hover:border-cyan-500/35'
+            }`}
+          >
+            <Package className="w-3 h-3 text-cyan-400 shrink-0" />
+            <span className="hidden xl:inline tabular-telemetry">
+              H:{elements?.hydrogen || 0} · C:{elements?.carbon || 0} · H₂O:{compounds?.water || 0}
+            </span>
+            <span className="xl:hidden">Stock</span>
+            <span className="text-[8px] opacity-70">{isStockOpen ? '▴' : '▾'}</span>
+          </button>
+
+          {isStockOpen && (
             <div
-              key={pill.key}
-              className={`px-1.5 py-0.5 rounded-md bg-[#090e1a] border text-[9.5px] font-mono font-bold tabular-telemetry flex items-center gap-1 ${pill.color}`}
+              role="dialog"
+              aria-label="Universal Ledger Stock Overview"
+              className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#060c18]/98 border border-cyan-500/30 shadow-2xl p-3 z-50 backdrop-blur-2xl space-y-2.5"
             >
-              <span className="opacity-75">{pill.key}</span>
-              <span className="text-white">{pill.count}</span>
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-1.5">
+                <span className="text-[9.5px] font-mono font-black uppercase tracking-wider text-cyan-300">
+                  Universal Ledger
+                </span>
+                <span
+                  className={`text-[8.5px] font-mono font-bold uppercase px-1.5 py-0.5 rounded border ${
+                    simulationMode === 'science_sandbox'
+                      ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
+                      : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                  }`}
+                >
+                  {simulationMode === 'science_sandbox' ? 'Science' : 'Campaign'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {ledgerStockRows.map((row) => (
+                  <div
+                    key={row.key}
+                    className="px-2 py-1 rounded-lg bg-[#091122] border border-white/[0.06] flex items-center justify-between font-mono text-[10px]"
+                  >
+                    <span className={`font-bold ${row.color}`}>{row.key}</span>
+                    <span className="text-white tabular-telemetry font-bold">{row.count}</span>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsStockOpen(false);
+                  setIsDeckMapOpen(true);
+                }}
+                className="w-full py-1.5 px-2.5 rounded-xl bg-[#0a1428] hover:bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 font-mono text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Rocket className="w-3 h-3 text-cyan-400" />
+                <span>Starship Decks</span>
+              </button>
             </div>
-          ))}
+          )}
         </div>
       </div>
 
-      {/* Right: Mode Pill, Sandbox Booster, System Popover, Missions & Codex */}
+      {/* Right: Sandbox Booster, Compiled Genome, Mission Log, Canonical Codex & Settings */}
       <div className="flex items-center gap-1.5 shrink-0 relative">
-        <button
-          type="button"
-          onClick={() => setIsDeckMapOpen(true)}
-          title={
-            simulationMode === 'science_sandbox'
-              ? 'Sovereign Science Sandbox Mode Active — Click to configure Ark Decks & Mode'
-              : 'Campaign Mode: The Demiurge Voyage (A → Human Birth) — Click to view Ark Decks'
-          }
-          className={`hidden sm:flex px-2 py-1 rounded-lg border text-[9.5px] font-mono font-bold uppercase items-center gap-1 transition-all cursor-pointer ${
-            simulationMode === 'science_sandbox'
-              ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
-              : 'bg-amber-500/15 border-amber-400/40 text-amber-200'
-          }`}
-        >
-          {simulationMode === 'science_sandbox' ? (
-            <Unlock className="w-3 h-3" />
-          ) : (
-            <Lock className="w-3 h-3" />
-          )}
-          <span>{simulationMode === 'science_sandbox' ? 'Science' : 'Campaign'}</span>
-        </button>
-
         {compiledGenome && (
           <button
+            type="button"
             onClick={() => setIsBirthModalOpen(true)}
             title={`Demiurge Blueprint Active: ${compiledGenome.boneCount}/206 Bones (${compiledGenome.integrityScore}%)`}
             className="hidden md:flex px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/40 text-emerald-300 text-[9.5px] font-mono font-bold items-center gap-1 hover:bg-emerald-900/70 transition-all cursor-pointer"
@@ -358,6 +398,7 @@ const CosmicCommandBar = ({
 
         {simulationMode === 'science_sandbox' && (
           <button
+            type="button"
             onClick={handleQuickSeed}
             title="Charge Universal Ledger with Elements & Prebiotic Molecules (Science Sandbox)"
             className="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500/15 to-cyan-500/15 hover:from-amber-500/30 hover:to-cyan-500/30 border border-amber-400/30 text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer active:scale-95"
@@ -367,28 +408,15 @@ const CosmicCommandBar = ({
           </button>
         )}
 
-        {/* Always-Visible Game Settings Modal Trigger */}
         <button
           type="button"
-          onClick={() => setIsSettingsModalOpen(true)}
-          aria-label="Game Settings"
-          title="Game Settings (Simulation Mode, Ledger Law, 3D Quality, Audio & Saves)"
-          className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-            isSettingsModalOpen
-              ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
-              : 'bg-[#090f1d] border-white/[0.08] text-slate-300 hover:text-cyan-300 hover:border-cyan-500/40'
-          }`}
-        >
-          <Settings className="w-3.5 h-3.5" />
-        </button>
-
-        <button
           onClick={onToggleGuide}
           className={`px-2 py-1 rounded-lg border text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer ${
             isGuideOpen
               ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
               : 'bg-[#090f1d] border-white/10 text-slate-400 hover:text-white'
           }`}
+          title="Open Starship Voyage Log & Milestones"
         >
           <Compass className="w-3 h-3 text-cyan-400" />
           <span className="hidden md:inline">Log</span>
@@ -397,13 +425,39 @@ const CosmicCommandBar = ({
           </span>
         </button>
 
+        {/* Canonical Single-Home Universal Codex Trigger */}
         <button
+          type="button"
+          aria-label="Open Universal Codex"
           onClick={onOpenNotebook}
-          className="px-2 py-1 rounded-lg bg-[#090f1d] hover:bg-slate-800/80 border border-cyan-500/30 text-cyan-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+          title="Open Universal Codex (C)"
+          className="px-2 py-1 rounded-lg bg-[#090f1d] hover:bg-slate-800/80 border border-cyan-500/35 text-cyan-200 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
         >
           <BookOpen className="w-3 h-3 text-cyan-400" />
           <span className="hidden md:inline">Codex</span>
           <span className="text-[9px] text-slate-400">({discoveredCount})</span>
+        </button>
+
+        {/* Always-Visible Game Settings Modal Trigger with Mode Tint */}
+        <button
+          type="button"
+          onClick={() => setIsSettingsModalOpen(true)}
+          aria-label="Game Settings"
+          title={`Game Settings • ${simulationMode === 'science_sandbox' ? 'Science Sandbox' : 'Campaign Mode'} (Mode, Ledger Law, 3D Quality, Audio & Credits)`}
+          className={`p-1.5 rounded-lg border transition-colors cursor-pointer relative ${
+            isSettingsModalOpen
+              ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200'
+              : simulationMode === 'science_sandbox'
+              ? 'bg-[#090f1d] border-cyan-400/35 text-cyan-200 hover:border-cyan-300/60'
+              : 'bg-[#090f1d] border-amber-400/35 text-slate-200 hover:text-amber-200 hover:border-amber-300/60'
+          }`}
+        >
+          <Settings className="w-3.5 h-3.5" />
+          <span
+            className={`absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full ${
+              simulationMode === 'science_sandbox' ? 'bg-cyan-400' : 'bg-amber-400'
+            }`}
+          />
         </button>
       </div>
     </header>

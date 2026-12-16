@@ -49,7 +49,12 @@ export const useChemistryStore = create(
 
       // --- Actions ---
       setTimeSpeed: (speed) => set({ timeSpeed: speed }),
-      setMessage: (msg) => set({ message: msg }),
+      setMessage: (msg) => {
+        set({ message: msg });
+        if (msg) {
+          useStore.getState()?.showMessage?.(msg);
+        }
+      },
       setInspectedChemical: (chemicalId) => set({ inspectedChemical: chemicalId }),
       toggleFumeHood: () => set((state) => ({ isFumeHoodOn: !state.isFumeHoodOn })),
       toggleHint: () => set((state) => ({ isHintVisible: !state.isHintVisible })),

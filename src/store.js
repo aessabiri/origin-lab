@@ -27,6 +27,8 @@ const DEFAULT_TARGET_PLANET = {
   requiresUvStressPass: false,
 };
 
+let globalMessageTimerId = null;
+
 export const useStore = create(
   persist(
     (set, get) => ({
@@ -175,8 +177,17 @@ export const useStore = create(
       },
       
       showMessage: (message) => {
+        if (globalMessageTimerId) {
+          clearTimeout(globalMessageTimerId);
+          globalMessageTimerId = null;
+        }
         set({ message });
-        setTimeout(() => set({ message: '' }), 3000);
+        if (message) {
+          globalMessageTimerId = setTimeout(() => {
+            set({ message: '' });
+            globalMessageTimerId = null;
+          }, 3500);
+        }
       },
       
       // Legacy Reset (Global)

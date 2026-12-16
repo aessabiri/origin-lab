@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { registerSimulationModeListener } from '../store/modeSyncRegistry.js';
+import { useStore } from '../store.js';
 
 export const useParticleStore = create(
   persist(
@@ -56,6 +57,9 @@ export const useParticleStore = create(
 
       showMessage: (message) => {
         set({ message });
+        if (message) {
+          useStore.getState()?.showMessage?.(message);
+        }
         setTimeout(() => set({ message: '' }), 3000);
       },
 

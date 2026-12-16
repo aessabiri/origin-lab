@@ -7,11 +7,7 @@ import {
   Globe2,
   Bone,
   Sparkles,
-  BarChart3,
   GraduationCap,
-  Unlock,
-  Lock,
-  Scale
 } from 'lucide-react';
 import { useStore } from '../store';
 import { usePlanetaryStore } from '../store/planetaryStore';
@@ -66,10 +62,6 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
   const {
     currentView: storeView,
     setCurrentView: storeSetView,
-    setIntroComplete,
-    simulationMode,
-    setSimulationMode,
-    setIsDeckMapOpen,
     isNavCollapsed,
     setIsNavCollapsed,
     toggleNav
@@ -77,16 +69,11 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
     useShallow((s) => ({
       currentView: s.currentView,
       setCurrentView: s.setCurrentView,
-      setIntroComplete: s.setIntroComplete,
-      simulationMode: s.simulationMode,
-      setSimulationMode: s.setSimulationMode,
-      setIsDeckMapOpen: s.setIsDeckMapOpen,
       isNavCollapsed: s.isNavCollapsed,
       setIsNavCollapsed: s.setIsNavCollapsed,
       toggleNav: s.toggleNav,
     }))
   );
-  const isSandboxMode = simulationMode === 'science_sandbox';
 
   const activeView = propView || storeView;
   const handleSelectView = (id) => {
@@ -232,33 +219,6 @@ const Navigation = ({ currentView: propView, onViewChange, isHidden = false }) =
               </button>
             );
           })}
-        </div>
-
-        {/* BOTTOM SYSTEM CONTROLS */}
-        <div className="flex flex-col items-center gap-1.5 mt-2 w-full px-2 pt-2 border-t border-white/10">
-          <button
-            onClick={() => setSimulationMode(isSandboxMode ? 'campaign' : 'science_sandbox')}
-            className={`relative w-12 h-8 rounded-xl flex items-center justify-center transition-all border cursor-pointer ${
-              isSandboxMode
-                ? 'text-cyan-300 bg-cyan-500/20 border-cyan-400/50 shadow-[0_0_15px_rgba(34,211,238,0.28)]'
-                : 'text-amber-300 bg-amber-500/15 border-amber-400/40 hover:border-amber-300'
-            }`}
-            title={
-              isSandboxMode
-                ? 'Sovereign Science Sandbox: ALL 6 DECKS UNLOCKED (Click to switch to Campaign)'
-                : 'Campaign Mode: The Demiurge Voyage (A → Human Birth)'
-            }
-          >
-            {isSandboxMode ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-          </button>
-
-          <button
-            onClick={() => useStore.getState().setIsCreditsModalOpen(true)}
-            className="w-12 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-cyan-300 bg-white/5 hover:bg-cyan-500/15 border border-transparent hover:border-cyan-400/35 transition-all cursor-pointer"
-            title="Scientific Credits & Open-Source Licenses"
-          >
-            <Scale className="w-3.5 h-3.5" />
-          </button>
         </div>
       </aside>
     </>
