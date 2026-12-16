@@ -33,12 +33,10 @@ const ParticleCanvasOverlay = ({
   isPeriodicTablePinned,
   discoveredAtoms = [],
 }) => {
-  const setIsCodexVisible = useStore((s) => s.setIsCodexVisible);
   const isSandboxMode = useStore((s) => s.isSandboxMode);
   const {
     isPaletteVisible,
     setIsPaletteVisible,
-    message,
     openExclusive,
     setIsPeriodicTablePinned,
     setIsPeriodicTableVisible,
@@ -48,7 +46,6 @@ const ParticleCanvasOverlay = ({
     useShallow((s) => ({
       isPaletteVisible: s.isPaletteVisible,
       setIsPaletteVisible: s.setIsPaletteVisible,
-      message: s.message,
       openExclusive: s.openExclusive,
       setIsPeriodicTablePinned: s.setIsPeriodicTablePinned,
       setIsPeriodicTableVisible: s.setIsPeriodicTableVisible,
@@ -140,17 +137,6 @@ const ParticleCanvasOverlay = ({
 
               <button
                 type="button"
-                aria-label="Open Universal Codex"
-                onClick={() => setIsCodexVisible(true)}
-                className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
-                title="Open Universal Codex"
-              >
-                <span>📖</span>
-                <span>Codex</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setIsPaletteVisible(!isPaletteVisible)}
                 aria-label={isPaletteVisible ? 'Hide palette' : 'Show palette'}
                 className="px-2 py-1 rounded-lg bg-[#080f1d] hover:bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono text-[10px] font-bold uppercase transition-colors cursor-pointer"
@@ -162,14 +148,6 @@ const ParticleCanvasOverlay = ({
           }
         />
       </div>
-
-      {/* Floating Message Toast neatly docked below top bar */}
-      {message && (
-        <div className="absolute top-14 right-4 p-2.5 bg-[#040811]/95 backdrop-blur-xl rounded-xl border border-cyan-400/40 flex items-center gap-2 max-w-sm pointer-events-auto">
-          <span className="text-cyan-400 text-sm">💡</span>
-          <p className="text-xs font-sans font-semibold text-cyan-100">{message}</p>
-        </div>
-      )}
 
       {/* Periodic Table Modal */}
       {isPeriodicTableVisible && (

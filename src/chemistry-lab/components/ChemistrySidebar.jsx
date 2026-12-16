@@ -5,7 +5,6 @@ import { useStore } from '../../store.js';
 import { EQUIPMENT } from '../data/equipment';
 import { REACTIONS, REACTION_CATEGORIES } from '../data/reactions';
 import { resolveStoichiometricDose } from '../logic/chemistry';
-import ResourceExchange from '../../components/ResourceExchange.jsx';
 import ChemicalIcon from './ChemicalIcon.jsx';
 import { MATTER_DEFINITIONS } from '../../constants/matterRegistry.js';
 
@@ -43,7 +42,6 @@ const ChemistrySidebar = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [reactionCategory, setReactionCategory] = useState('all');
   const [reactionSearch, setReactionSearch] = useState('');
-  const [showGlobalImport, setShowGlobalImport] = useState(false);
 
   const localInventory = useChemistryStore(state => state.localInventory);
   const gameMode = useChemistryStore(state => state.gameMode);
@@ -254,32 +252,13 @@ const ChemistrySidebar = () => {
         {activeTab === 'storage' && (
           <div className="flex-1 flex flex-col overflow-hidden">
             
-            {/* Global Import Bridge Accordion */}
-            <div className="border-b border-slate-800 bg-[#060b17]">
-              <button
-                onClick={() => setShowGlobalImport(!showGlobalImport)}
-                className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-mono font-bold text-slate-300 hover:text-emerald-300 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2">
-                  <span>🌐</span>
-                  <span>Global Import Ledger</span>
-                </div>
-                <span className="text-[10px] text-emerald-400 font-mono">
-                  {showGlobalImport ? '▲ HIDE' : '▼ OPEN'}
-                </span>
-              </button>
-
-              {showGlobalImport && (
-                <div className="h-64 border-t border-slate-800 relative bg-[#040812]">
-                  <ResourceExchange 
-                    labName="Chemistry Lab"
-                    onImport={handleImport}
-                    allowedCategories={['Atomic', 'Molecular', 'Biological']}
-                    excludedCategories={['Fundamental']} 
-                    excludedSubcategories={['Hadrons']}
-                  />
-                </div>
-              )}
+            {/* Live Universal Ledger Sync Status Strip (Zero Manual Import Friction) */}
+            <div className="border-b border-slate-800/80 bg-[#060b17] px-3 py-1.5 flex items-center justify-between text-[10px] font-mono">
+              <span className="text-emerald-300/90 font-bold flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span>🌐 Live-Synced with Universal Ledger</span>
+              </span>
+              <span className="text-slate-400 tabular-nums">{filteredReagents.length} Ready</span>
             </div>
 
             {/* Local Reagents Controls: Search & Categories */}
@@ -346,7 +325,7 @@ const ChemistrySidebar = () => {
                   <p className="text-[11px] text-slate-500 max-w-[210px]">
                     {isSandbox
                       ? 'Click below to load primordial chemical & biological feedstock into your bench:'
-                      : 'Forge elements in the Particle Lab or Stellar Nursery, or open the Global Import Ledger above.'}
+                      : 'Forge elements in the Particle Lab or Stellar Nursery — discovered reagents appear here automatically.'}
                   </p>
                   {isSandbox && (
                     <button

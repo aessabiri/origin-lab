@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Zap } from 'lucide-react';
 import { useInventory } from '../../store/inventory.js';
 import { useStore } from '../../store.js';
@@ -244,38 +244,84 @@ const AlphaColliderPanel = () => {
   const isSandboxMode = useStore((s) => s.isSandboxMode);
   const ledgerMode = useInventory((s) => s.ledgerMode || 'standard');
   const cosmicAgeYears = useCosmicClockStore((s) => s.cosmicAgeYears);
+  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'ready'
+
+  const evaluatedChannels = useMemo(
+    () =>
+      ALPHA_COLLIDER_CHANNELS.map((ch) => {
+        const primaryOut = ch.outputs?.[0]?.type;
+        const epochGate =
+          isSandboxMode || !primaryOut
+            ? { unlocked: true }
+            : checkAstrophysicalElementGate(primaryOut, cosmicAgeYears);
+        const hasStock =
+          isSandboxMode ||
+          ch.inputs.every((inp) =>
+            ledgerMode === 'blueprint'
+              ? (elements?.[inp.type] || 0) > 0
+              : (elements?.[inp.type] || 0) >= inp.amount
+          );
+        const canRun = epochGate.unlocked && hasStock;
+        return { ch, epochGate, canRun };
+      }),
+    [elements, isSandboxMode, ledgerMode, cosmicAgeYears]
+  );
+
+  const readyCount = evaluatedChannels.filter((item) => item.canRun).length;
+  const visibleChannels =
+    filterMode === 'ready'
+      ? evaluatedChannels.filter((item) => item.canRun)
+      : evaluatedChannels;
 
   return (
-    <div className="argon-panel rounded-2xl p-3.5 flex flex-col gap-2.5 text-white w-80 max-h-[420px] pointer-events-auto border border-amber-500/35 shadow-2xl">
-      <div className="flex items-center justify-between border-b border-white/10 pb-2">
-        <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-amber-400" />
-          <div>
-            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-white">
-              Alpha-Ladder Heavy-Ion Collider
+    <div className="argon-panel rounded-2xl p-3 flex flex-col gap-2.5 text-white w-full h-full pointer-events-auto border border-amber-500/35 shadow-2xl">
+      <div className="flex items-center justify-between border-b border-white/10 pb-2 gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Zap className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="min-w-0">
+            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-white truncate">
+              Alpha-Ladder Collider
             </h3>
-            <p className="text-[9px] font-mono text-slate-400">
-              Stellar Nucleosynthesis • He → C → Si → Fe → Cu
+            <p className="text-[9px] font-mono text-slate-400 truncate">
+              Stellar Nucleosynthesis • He → C → Si → Fe → Au
             </p>
           </div>
         </div>
       </div>
 
+      {/* Compact 2-Pill Ready vs All Filter */}
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setFilterMode('all')}
+          className={`flex-1 py-1 px-2 rounded-lg text-[9.5px] font-mono font-bold uppercase cursor-pointer border transition-colors ${
+            filterMode === 'all'
+              ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
+              : 'bg-[#070c18] border-white/10 text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          All ({ALPHA_COLLIDER_CHANNELS.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilterMode('ready')}
+          className={`flex-1 py-1 px-2 rounded-lg text-[9.5px] font-mono font-bold uppercase cursor-pointer border transition-colors ${
+            filterMode === 'ready'
+              ? 'bg-amber-500/25 border-amber-400/60 text-amber-200'
+              : 'bg-[#070c18] border-white/10 text-slate-400 hover:text-amber-200'
+          }`}
+        >
+          ⚡ Ready ({readyCount})
+        </button>
+      </div>
+
       <div className="flex-1 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar">
-        {ALPHA_COLLIDER_CHANNELS.map((ch) => {
-          const primaryOut = ch.outputs?.[0]?.type;
-          const epochGate = isSandboxMode || !primaryOut
-            ? { unlocked: true }
-            : checkAstrophysicalElementGate(primaryOut, cosmicAgeYears);
-          const hasStock =
-            isSandboxMode ||
-            ch.inputs.every((inp) =>
-              ledgerMode === 'blueprint'
-                ? (elements?.[inp.type] || 0) > 0
-                : (elements?.[inp.type] || 0) >= inp.amount
-            );
-          const canRun = epochGate.unlocked && hasStock;
-          return (
+        {visibleChannels.length === 0 ? (
+          <div className="py-8 text-center text-[10.5px] font-mono text-slate-500">
+            No collider channels ready yet — gather feedstock or advance cosmic epoch.
+          </div>
+        ) : (
+          visibleChannels.map(({ ch, epochGate, canRun }) => (
             <div
               key={ch.id}
               className="p-2 rounded-xl bg-[#070c18] border border-white/10 flex items-center justify-between gap-2"
@@ -301,8 +347,8 @@ const AlphaColliderPanel = () => {
                 Fuse
               </button>
             </div>
-          );
-        })}
+          ))
+        )}
       </div>
     </div>
   );

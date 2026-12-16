@@ -1,6 +1,6 @@
 import React from 'react';
 
-const VesselMonitor = ({ id, vessel, totalVolume, phValue, mixtureName, onConfigure }) => {
+const VesselMonitor = ({ id, vessel, totalVolume, phValue, mixtureName, isSelected = true, isCompact = false, onConfigure }) => {
   const maxVol = vessel.maxVol || 500;
   const volPercent = Math.min(100, (totalVolume / maxVol) * 100);
   const isOverheating = vessel.temp > 100;
@@ -31,8 +31,44 @@ const VesselMonitor = ({ id, vessel, totalVolume, phValue, mixtureName, onConfig
   // pH Indicator bar position (0 to 14 mapped to 0% to 100%)
   const phPercent = Math.max(0, Math.min(100, (phValue / 14) * 100));
 
+  if (isCompact) {
+    return (
+      <div className="w-full bg-[#080d1a]/90 backdrop-blur-xl border border-slate-800 hover:border-emerald-500/35 rounded-xl px-3 py-2 mb-1.5 shadow-md min-w-[230px] transition-colors">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0" />
+            <span className="text-[9.5px] font-mono font-bold uppercase text-slate-400 shrink-0">
+              BAY-{id.slice(-4).toUpperCase()}
+            </span>
+            <span className="text-[11px] font-sans font-bold text-teal-200 truncate" title={mixtureName}>
+              {mixtureName}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onConfigure();
+            }}
+            className="p-0.5 rounded text-slate-500 hover:text-emerald-300 transition-colors cursor-pointer shrink-0"
+            title="Configure / Upgrade Vessel"
+          >
+            <span className="text-[11px]">⚙️</span>
+          </button>
+        </div>
+        <div className="flex items-center justify-between gap-2 mt-1 text-[9.5px] font-mono text-slate-400 tabular-nums">
+          <span className={isOverheating ? 'text-rose-400 font-bold' : 'text-slate-200'}>
+            {vessel.temp}°C
+          </span>
+          <span className="text-cyan-300">{Math.round(totalVolume)}mL</span>
+          <span className={`font-bold ${phColor}`}>pH {phValue.toFixed(1)}</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full bg-[#080d1a]/95 backdrop-blur-xl border border-slate-700/80 hover:border-emerald-500/40 rounded-2xl p-3 mb-2 shadow-[0_8px_25px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all duration-300 group min-w-[230px]">
+    <div className={`w-full bg-[#080d1a]/95 backdrop-blur-xl border rounded-2xl p-3 mb-2 shadow-[0_8px_25px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all duration-300 group min-w-[230px] ${isSelected ? 'border-cyan-500/45' : 'border-slate-700/80 hover:border-emerald-500/40'}`}>
       
       {/* Subtle Hologram Scanline Effect */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_1px,transparent_1px)] [background-size:100%_4px] pointer-events-none" />

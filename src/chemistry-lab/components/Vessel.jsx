@@ -267,6 +267,8 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
           totalVolume={totalVolume}
           phValue={phValue}
           mixtureName={mixtureName}
+          isSelected={isSelected}
+          isCompact={!isSelected && Object.keys(vesselsMap || {}).length > 1}
           onConfigure={() => setShowUpgradeMenu(true)}
         />
 

@@ -14,8 +14,6 @@ const ReactionSpectraPanel = lazy(() => import('./components/ReactionSpectraPane
 
 const ChemistryApp = () => {
   useSimulation();
-  const message = useChemistryStore((state) => state.message);
-  const setMessage = useChemistryStore((state) => state.setMessage);
   const vessels = useChemistryStore((state) => state.vessels);
   const selectedVesselId = useChemistryStore((state) => state.selectedVesselId);
   const buretteTitrant = useChemistryStore((state) => state.buretteTitrant);
@@ -64,13 +62,6 @@ const ChemistryApp = () => {
       audioSystem.stopAllLoops();
     };
   }, []);
-
-  useEffect(() => {
-    if (message) {
-      const timer = setTimeout(() => setMessage(''), 3500);
-      return () => clearTimeout(timer);
-    }
-  }, [message, setMessage]);
 
   const activeVesselsCount = Object.keys(vessels || {}).length;
 
@@ -202,17 +193,6 @@ const ChemistryApp = () => {
               <span>3D &amp; Spectra Dock</span>
               {showVsepr3D ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             </button>
-
-            <button
-              type="button"
-              aria-label="Open Universal Codex"
-              onClick={() => useStore.getState().setIsCodexVisible(true)}
-              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
-              title="Open Universal Codex (C)"
-            >
-              <span>📖</span>
-              <span>Codex</span>
-            </button>
           </div>
         </div>
 
@@ -282,14 +262,6 @@ const ChemistryApp = () => {
           )}
         </div>
       </main>
-
-      {/* Floating Status Toast */}
-      {message && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#0c1424]/95 border border-emerald-500/50 text-emerald-200 px-5 py-2 rounded-2xl shadow-[0_0_30px_rgba(16,185,129,0.3)] text-xs font-mono font-bold animate-fade-in flex items-center gap-2 pointer-events-none">
-          <span>💡</span>
-          <span>{message}</span>
-        </div>
-      )}
 
       {/* Chemical Info Modal */}
       <ChemicalInfoModal />

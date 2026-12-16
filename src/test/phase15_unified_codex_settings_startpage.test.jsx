@@ -160,18 +160,32 @@ describe('Phase 15 — Unified Cross-Lab Codex, Tier-Accurate Spectroscope & Lin
     const stateStrict = { ...useInventory.getState(), ledgerMode: 'strict' };
     expect(getInventoryStockForSub('glycine', stateStrict)).toBe(0);
 
-    // All 3 core labs expose direct Open Universal Codex triggers
+    // Wave 1-2 Glass-Lab 2.0: CosmicCommandBar is the canonical Universal Codex trigger
+    // (Deck 02 Particle & Deck 03 Chemistry no longer duplicate it in-lab)
+    const { unmount: unmountBar } = render(
+      <CosmicCommandBar
+        isHidden={false}
+        isGuideOpen={false}
+        onToggleGuide={() => {}}
+        onOpenNotebook={() => {}}
+        currentView="particle"
+        onViewChange={() => {}}
+      />
+    );
+    expect(screen.getByLabelText('Open Universal Codex')).toBeInTheDocument();
+    unmountBar();
+
     const { unmount: unmountOverlay } = render(
       <ParticleCanvasOverlay
         selectionInfo={{}}
         selectedParticleIds={new Set()}
       />
     );
-    expect(screen.getByLabelText('Open Universal Codex')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Open Universal Codex')).toBeNull();
     unmountOverlay();
 
     const { unmount: unmountChem } = render(<ChemistryApp />);
-    expect(screen.getByLabelText('Open Universal Codex')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Open Universal Codex')).toBeNull();
     unmountChem();
 
     const { unmount: unmountBio } = render(<BiologyApp />);

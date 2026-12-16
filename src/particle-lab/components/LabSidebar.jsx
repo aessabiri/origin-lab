@@ -7,12 +7,14 @@ import { elementaryParticleGroups, PARTICLE_COLORS, PARTICLE_NAMES, PARTICLE_INF
 import { useDiscoveredMatter } from '../../hooks/useDiscoveredMatter.js';
 
 const CATEGORY_ICONS = {
+  'All': '•',
   'Quarks': '⚛️',
-  'Leptons': '⚡',
-  'Bosons': '✨',
+  'Leptons & Bosons': '⚡',
   'Atoms': '🌐',
   'Molecules': '🧬'
 };
+
+const FAMILY_CATEGORIES = ['All', 'Quarks', 'Leptons & Bosons', 'Atoms', 'Molecules'];
 
 const LabSidebar = ({ onDragStart }) => {
   const { isPaletteVisible, uiScale, infoPanelType, setInfoPanelType } = useParticleStore();
@@ -20,6 +22,7 @@ const LabSidebar = ({ onDragStart }) => {
   const [workbenchTab, setWorkbenchTab] = useState('palette'); // 'palette' | 'collider' | 'inspector'
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
+  const [showAntimatter, setShowAntimatter] = useState(false);
 
   useEffect(() => {
     if (infoPanelType) {
@@ -31,17 +34,23 @@ const LabSidebar = ({ onDragStart }) => {
     infoPanelType && ATOMIC_ORBITAL_DATA[infoPanelType] ? infoPanelType : 'carbon';
   const inspectedInfo = infoPanelType ? PARTICLE_INFO[infoPanelType] : null;
 
-  const categories = useMemo(() => {
-    return ['All', ...Object.keys(elementaryParticleGroups), 'Atoms', 'Molecules'];
-  }, []);
-
   const filteredGroups = useMemo(() => {
     const term = searchTerm.toLowerCase().trim();
+    const includeAnti = showAntimatter || Boolean(term);
     const result = {};
 
     Object.entries(elementaryParticleGroups).forEach(([groupName, particles]) => {
-      if (activeCategory !== 'All' && activeCategory !== groupName) return;
-      const matched = particles.filter(p => 
+      const isAntiGroup = groupName.toLowerCase().includes('anti');
+      if (isAntiGroup && !includeAnti) return;
+
+      const matchesCategory =
+        activeCategory === 'All' ||
+        (activeCategory === 'Quarks' && (groupName === 'Quarks' || groupName === 'Anti-Quarks')) ||
+        (activeCategory === 'Leptons & Bosons' &&
+          (groupName === 'Leptons' || groupName === 'Anti-Leptons' || groupName === 'Bosons'));
+      if (!matchesCategory) return;
+
+      const matched = particles.filter(p =>
         !term || PARTICLE_NAMES[p.type]?.toLowerCase().includes(term) || p.type.toLowerCase().includes(term)
       );
       if (matched.length > 0) {
@@ -68,7 +77,7 @@ const LabSidebar = ({ onDragStart }) => {
     }
 
     return result;
-  }, [searchTerm, activeCategory, discoveredAtoms, discoveredMolecules]);
+  }, [searchTerm, activeCategory, showAntimatter, discoveredAtoms, discoveredMolecules]);
 
   return (
     <aside 
@@ -126,22 +135,36 @@ const LabSidebar = ({ onDragStart }) => {
               )}
             </div>
 
-            {/* Category Pills */}
-            <div className="flex gap-1.5 overflow-x-auto pb-2 mb-2.5 custom-scrollbar">
-              {categories.map(cat => (
+            {/* Consolidated Family Pills + ± Anti Toggle */}
+            <div className="flex flex-wrap items-center gap-1 pb-2 mb-2 border-b border-white/[0.06]">
+              {FAMILY_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer ${
+                  className={`px-2 py-1 rounded-lg text-[9.5px] font-bold uppercase tracking-wider whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer ${
                     activeCategory === cat
-                      ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_12px_rgba(6,182,212,0.4)]'
+                      ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_12px_rgba(6,182,212,0.35)]'
                       : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-800'
                   }`}
                 >
                   <span>{CATEGORY_ICONS[cat] || '•'}</span>
-                  <span>{cat}</span>
+                  <span>{cat === 'Leptons & Bosons' ? 'Leptons' : cat}</span>
                 </button>
               ))}
+              <button
+                type="button"
+                aria-pressed={showAntimatter}
+                onClick={() => setShowAntimatter((v) => !v)}
+                title="Toggle Antimatter Particles (Anti-Quarks & Anti-Leptons)"
+                className={`px-2 py-1 rounded-lg text-[9.5px] font-mono font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer border ${
+                  showAntimatter
+                    ? 'bg-fuchsia-500/20 border-fuchsia-400/60 text-fuchsia-200'
+                    : 'bg-[#070b14] border-white/10 text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                ± Anti
+              </button>
             </div>
 
             {/* Particle Grid */}
