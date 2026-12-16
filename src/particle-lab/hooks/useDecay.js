@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { PARTICLE_TYPES } from '../../constants/particles.js';
 import { useParticleStore } from '../store.js';
 import { syncSynthesisUtil } from '../../hooks/useResourceSync.js';
+import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 
 export const DECAY_CONFIG = {
   [PARTICLE_TYPES.EXCITED_ELECTRON]: { lifetime: 3000, products: [{ type: PARTICLE_TYPES.ELECTRON, count: 1 }, { type: PARTICLE_TYPES.PHOTON, count: 1 }], msg: 'Excited Electron decayed!' },
@@ -119,6 +120,7 @@ export const useDecay = (triggerRadiationBurst) => {
           const currentBonds = useParticleStore.getState().bonds;
           setBonds(currentBonds.filter(b => b.particleA_id !== p.id && b.particleB_id !== p.id));
           triggerRadiationBurst(target.x, target.y);
+          cosmicAudio.playGeigerClick(1.1);
           showMessage(messageToUse);
           decayTimeouts.current.delete(p.id);
         }, config.lifetime);

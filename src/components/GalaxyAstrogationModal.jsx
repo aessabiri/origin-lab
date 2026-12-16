@@ -20,6 +20,7 @@ import { CANDIDATE_EXOPLANETS } from '../constants/exoplanets';
 import { useAstrogationStore } from '../store/astrogationStore';
 import { useStore } from '../store';
 import { getStarshipDeckById } from '../constants/starshipDecks';
+import { cosmicAudio } from '../utils/cosmicAudioBus';
 
 const EPOCH_LABELS = [
   'Big Bang',
@@ -102,6 +103,7 @@ const GalaxyAstrogationModal = () => {
 
   const handleAutopilotJump = () => {
     if (!isInspectedUnlocked) return;
+    cosmicAudio.playHyperspaceWarp();
     selectWaypoint(inspectedSector.id);
     const result = arriveAtSector(inspectedSector.id);
     setIsGalaxyMapOpen(false);

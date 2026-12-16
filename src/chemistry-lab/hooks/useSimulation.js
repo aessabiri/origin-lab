@@ -8,6 +8,7 @@ import { checkVesselIntegrity } from '../logic/vesselState';
 import { calculatePressure } from '../logic/physics';
 import { processPhaseChanges } from '../logic/phaseChanges';
 import { audioSystem, SFX } from '../logic/audio';
+import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 
 export const useSimulation = () => {
   const transmuteContents = useChemistryStore(state => state.transmuteContents);
@@ -72,8 +73,12 @@ export const useSimulation = () => {
              }
 
              // Sound Triggers
-             if (phaseResult.visualEffect === 'steam') audioSystem.startLoop(SFX.BOIL, vessel.id);
-             else if (phaseResult.visualEffect === 'fume') audioSystem.startLoop(SFX.HISS, vessel.id);
+             if (phaseResult.visualEffect === 'steam') {
+               audioSystem.startLoop(SFX.BOIL, vessel.id);
+               cosmicAudio.playThermalBubble(vessel.temp);
+             } else if (phaseResult.visualEffect === 'fume') {
+               audioSystem.startLoop(SFX.HISS, vessel.id);
+             }
         } else {
              // Stop phase loops if no changes
              audioSystem.stopLoop(SFX.BOIL, vessel.id);
@@ -117,6 +122,7 @@ export const useSimulation = () => {
             }
             // Reaction Sound
             audioSystem.playOneShot(SFX.BUBBLE);
+            cosmicAudio.playThermalBubble(vessel.temp);
         } else if (vessel.activeVisual && !phaseResult.visualEffect) {
             setVesselVisual(vessel.id, null);
         }

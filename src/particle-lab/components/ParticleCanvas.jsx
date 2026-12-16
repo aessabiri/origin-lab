@@ -11,6 +11,7 @@ import { useSelection } from '../hooks/useSelection.js';
 import { MOLECULE_RECIPES } from '../../constants/moleculeRecipes.js';
 import { useDecay, DECAY_CONFIG } from '../hooks/useDecay.js';
 import { useParticleStore } from '../store.js';
+import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 import { findAssemblableMolecules } from '../utils/moleculeDetection.js';
 import { useDiscoveredMatter } from '../../hooks/useDiscoveredMatter.js';
 import { syncSynthesisUtil } from '../../hooks/useResourceSync.js';
@@ -492,6 +493,7 @@ const ParticleCanvas = ({ onDragStart }) => {
     setParticles((prev) => [...prev.filter((p) => !decayedIds.has(p.id)), ...spawned]);
     setBonds((prev) => prev.filter((b) => !decayedIds.has(b.particleA_id) && !decayedIds.has(b.particleB_id)));
     setSelectedParticleIds(new Set());
+    cosmicAudio.playGeigerClick(1.2);
     showMessage(`☢️ ${messages[0]}`);
   }, [particles, selectedParticleIds, setParticles, setBonds, setSelectedParticleIds, showMessage, triggerRadiationBurst]);
 

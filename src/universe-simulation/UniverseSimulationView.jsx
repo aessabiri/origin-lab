@@ -732,11 +732,12 @@ const UniverseSimulationView = () => {
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  cosmicAudio.playHyperspaceWarp();
                   managerRef.current?.triggerAutopilotJump((arrivedId) => {
                     handleSectorArrival(arrivedId);
-                  })
-                }
+                  });
+                }}
                 className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 font-mono text-[10px] font-bold text-emerald-200 cursor-pointer"
               >
                 ⚡ Autopilot Warp

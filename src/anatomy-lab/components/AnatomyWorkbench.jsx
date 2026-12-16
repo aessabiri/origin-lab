@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   useAnatomyStore,
   BIO_TISSUE_RECIPES,
@@ -16,6 +16,7 @@ import {
   computeGravitationalBoneStress,
 } from '../data/skeletalSubAssemblies.js';
 import { compileAnatomyToGenome } from '../utils/blueprintCompiler.js';
+import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 import GenomicCompileModal from './GenomicCompileModal.jsx';
 
 const LAYERS = [
@@ -80,6 +81,18 @@ const AnatomyWorkbench = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
   const [showAdvancedPhysiology, setShowAdvancedPhysiology] = useState(false);
+  const [ecgAudioEnabled, setEcgAudioEnabled] = useState(false);
+
+  useEffect(() => {
+    if (!ecgAudioEnabled || workbenchTab !== 'physiology') return;
+    const bpm = Math.max(40, Math.min(200, Number(vitalSigns?.heartRate) || 72));
+    cosmicAudio.playCardiacPulse(bpm);
+    const intervalMs = Math.round(60000 / bpm);
+    const id = setInterval(() => {
+      cosmicAudio.playCardiacPulse(bpm);
+    }, intervalMs);
+    return () => clearInterval(id);
+  }, [ecgAudioEnabled, workbenchTab, vitalSigns?.heartRate]);
 
   const systemicHomeostasis = useMemo(
     () =>
@@ -547,8 +560,23 @@ const AnatomyWorkbench = () => {
         {workbenchTab === 'physiology' && (
           <div className="p-3 space-y-3 font-mono">
             <div className="space-y-1.5">
-              <div className="text-[9px] font-bold uppercase tracking-wider text-emerald-400">
-                ⚡ Live Activity Stress Presets
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-emerald-400">
+                  ⚡ Live Activity Stress Presets
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={ecgAudioEnabled}
+                  aria-label="Toggle Cardiac Pulse Audio"
+                  onClick={() => setEcgAudioEnabled((v) => !v)}
+                  className={`px-2 py-0.5 rounded-md border text-[8.5px] font-bold uppercase cursor-pointer transition-colors ${
+                    ecgAudioEnabled
+                      ? 'bg-rose-500/20 border-rose-400/60 text-rose-200'
+                      : 'bg-[#080f1d] border-white/[0.08] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {ecgAudioEnabled ? '🔊 Pulse ON' : '🔇 Pulse Audio'}
+                </button>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {ACTIVITY_PRESETS.map((p) => (
