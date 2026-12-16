@@ -1,78 +1,67 @@
 # Origin Lab — Developer & Session Handoff Guide
 
-**Last Updated:** December 4, 2026 · **Branch:** `argon` · **Status:** All P0–P4 Audit Roadmap Items **Done**, Working Tree Clean
+**Last Updated:** December 16, 2026 · **Branch:** `carbon` (permanent mainline — never merge back into `argon`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 Complete & Pushed (`origin/carbon`), Working Tree Clean
 
 ---
 
-## 1. Current Git & Privacy State
+## 1. Current Git, Branch & Privacy State
 
-* **Active Local Branch:** `argon` (`6` feature commits ahead of `origin/argon`, plus this handoff commit — intentionally **unpushed**).
-  * `99f1488` — `perf(core,anatomy,audio): lazy-load shell modals, debounce persistence & share GLB cache`
-  * `282a0c2` — `chore(arch,ci): prune unused R3F deps, split 3D monoliths & add WebGL/bundle CI gates`
-  * `5f9b025` — `fix(biology,audio): restore chamberSpecimenModels imports, defer AudioListener & smoke-test all 6 labs`
-  * `0cb0805` — `feat(science): 118-element Periodic Table icons/symbols, P0 scientific accuracy patch & repo audit doc`
-  * `d4a1b32` — `feat(phase8): unified ledger policy, branching Darwinian niches, 2D Petri dish & Hill O2 physiology`
-  * `0888fcf` — `feat(phase9): responsive 1280px/tablet ergonomics, collapsible anatomy workbench & multi-viewport WebGL gate`
-* **To Publish When Ready:** Run `git push origin argon`.
-* **Privacy Guardrail (CRITICAL):** `chat.pdf` and `origin_lab_bielefeld_pitch_team_funding_strategy.md` are local-only, git-ignored (`!!` in `git status --ignored -s`). **Never** force-add (`git add -f`) or commit them.
+* **Active Mainline Branch:** `carbon` synced with `origin/carbon`.
+* **Live Rolling State:** Always read [`start.md`](../start.md) §5 first at the start of any session and [`CHANGELOG.md`](../CHANGELOG.md) for permanent reverse-chronological history.
+* **Privacy Guardrail (CRITICAL):** `chat.pdf` and `origin_lab_bielefeld_pitch_team_funding_strategy.md` are local-only, git-ignored (`!!` in `git status --ignored -s`). **Never** read them into tracked files, force-add (`git add -f`), or commit them.
 
 ---
 
-## 2. Verified Baseline & Quick Health Check
+## 2. Verified Baseline & Full CI Judge Battery
 
 ```bash
 # 1. Start local dev server (http://localhost:5173)
 npm run dev
 
-# 2. Run full automated test suite (49 suites / 253 tests)
+# 2. Run strict TypeScript, Binary GLB IP, Stoichiometry & Module SDK judges
+npm run typecheck
+node scripts/check-glb-licenses.mjs
+node scripts/check-stoichiometry.mjs
+npm run verify:modules
+
+# 3. Run full Vitest suite (62 suites / 315 tests)
 npm test -- --run
 
-# 3. Build production bundle & verify < 220 kB entry budget (currently 185.12 kB)
-npm run build && node scripts/check-bundle-budget.mjs
-
-# 4. Run multi-viewport 6-lab Headless Chromium WebGL smoke check (1280x720 + 1024x768)
-node scripts/webgl-smoke.mjs
+# 4. Build production bundle & verify < 220 kB entry budget + multi-viewport WebGL smoke
+npm run build && node scripts/check-bundle-budget.mjs && node scripts/webgl-smoke.mjs
 ```
 
-**Verified Baseline:**
-* **Vitest:** `49/49` suites, `253/253` tests passing (`0` failures)
-* **Entry Bundle:** `185.12 kB < 220 kB` (`-61%` from original `474.32 kB`; `63` unused R3F packages pruned)
-* **WebGL CI Smoke Gate:** `12/12` lab/viewport sweeps (`1280×720` Laptop & `1024×768` Tablet × all 6 labs), `maxOverflowPx: 0`, `0` uncaught exceptions, `0` WebGL shader errors
-* **IP Hygiene:** `0` runtime `CC-BY-NC` meshes (MIT procedural kidneys + verified `CC-BY-4.0` EMBL-EBI AlphaFold DB v6 + `CC0` RCSB PDB + `CC-BY-SA 4.0` LUMC/Z-Anatomy in [`CREDITS.md`](../CREDITS.md))
+**Verified Baseline (`carbon`):**
+* **TypeScript:** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files
+* **Vitest:** `62/62` suites, `315/315` tests passing (`0` failures)
+* **Entry Bundle:** `187.54 kB < 220 kB` (lazy-split views & modals; `BASE_URL`-safe public asset paths via `resolvePublicAssetUrl` for both root and subfolder static hosts)
+* **IP, Stoichiometry & SDK Hygiene:** `0` `CC-BY-NC` binary `.glb` nodes across `15` `.glb` files; `125/125` Cantera-Lite reactions `Δ = 0`; `4/4` Deck 7 SDK modules verified
+* **WebGL CI Smoke Gate:** `17` sweeps across `1280×720` & `1024×768` (`StartPage`, 6 labs, `Universal Academy`, `Universal Codex`, `GameSettingsModal`, `GalaxyAstrogationModal`, Deck 01 `FlightController`, 3 cosmic epochs, Deck 7 modules), `canvases: 1 <= 2`, `0 px` overflow, `0` uncaught/shader errors
 
 ---
 
-## 3. Summary of Completed Work (Phases 7.7 → 9)
+## 3. Core Architecture Snapshot (Phases 1 → 22)
 
-1. **Architecture, Performance & CI (`99f1488`, `282a0c2`, `5f9b025`):**
-   * Lazy-loaded `LabNotebook`, modals, and `timeCapsule.js`; split `data-matter-catalog` & `ui-particle-icons` in [`vite.config.mjs`](../vite.config.mjs).
-   * Added debounced persistence ([`src/utils/debouncedStorage.js`](../src/utils/debouncedStorage.js)), shared Draco/GLB prototype cache ([`src/utils/glbAssetCache.js`](../src/utils/glbAssetCache.js)), and unified audio hygiene ([`src/utils/cosmicAudioBus.js`](../src/utils/cosmicAudioBus.js)).
-   * Split 3D monoliths (`CockpitSceneBuilder`, `AnatomyCanvas`, `PlanetaryView`, `organelle3DFactory`, `chamberVisualEffects`) and pruned all unused `@react-three/*` & `postprocessing` dependencies.
-2. **P0 Scientific Accuracy & 118-Element Periodic Table (`0cb0805`):**
-   * Backfilled all `118` IUPAC chemical symbols & mapped all `118` elements in [`src/constants/particles.js`](../src/constants/particles.js) and [`src/constants/periodicTableLayout.js`](../src/constants/periodicTableLayout.js); added luminous Madelung/Bohr SVG icons inside every tile + live hover Quantum Inspector in [`src/particle-lab/components/PeriodicTable.jsx`](../src/particle-lab/components/PeriodicTable.jsx).
-   * Replaced AlphaFold DB structures with genuine EMBL-EBI v6 **`AF-P68871-F1` (`HBB`, 147 AA, mature β6 `GLU`)** and **`AF-Q15858-F1` (`SCN9A` `NaV1.7`)** in [`public/proteins/alphafold_structures.json`](../public/proteins/alphafold_structures.json); surfaced the monomeric preprocollagen `pLDDT 52.72` note.
-   * Fixed Cosmology (*"eight planets"*, Venus `177.4°` retrograde tilt, BBN `< 200 Myr` gating), Nuclear/Particle (`⁵⁶Ni → ⁵⁶Fe`, `A=63` s-process `⁶³Cu`, lepton-flavor conservation `ν_μ`/`ν_τ`, LHC Higgs branching, `Lr` `7p¹`), and Chemistry stoichiometry (`Si + O₂`, conserved `H₂SO₄` electrorefining, atom-balanced glutamate, `2'-OH` DNA reduction).
-3. **Phase 8 — Economy, Emergence & Physiology (`d4a1b32`):**
-   * **P1:** Unified 3-mode Universal Ledger conservation policy (`Standard`, `Strict Mass`, `Blueprint`) in [`src/store/inventory.js`](../src/store/inventory.js) + 1-click toggle pill in [`src/components/CosmicCommandBar.jsx`](../src/components/CosmicCommandBar.jsx).
-   * **P2:** Branching Mesozoic Sauropsida vs. Synapsida niche competition with K-Pg ecological release (`1.75×` Cenozoic radiation) + Walker Carbonate-Silicate Weathering Thermostat & Snowball Ice-Albedo Hysteresis in [`src/store/planetaryStore.js`](../src/store/planetaryStore.js) & [`src/components/planetary/PlanetarySubViews.jsx`](../src/components/planetary/PlanetarySubViews.jsx).
-   * **P3:** Mounted the live 2D Darwinian Microbial Petri Dish ([`src/biology-lab/components/assembly/DarwinianPetriDish.jsx`](../src/biology-lab/components/assembly/DarwinianPetriDish.jsx)) inside Biology Stop 3 (`cell`) with dark-field Canvas microscopy, 30s Stress Certification, and 1-click *"Seed Fittest Survivor to Earth"*.
-   * **Scale 5 Physiology:** Added nonlinear Hill `O₂`-Hemoglobin dissociation (`n = 2.7`, `P₅₀ = 26.6 mmHg`) + Bohr acidosis shift in [`src/anatomy-lab/store.js`](../src/anatomy-lab/store.js).
-4. **Phase 9 — Responsive Ergonomics & Multi-Viewport CI (`0888fcf`):**
-   * **P4:** Made `AnatomyWorkbench` responsive & collapsible (`Collapse Workbench` / `Expand Workbench`), surfaced Hill `SaO₂`/`P₅₀` telemetry, tightened `ChemistryApp`, `LabSidebar`, `ParticleLab`, `Navigation`, and `CosmicCommandBar`, and upgraded [`scripts/webgl-smoke.mjs`](../scripts/webgl-smoke.mjs) to enforce `0` horizontal overflow across `1280×720` and `1024×768`.
+1. **Deck 01 — Bridge, Progressive Galaxy Astrogation (`[M]`) & Kinematic Steering (`[F]`):** Panoramic 3D Starship Cockpit (`CockpitSceneBuilder.js` + live Astrogation MFD in `cockpitCanvasHud.js`), 10 milestone-unlocked sectors (`48.0 → 0.0 kly`) + 2 anomaly harvest spurs, 4 surveyable Candidate Exoplanets (`Earth Sol-III 1.00G`, `Kepler-452b 1.65G`, `TRAPPIST-1e 2.4× UV`, `Gliese-667Cc 68 mmHg pO₂ / 254 K Snowball`), and zero-allocation `FlightController.ts`.
+2. **Deck 02 — Particle Lab & 16-Channel Alpha/s/r-Process Collider:** Unified OLED `h-11` canvas bar, 118-element Periodic Table, 3D Quantum Orbitals, and interactive Geiger-sonified `☢️ Decay`.
+3. **Deck 03 — Chemistry Lab:** `125/125` Lavoisier-balanced Arrhenius/Gibbs/Clausius-Clapeyron reactions (`32+` elements), 3D PBR borosilicate glassware, NIST SRD 69 FTIR, PubChem 3D conformers, and compact `<select>` dose/kinetics controls.
+4. **Deck 04 — Biology 5-Stop Organogenesis:** AlphaFold DB + 64-codon translation, Cryo-EM organelles, Stop 3 Darwinian Petri Dish & UV/Osmotic/Anoxic Stress Trials, and `⚙️ Bio Tools` popover.
+5. **Deck 05 — 206-Bone Anatomy Lab:** Clinical LUMC CT osteology + NIH HuBMAP 3D Organ Suite (`CC-BY 4.0`), Hill $O_2$ / Frank-Starling physiology presets, opt-in ECG pulse audio, 1-tap `TAP / DRAG` tablet organ snapping, and collapsible `Advanced Biomechanics & Pathology`.
+6. **Deck 06 — Planetary Biosphere & Turing Morphogenesis:** Physical GLSL atmosphere/ice/aurora shaders, Walker silicate thermostat, K-Pg contingency, Gray-Scott Turing reaction-diffusion (`turingMorphogenesisCompute.ts` + WGSL), and Human Birth Awakening.
+7. **Deck 07 — Open Modular Payload Hub (`src/core/bridge/` & `src/modules/`):** 4-Bit CMOS ALU, Programmable Starship Guidance CPU, Isolated Web Worker Orbital Solver, and standalone `npm run verify:modules` CLI judge.
+8. **Unified Cross-Lab Codex, 6-Deck Universal Academy, 32-Quest Starship Log & Procedural Audio Bus:** 306-item 3-tab Codex (`[C]`), 32 quests with real ledger rewards, and shared WebAudio synthesis (`0` KB audio assets).
 
 ---
 
 ## 4. Guardrails to Preserve in Future Sessions
 
-* **100% Raw Three.js:** Do not add `@react-three/fiber` or `@react-three/drei`.
+* **100% Raw Three.js:** Never install `@react-three/fiber`, `@react-three/drei`, or `postprocessing`.
 * **Line-Count Guardrails ([`src/test/architecture_and_performance.test.js`](../src/test/architecture_and_performance.test.js)):**
-  * `AnatomyCanvas.jsx < 600`, `PlanetaryView.jsx < 310`, `organelle3DFactory.js < 760`, `chamberVisualEffects.js < 380`, `CockpitSceneBuilder.js < 1100`.
-* **Public Contracts:** `STARSHIP_DECKS` length `6`, `CockpitRig.interactiveButtons` length `10`, `INITIAL_CLADOGRAM` length `11`, `TIME_CAPSULE_VERSION === '2.0.0-argon'`, `0` runtime `CC-BY-NC` meshes, entry JS chunk `< 220 kB`.
+  * `AnatomyCanvas.jsx < 600` (`518`), `PlanetaryView.jsx < 310` (`255`), `organelle3DFactory.js < 760` (`738`), `chamberVisualEffects.js < 380` (`348`), `CockpitSceneBuilder.js < 1100` (`1080`), `VesselVisuals.jsx < 100` (`57`).
+* **Public Contracts:** `STARSHIP_DECKS` (`6`), `CockpitRig.interactiveButtons` (`10`), `INITIAL_CLADOGRAM` (`11`), `TIME_CAPSULE_VERSION === '2.0.0-argon'`, `0` `CC-BY-NC` binary nodes, entry JS chunk `< 220 kB`.
 
 ---
 
-## 5. Optional Phase 10+ Ideas (When Ready to Expand)
+## 5. Final Upcoming Milestone (Phase 23)
 
-1. **Arrhenius Rate Kinetics & Reversible `ΔG` Equilibrium** in Chemistry Lab (`k = A exp(-E_a / RT)`).
-2. **Physical CMOS Transistor Switching** (`PMOS` + `NMOS` using `p-doped-silicon` & `n-doped-silicon`) in the Silicon Logic Bench module (`src/modules/_template/`).
-3. **Community Hub SDK Phase 2:** Worker / sandboxed `iframe` isolation for untrusted third-party module uploads.
+* **AI Cinematic Videos, Intro Flow & Interactive Onboarding:** Drop-in lazy `<video>` briefing slots in `public/videos/` (resolved via `resolvePublicAssetUrl('/videos/...')` with `0 kB` JS bundle impact) + final Tutorial / First-Visit Micro-Coach polish once AI videos are generated.

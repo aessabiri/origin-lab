@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { resolvePublicAssetUrl } from '../../utils/glbAssetCache.js';
 
 let cachedStructures = null;
 let loadPromise = null;
@@ -9,7 +10,7 @@ let loadPromise = null;
 export async function loadAlphaFoldStructures() {
   if (cachedStructures) return cachedStructures;
   if (!loadPromise) {
-    loadPromise = fetch('/proteins/alphafold_structures.json')
+    loadPromise = fetch(resolvePublicAssetUrl('/proteins/alphafold_structures.json'))
       .then((r) => (r.ok ? r.json() : {}))
       .then((data) => {
         cachedStructures = data || {};

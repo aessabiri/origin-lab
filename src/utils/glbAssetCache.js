@@ -1,6 +1,23 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
+/**
+ * Resolves a public/ asset path against Vite's `BASE_URL` so deployments on
+ * root domains (`/`) AND subfolder hosts (`/origin-lab/`) load GLBs, Draco
+ * decoders, AlphaFold JSON, and future media clips without 404s.
+ */
+export function resolvePublicAssetUrl(assetPath = '', baseOverride) {
+  if (!assetPath) return assetPath;
+  if (/^(https?:|blob:|data:)/i.test(assetPath)) return assetPath;
+  const rawBase =
+    baseOverride !== undefined
+      ? baseOverride
+      : (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const stripped = assetPath.replace(/^\/+/, '');
+  return `${normalizedBase}${stripped}`;
+}
+
 const gltfSceneCache = new Map(); // url -> prototype THREE.Group
 const inflightLoads = new Map(); // url -> Promise<THREE.Group>
 let sharedLoader = null;
@@ -8,7 +25,7 @@ let sharedLoader = null;
 function getSharedLoader() {
   if (!sharedLoader) {
     const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('/draco/');
+    dracoLoader.setDecoderPath(resolvePublicAssetUrl('/draco/'));
     sharedLoader = new GLTFLoader();
     sharedLoader.setDRACOLoader(dracoLoader);
   }
@@ -23,14 +40,15 @@ function getSharedLoader() {
  */
 export async function loadCachedGLTF(url, options = {}) {
   const { safe = false, loaderOverride = null } = options;
+  const resolvedUrl = resolvePublicAssetUrl(url);
 
-  if (gltfSceneCache.has(url)) {
-    return { scene: gltfSceneCache.get(url) };
+  if (gltfSceneCache.has(resolvedUrl)) {
+    return { scene: gltfSceneCache.get(resolvedUrl) };
   }
 
-  if (inflightLoads.has(url)) {
+  if (inflightLoads.has(resolvedUrl)) {
     try {
-      const scene = await inflightLoads.get(url);
+      const scene = await inflightLoads.get(resolvedUrl);
       return scene ? { scene } : null;
     } catch (err) {
       if (safe) return null;
@@ -41,19 +59,19 @@ export async function loadCachedGLTF(url, options = {}) {
   const loader = loaderOverride || getSharedLoader();
   const promise = new Promise((resolve, reject) => {
     loader.load(
-      url,
+      resolvedUrl,
       (gltf) => {
-        gltfSceneCache.set(url, gltf.scene);
+        gltfSceneCache.set(resolvedUrl, gltf.scene);
         resolve(gltf.scene);
       },
       undefined,
       (err) => reject(err)
     );
   }).finally(() => {
-    inflightLoads.delete(url);
+    inflightLoads.delete(resolvedUrl);
   });
 
-  inflightLoads.set(url, promise);
+  inflightLoads.set(resolvedUrl, promise);
 
   try {
     const scene = await promise;

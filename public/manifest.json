@@ -1,6 +1,6 @@
 {
   "short_name": "Origin Lab",
-  "name": "Origin Lab: Universal Simulator",
+  "name": "Origin Lab // CARBON — Cosmic-to-Biomechanical Simulation",
   "icons": [
     {
       "src": "favicon.svg",
@@ -10,6 +10,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#0f172a",
-  "background_color": "#0f172a"
+  "theme_color": "#040811",
+  "background_color": "#030508"
 }

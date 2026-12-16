@@ -10,6 +10,7 @@ import {
   loadCachedGLTF,
   cloneCachedGLTFScene,
   clearGLBAssetCache,
+  resolvePublicAssetUrl,
 } from '../utils/glbAssetCache.js';
 import { cosmicAudio } from '../utils/cosmicAudioBus.js';
 import { AudioManager } from '../universe-simulation/AudioManager.ts';
@@ -89,6 +90,12 @@ describe('Architecture, Modularity & Performance Guardrails', () => {
     expect(foundMesh.userData.isCachedGeometry).toBe(true);
     expect(foundMesh.geometry).toBe(protoGeo);
     expect(foundMesh.material).not.toBe(protoMat);
+
+    // BASE_URL-safe public asset resolution for root & subfolder static hosts
+    expect(resolvePublicAssetUrl('/models/mock.glb', '/')).toBe('/models/mock.glb');
+    expect(resolvePublicAssetUrl('/models/mock.glb', '/origin-lab/')).toBe('/origin-lab/models/mock.glb');
+    expect(resolvePublicAssetUrl('/draco/', '/origin-lab')).toBe('/origin-lab/draco/');
+    expect(resolvePublicAssetUrl('https://cdn.example.com/a.glb', '/origin-lab/')).toBe('https://cdn.example.com/a.glb');
 
     protoGeo.dispose();
     protoMat.dispose();

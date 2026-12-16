@@ -20,6 +20,7 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
 | **Universal Ledger** | `src/store/inventory.js` | Single source of truth for player-owned items (atoms, molecules, LUCA seeds). |
 | **Global UI Store** | `src/store.js` | Active view navigation, simulation mode, modals, and toasts. |
 | **Cosmic Clock Store** | `src/store/cosmicClockStore.js` | Cosmic age (`cosmicAgeYears`), 6-epoch timeline sync, warp speed, and `igniteBigBangToPlasma()`. |
+| **Astrogation Store** | `src/store/astrogationStore.js` | Progressive 12-sector galaxy route unlocks, anomaly harvests, flight mode (`[F]`), and Galaxy Chart modal (`[M]`). |
 | **Mode Sync Registry** | `src/store/modeSyncRegistry.js` | Zero-circular-import atomic sync for `campaign` vs `science_sandbox` across all stores. |
 | **Anatomy Store** | `src/anatomy-lab/store.js` | 206 assembled bones, 4 layers, posture parameters, purity/density scores, and vitals. |
 | **Planetary Store** | `src/store/planetaryStore.js` | Earth geological epochs, ocean chemistry, and cladogram evolution. |
@@ -32,8 +33,9 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
 
 ## 🔬 The 6 Pillars
 
-1. **🌌 Cosmos View & 3D Starship Cockpit (`src/universe-simulation/`):**
-   - Pure 3D Captain's Bridge (`CockpitSceneBuilder.js`) with panoramic glass canopy (`85%+` unobstructed view), 3 translucent smoked-glass MFD wings, 6 floating 3D holograms, 3D warp throttle lever, and 10 physical raycasted 3D buttons (launching all 5 full-screen specialist labs + astrogation controls) while 2D nav/top bars hide in cosmic view.
+1. **🌌 Cosmos View, Astrogation & 3D Starship Cockpit (`src/universe-simulation/`):**
+   - Pure 3D Captain's Bridge (`CockpitSceneBuilder.js`, `cockpitCanvasHud.js`) with panoramic glass canopy (`85%+` unobstructed view), 3 translucent smoked-glass MFD wings displaying live Astrogation `SEC-XX • KLY` telemetry, 6 floating 3D holograms, 3D warp throttle lever, and 10 physical raycasted 3D buttons while 2D nav/top bars hide in cosmic view.
+   - Progressive 12-Sector Galaxy Astrogation Chart (`GalaxyAstrogationModal.jsx`, `[M]`), 4 Candidate Target Exoplanets (`exoplanets.js`), and zero-allocation kinematic ship steering (`FlightController.ts`, `[F]`) with 1-draw-call star streaks and a 3D Waypoint Beacon Gate.
    - 6 overhauled GLSL epochs: `BIG_BANG` (Meta-Void horizon, Mandelbulb Nexus, GPU-safe 36k jet/blackbody fireball detonation), `PLASMA` (toroidal MHD vortices & 12 Hadron confinement bubbles), `STELLAR_DAWN` (JWST Pop III hypergiants, accretion disks, Herbig-Haro jets, Fresnel Strömgren shells), `GALAXY_FORMATION` (`GalaxyWorker.ts` + AGN SMBH), `SOLAR_SYSTEM`, and `EARTH`.
 2. **⚛️ Particle Lab (`src/particle-lab/`):**
    - Quarks, leptons, periodic table nucleosynthesis, nucleotides, DNA/RNA backbones.
@@ -44,5 +46,5 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
    - `molecularImpostorEngine.js` (Cryo-EM SSS & Goodsell Ink GLSL impostors, CPK 3D sub-ingredients), live Central Dogma codon stepper, `ProteinFolder`, and `BioGoalsView`.
 5. **🦴 3D Anatomy Lab (`src/anatomy-lab/`):**
    - 206 individual human bones, clinical LUMC scans, 4 layers, closed-chain posture rigging, and Bio → Anatomy positional drag-and-snap (`ANATOMICAL_DROP_ZONES`, `attemptAnatomicalSnap`).
-6. **🌍 Planetary View (`src/components/PlanetaryView.jsx`):**
-   - Seeding Earth's oceans with LUCA, steering cladograms through extinctions to Homo sapiens.
+6. **🌍 Planetary View & Turing Morphogenesis (`src/components/PlanetaryView.jsx`, `CambrianMorphogenesisLab.jsx`):**
+   - Seeding exoplanet oceans with LUCA across 4 selectable Candidate Target Worlds, Walker silicate thermostat + K-Pg contingency, Gray-Scott Turing reaction-diffusion morphogenesis (`turingMorphogenesisCompute.ts`), and awakening `Homo sapiens`.

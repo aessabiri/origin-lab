@@ -78,8 +78,8 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-16 18:38 CET`
-- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Phases 17–22 (`origin-lab@1.0.0-carbon`)** verified, committed (`f499a58`..`HEAD`), and pushed to `origin/carbon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
+- **Last Updated:** `2026-12-16 18:52 CET`
+- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Phases 17–22 (`origin-lab@1.0.0-carbon`) + `BASE_URL` deploy & PWA/docs cleanup** verified, committed, and pushed to `origin/carbon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
 - **Verified Health Baseline:**
   - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files (including `FlightController.ts` & `turingMorphogenesisCompute.ts`)
   - **Outside-Judge CI Gates:** `scripts/check-glb-licenses.mjs` (`0` `CC-BY-NC` nodes across `15` `.glb` files), `scripts/check-stoichiometry.mjs` (`125/125` Cantera-Lite reactions `Δ = 0`), `scripts/verify-module-sdk.mjs` (`4/4` Deck 7 modules verified)
