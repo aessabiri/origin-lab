@@ -68,8 +68,17 @@ const HumanBirthAwakeningModal = () => {
   const homininiUnlocked = cladogram.some((c) => c.id === 'hominini' && c.unlocked);
   const habitabilityOk = (targetPlanet?.habitabilityScore ?? 0) >= 50 && Boolean(seededOrganism);
   const bioOk = foldedProteins.length >= 1 && assembledOrganelles.length >= 1;
+  const gravityOk = homeostasis.gravitySafe;
+  const thinO2Ok =
+    !(targetPlanet?.alveolarPO2MmHg && targetPlanet.alveolarPO2MmHg < 80) ||
+    homeostasis.arterialSaO2Pct >= 85;
   const anatomyOk =
-    assembledBones.length >= 206 && activeOrgansCount >= 5 && Boolean(compiledGenome) && !activePathology;
+    assembledBones.length >= 206 &&
+    activeOrgansCount >= 5 &&
+    Boolean(compiledGenome) &&
+    !activePathology &&
+    gravityOk &&
+    thinO2Ok;
   const evolutionOk = homininiUnlocked;
   const allPillarsReady = habitabilityOk && bioOk && anatomyOk && evolutionOk;
 
@@ -97,7 +106,9 @@ const HumanBirthAwakeningModal = () => {
       label: 'III. 206-Bone Vessel & Systemic Homeostasis',
       ok: anatomyOk,
       deckId: 'anatomy',
-      detail: `${assembledBones.length}/206 Bones • ${activeOrgansCount}/5 Organs • DO₂ ${homeostasis.systemicO2DeliveryMlMin} mL/m • ${homeostasis.skeletalLoadCapacityG}G Load`,
+      detail: `${assembledBones.length}/206 Bones • ${activeOrgansCount}/5 Organs • DO₂ ${homeostasis.systemicO2DeliveryMlMin} mL/m • ${homeostasis.skeletalLoadCapacityG}G / ${(targetPlanet?.gravityG ?? 1.0).toFixed(2)}G${
+        !gravityOk ? ' ⚠️ Boost BMD/Collagen' : ''
+      }${!thinO2Ok ? ` ⚠️ SaO₂ ${homeostasis.arterialSaO2Pct}% < 85%` : ''}`,
     },
     {
       id: 'evolution',
@@ -224,9 +235,14 @@ const HumanBirthAwakeningModal = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
               <div className="bg-black/40 p-2.5 rounded-xl border border-white/10">
                 <span className="text-slate-400 block text-[8.5px]">WORLD / GRAVITY</span>
-                <span className="font-black text-white">
+                <span className="font-black text-white block">
                   {humanBirthCertificate.planetName} ({humanBirthCertificate.gravityG}G)
                 </span>
+                {humanBirthCertificate.planetClass && (
+                  <span className="text-[8px] text-cyan-300 block truncate">
+                    {humanBirthCertificate.planetClass}
+                  </span>
+                )}
               </div>
               <div className="bg-black/40 p-2.5 rounded-xl border border-white/10">
                 <span className="text-slate-400 block text-[8.5px]">SKELETON / ORGANS</span>

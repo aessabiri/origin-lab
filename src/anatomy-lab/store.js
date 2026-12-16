@@ -7,6 +7,7 @@ import { useProgressionStore } from '../store/progressionStore.js';
 import { useInventory } from '../store/inventory.js';
 import { useStore } from '../store.js';
 import { cosmicAudio } from '../utils/cosmicAudioBus.js';
+import { registerExoplanetListener } from '../constants/exoplanets.js';
 
 export const BIO_TISSUE_RECIPES = {
   osteoid: {
@@ -167,10 +168,11 @@ export function computeSystemicHomeostasis(state = {}) {
       ? Number((0.7 + 0.3 * (Math.max(0, Math.min(100, hbRaw)) / 100)).toFixed(2))
       : 1.0;
 
+  const baseNormoxicPO2 = Number(state.targetPlanet?.alveolarPO2MmHg) || 95;
   const alveolarPO2 = hasLungsLiver
     ? state.activePathology === 'alveolar_hypoxia' || state.activePathology === 'hypoxia'
-      ? 52
-      : 95
+      ? Math.min(52, baseNormoxicPO2)
+      : baseNormoxicPO2
     : 45;
   const bloodPh = state.activePathology ? 7.22 : 7.4;
   const hill = computeHillOxygenSaturation({
@@ -821,3 +823,9 @@ export const useAnatomyStore = create(
     }
   )
 );
+
+registerExoplanetListener((exoplanet) => {
+  if (typeof exoplanet?.gravityG === 'number') {
+    useAnatomyStore.getState().setTestGravityG?.(exoplanet.gravityG);
+  }
+});

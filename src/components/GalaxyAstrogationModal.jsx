@@ -16,6 +16,7 @@ import {
   GALAXY_EDGES,
   getSectorById,
 } from '../constants/galaxySectors';
+import { CANDIDATE_EXOPLANETS } from '../constants/exoplanets';
 import { useAstrogationStore } from '../store/astrogationStore';
 import { useStore } from '../store';
 import { getStarshipDeckById } from '../constants/starshipDecks';
@@ -43,6 +44,8 @@ const GalaxyAstrogationModal = () => {
   const arriveAtSector = useAstrogationStore((s) => s.arriveAtSector);
 
   const targetPlanet = useStore((s) => s.targetPlanet);
+  const simulationMode = useStore((s) => s.simulationMode);
+  const selectCandidateExoplanet = useStore((s) => s.selectCandidateExoplanet);
   const setCurrentView = useStore((s) => s.setCurrentView);
 
   const [inspectedId, setInspectedId] = useState(selectedWaypointId || currentSectorId);
@@ -369,7 +372,7 @@ const GalaxyAstrogationModal = () => {
           </div>
 
           {/* Right: Sector Telemetry & Action Inspector */}
-          <aside className="w-full lg:w-80 xl:w-96 bg-[#040811] border-t lg:border-t-0 lg:border-l border-white/[0.08] p-4 flex flex-col justify-between gap-4 shrink-0">
+          <aside className="w-full lg:w-80 xl:w-96 bg-[#040811] border-t lg:border-t-0 lg:border-l border-white/[0.08] p-4 flex flex-col justify-between gap-4 shrink-0 lg:overflow-y-auto custom-scrollbar">
             <div className="space-y-3.5 text-left">
               {/* Status Badge */}
               <div className="flex items-center justify-between gap-2">
@@ -478,6 +481,72 @@ const GalaxyAstrogationModal = () => {
                   </p>
                 </div>
               )}
+
+              {/* Candidate Target Exoplanets Selector */}
+              <div
+                aria-label="Candidate Target Exoplanets"
+                className="p-3 rounded-lg bg-[#080f1d] border border-white/[0.08] space-y-2"
+              >
+                <div className="flex items-center justify-between font-mono text-[9.5px] font-bold uppercase text-cyan-300">
+                  <span>🪐 Candidate Target Worlds</span>
+                  <span className="text-slate-400">{(targetPlanet?.gravityG ?? 1.0).toFixed(2)}G</span>
+                </div>
+                <div className="space-y-1.5">
+                  {CANDIDATE_EXOPLANETS.map((exo) => {
+                    const isExoUnlocked =
+                      simulationMode === 'science_sandbox' ||
+                      exo.id === 'sol_iii_earth' ||
+                      unlockedSet.has(exo.minUnlockSectorId);
+                    const isLockedWorld =
+                      (targetPlanet?.id && targetPlanet.id === exo.id) ||
+                      targetPlanet?.name === exo.name;
+                    return (
+                      <div
+                        key={exo.id}
+                        className={`p-2 rounded-lg border transition-colors ${
+                          isLockedWorld
+                            ? 'bg-emerald-500/12 border-emerald-400/50'
+                            : isExoUnlocked
+                            ? 'bg-[#040811] border-white/[0.08]'
+                            : 'bg-[#040811]/60 border-white/[0.05] opacity-55'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-mono text-[10.5px] font-bold text-white truncate">
+                              {exo.name}
+                            </div>
+                            <div className="font-mono text-[9px] text-slate-400 truncate">
+                              {exo.gravityG.toFixed(2)}G · UV {exo.uvFluxMultiplier}× · pO₂ {exo.alveolarPO2MmHg}
+                            </div>
+                          </div>
+                          {isExoUnlocked ? (
+                            <button
+                              type="button"
+                              disabled={isLockedWorld}
+                              onClick={() => selectCandidateExoplanet(exo.id)}
+                              className={`px-2 py-1 rounded font-mono text-[9px] font-bold uppercase shrink-0 border transition-colors ${
+                                isLockedWorld
+                                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 cursor-default'
+                                  : 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/40 text-cyan-200 cursor-pointer'
+                              }`}
+                            >
+                              {isLockedWorld ? '✓ Locked' : 'Lock Target'}
+                            </button>
+                          ) : (
+                            <span className="font-mono text-[8.5px] text-slate-500 shrink-0">
+                              🔒 Chart Sector
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[10px] text-slate-400 leading-snug">
+                          {exo.survivalBrief}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {/* Primary Actions */}

@@ -66,13 +66,17 @@ const TopDownOrganogenesisLab = ({
   const [selectedTissueId, setSelectedTissueId] = useState('endothelial');
 
   const runCellStressTest = (stressId) => {
-    const hasMito = assembledOrganelles.includes('mitochondrion');
-    const hasNucleus = assembledOrganelles.includes('nucleus');
-    const hasMembrane = assembledOrganelles.length > 0 || foldedProteins.length > 0;
+    const liveBio = useBioStore.getState();
+    const liveOrganelles = liveBio.assembledOrganelles || assembledOrganelles;
+    const liveProteins = liveBio.foldedProteins || foldedProteins;
+    const liveCells = liveBio.differentiatedCells || differentiatedCells;
+    const hasMito = liveOrganelles.includes('mitochondrion');
+    const hasNucleus = liveOrganelles.includes('nucleus');
+    const hasMembrane = liveOrganelles.length > 0 || liveProteins.length > 0;
     const tests = {
       uv: {
         label: 'UV Burst',
-        survived: hasNucleus || foldedProteins.length >= 2,
+        survived: hasNucleus || liveProteins.length >= 2,
         passMsg: '☀️ UV Burst Survived: DNA repair polymerase & folded chaperones prevented strand collapse!',
         failMsg: '⚠️ UV Burst Damage: Assemble Nucleus or fold ≥2 repair proteins to resist UV mutation.',
       },
@@ -84,7 +88,7 @@ const TopDownOrganogenesisLab = ({
       },
       anoxic: {
         label: 'Anoxic Stress',
-        survived: hasMito || differentiatedCells.length > 0,
+        survived: hasMito || liveCells.length > 0,
         passMsg: '🫁 Anoxic Stress Survived: Mitochondrial reserve & anaerobic glycolysis sustained ATP flux!',
         failMsg: '⚠️ ATP Depletion: Assemble Mitochondrion in Stop 2 to survive low-O₂ stress.',
       },
@@ -92,6 +96,11 @@ const TopDownOrganogenesisLab = ({
     const t = tests[stressId];
     if (!t) return;
     setCellStressResult({ id: stressId, survived: t.survived, text: t.survived ? t.passMsg : t.failMsg });
+    if (stressId === 'uv' && t.survived) {
+      useBioStore.setState((s) => ({
+        stressTrial: { ...(s.stressTrial || {}), id: 'uv', uvPassed: true, survived: true },
+      }));
+    }
     useStore.getState().showMessage(t.survived ? t.passMsg : t.failMsg);
   };
   const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
@@ -125,7 +134,20 @@ const TopDownOrganogenesisLab = ({
         .showMessage('🔒 Assemble at least 1 Organelle or Living Cell first (Survival Mode)!');
       return;
     }
+    const targetPlanet = useStore.getState().targetPlanet;
     const bio = useBioStore.getState();
+    const hasUvDefense =
+      Boolean(bio.stressTrial?.uvPassed) ||
+      assembledOrganelles.includes('nucleus') ||
+      foldedProteins.length >= 2;
+    if (targetPlanet?.requiresUvStressPass && !hasUvDefense) {
+      useStore
+        .getState()
+        .showMessage(
+          `⚠️ ${targetPlanet.name} High-UV Flare Hazard: Pass Stop 3 UV Burst trial or assemble Nucleus / ≥2 repair proteins before seeding!`
+        );
+      return;
+    }
     if ((bio.currentCellDesign?.organelles?.length || 0) === 0) {
       bio.autoAssembleOptimalLuca();
     }
@@ -133,7 +155,9 @@ const TopDownOrganogenesisLab = ({
     cosmicAudio.playSynthesisChord();
     useStore
       .getState()
-      .showMessage("🌍 LUCA Primordialis seeded into Earth's Archean Ocean! Open Planetary View to guide evolution.");
+      .showMessage(
+        `🌍 LUCA Primordialis seeded into ${targetPlanet?.name || "Earth"}'s Archean Ocean! Open Planetary View to guide evolution.`
+      );
   };
 
   return (

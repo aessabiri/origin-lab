@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { useProgressionStore } from './progressionStore.js';
 import { useCosmicClockStore } from './cosmicClockStore.js';
+import { registerExoplanetListener } from '../constants/exoplanets.js';
 
 /**
  * Pure helper computing genome-driven extinction resilience during catastrophic planetary events.
@@ -812,6 +813,35 @@ export const usePlanetaryStore = create(
           };
         }),
       
+      applyExoplanetEnvironment: (exoplanet) => {
+        const env = exoplanet?.initialPlanetaryEnv;
+        if (!env) return;
+        set((state) => ({
+          temperature: env.temperature ?? state.temperature,
+          ph: env.ph ?? state.ph,
+          atmosphere: {
+            ...state.atmosphere,
+            ...(env.atmosphere || {}),
+          },
+          nicheDominance: {
+            ...(state.nicheDominance || INITIAL_NICHE_DOMINANCE),
+            iceAlbedoFraction:
+              env.iceAlbedoFraction ?? state.nicheDominance?.iceAlbedoFraction ?? 0.12,
+          },
+          ecoMetrics: {
+            ...state.ecoMetrics,
+            surfaceUVFlux: env.surfaceUVFlux ?? state.ecoMetrics?.surfaceUVFlux ?? 85,
+          },
+          events: [
+            ...(state.events || []).slice(-95),
+            {
+              type: `🪐 Orbital Target Acquired: ${exoplanet.name} (${exoplanet.gravityG}G, ${env.temperature}K, UV ${env.surfaceUVFlux}%)`,
+              timestamp: Date.now(),
+            },
+          ],
+        }));
+      },
+
       resetPlanet: () => set({
         temperature: 288,
         atmosphere: { nitrogen: 78, oxygen: 21, co2: 0.04, methane: 0.0001 },
@@ -849,3 +879,7 @@ export const usePlanetaryStore = create(
     }
   )
 );
+
+registerExoplanetListener((exoplanet) => {
+  usePlanetaryStore.getState().applyExoplanetEnvironment?.(exoplanet);
+});

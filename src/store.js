@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { broadcastSimulationMode } from './store/modeSyncRegistry.js';
 import { useProgressionStore } from './store/progressionStore.js';
 import { cosmicAudio } from './utils/cosmicAudioBus.js';
+import { getExoplanetById, broadcastExoplanetSelection } from './constants/exoplanets.js';
 
 function applyGlobalSettingsSideEffects(settings) {
   if (!settings) return;
@@ -15,10 +16,15 @@ function applyGlobalSettingsSideEffects(settings) {
 }
 
 const DEFAULT_TARGET_PLANET = {
+  id: 'sol_iii_earth',
   name: 'Earth (Sol-III)',
+  classLabel: 'Temperate Rocky Terrestria',
   habitabilityScore: 88,
   gravityG: 1.0,
   atmosphere: 'N₂/O₂ Temperate',
+  alveolarPO2MmHg: 95,
+  uvFluxMultiplier: 1.0,
+  requiresUvStressPass: false,
 };
 
 export const useStore = create(
@@ -73,6 +79,27 @@ export const useStore = create(
         set((state) => ({
           targetPlanet: { ...state.targetPlanet, ...(targetPlanet || {}) },
         })),
+      selectCandidateExoplanet: (exoplanetId) => {
+        const exo = getExoplanetById(exoplanetId);
+        if (!exo) return null;
+        const nextTarget = {
+          id: exo.id,
+          name: exo.name,
+          classLabel: exo.classLabel,
+          habitabilityScore: exo.habitabilityScore,
+          gravityG: exo.gravityG,
+          atmosphere: exo.atmosphere,
+          alveolarPO2MmHg: exo.alveolarPO2MmHg,
+          uvFluxMultiplier: exo.uvFluxMultiplier,
+          requiresUvStressPass: exo.requiresUvStressPass,
+        };
+        set({ targetPlanet: nextTarget });
+        broadcastExoplanetSelection(exo);
+        get().showMessage(
+          `🪐 Target World Locked: ${exo.name} (${exo.gravityG.toFixed(2)}G • ${exo.classLabel})`
+        );
+        return exo;
+      },
       setSimulationMode: (mode) => {
         const normalized = mode === 'science_sandbox' ? 'science_sandbox' : 'campaign';
         set({
@@ -111,6 +138,8 @@ export const useStore = create(
           id: 'DEMIURGE-SAPIENS-001',
           vessel: 'USV Demiurge Ark',
           planetName: payload.planetName || state.targetPlanet?.name || 'Earth (Sol-III)',
+          planetClass:
+            payload.planetClass || state.targetPlanet?.classLabel || 'Temperate Rocky Terrestria',
           gravityG: payload.gravityG ?? state.targetPlanet?.gravityG ?? 1.0,
           boneCount: payload.boneCount ?? 206,
           organCount: payload.organCount ?? 5,
