@@ -6,9 +6,11 @@ import { QUESTS } from '../constants/quests';
 import { useProgressionStore } from '../store/progressionStore';
 import { useInventory } from '../store/inventory';
 import { useAnatomyStore } from '../anatomy-lab/store';
+import { useCosmicClockStore } from '../store/cosmicClockStore';
 import { useStore } from '../store';
 import Goals from '../components/Goals';
 import AnatomyWorkbench from '../anatomy-lab/components/AnatomyWorkbench';
+import UniverseSimulationView from '../universe-simulation/UniverseSimulationView';
 import { drawCenterMonitorScreen } from '../universe-simulation/cockpit/cockpitCanvasHud';
 import { resetAllOriginStores } from '../utils/storeReset';
 
@@ -136,5 +138,13 @@ describe('Phase 20: Starship Log & Quests 2.0, Cockpit Astrogation MFD & Touch T
     fireEvent.click(tapBadge);
     expect(useAnatomyStore.getState().bioprintedTissues.endothelial).toBe(true);
     expect(useAnatomyStore.getState().fabricatedOrgans.endothelial).toBe(false);
+  });
+
+  it('UniverseSimulationView mounts cleanly without Temporal Dead Zone ReferenceErrors', () => {
+    useCosmicClockStore.getState().setCosmicAgeYears(380000);
+    const { unmount } = render(<UniverseSimulationView />);
+    expect(screen.getByRole('button', { name: /Open Galaxy Map/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Toggle Ship Steering/i })).toBeTruthy();
+    unmount();
   });
 });

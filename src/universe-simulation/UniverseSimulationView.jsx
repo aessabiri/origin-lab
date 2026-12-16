@@ -227,6 +227,16 @@ const UniverseSimulationView = () => {
     };
   }, []);
 
+  const activeWaypoint = useMemo(
+    () => getSectorById(selectedWaypointId) || getSectorById(currentSectorId),
+    [selectedWaypointId, currentSectorId]
+  );
+
+  const unlockedMainCount = useMemo(() => {
+    const unlockedSet = new Set(unlockedSectorIds || []);
+    return MAIN_ROUTE_SECTORS.filter((s) => unlockedSet.has(s.id)).length;
+  }, [unlockedSectorIds]);
+
   // Push live multi-store state into the 3D Cockpit animated CanvasTextures
   useEffect(() => {
     if (!managerRef.current) return;
@@ -341,16 +351,6 @@ const UniverseSimulationView = () => {
       setFlightTelemetry(null);
     }
   }, [flightModeEnabled, currentEpoch, selectedWaypointId, currentSectorId, handleSectorArrival]);
-
-  const activeWaypoint = useMemo(
-    () => getSectorById(selectedWaypointId) || getSectorById(currentSectorId),
-    [selectedWaypointId, currentSectorId]
-  );
-
-  const unlockedMainCount = useMemo(() => {
-    const unlockedSet = new Set(unlockedSectorIds || []);
-    return MAIN_ROUTE_SECTORS.filter((s) => unlockedSet.has(s.id)).length;
-  }, [unlockedSectorIds]);
 
   const handleTogglePause = useCallback(() => {
     if (!managerRef.current) return;

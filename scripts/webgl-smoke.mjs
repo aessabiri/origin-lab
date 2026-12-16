@@ -307,17 +307,25 @@ async function runSmoke() {
       returnByValue: true,
       expression: `window.__ORIGIN_ASTRO_STORE__?.getState?.()?.setIsGalaxyMapOpen?.(true)`,
     });
-    await new Promise((r) => setTimeout(r, 380));
-    const galaxyModalRes = await sendCdp('Runtime.evaluate', {
+    const galaxyDeadline = Date.now() + 3000;
+    let galaxyModalInfo = { mounted: false, overflowPx: 0 };
+    while (Date.now() < galaxyDeadline) {
+      const galaxyModalRes = await sendCdp('Runtime.evaluate', {
+        returnByValue: true,
+        expression: `(() => {
+          const dlg = document.querySelector('[role="dialog"][aria-label="Galaxy Astrogation Map"]');
+          const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+          return { mounted: Boolean(dlg), overflowPx: ov };
+        })()`,
+      });
+      galaxyModalInfo = galaxyModalRes?.result?.value || { mounted: false, overflowPx: 0 };
+      if (galaxyModalInfo.mounted) break;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    await sendCdp('Runtime.evaluate', {
       returnByValue: true,
-      expression: `(() => {
-        const dlg = document.querySelector('[role="dialog"][aria-label="Galaxy Astrogation Map"]');
-        const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-        window.__ORIGIN_ASTRO_STORE__?.getState?.()?.setIsGalaxyMapOpen?.(false);
-        return { mounted: Boolean(dlg), overflowPx: ov };
-      })()`,
+      expression: `window.__ORIGIN_ASTRO_STORE__?.getState?.()?.setIsGalaxyMapOpen?.(false)`,
     });
-    const galaxyModalInfo = galaxyModalRes?.result?.value || { mounted: false, overflowPx: 0 };
     if (!galaxyModalInfo.mounted) {
       throw new Error('GalaxyAstrogationModal did not render when opened via __ORIGIN_ASTRO_STORE__.');
     }

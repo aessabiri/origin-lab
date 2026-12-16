@@ -174,9 +174,27 @@ This roadmap tracks technical milestones from the Big Bang to Human Consciousnes
 - [x] **OLED Zen Tokens, Shared Shell Primitives & Global Chrome (`index.css`, `LabShellPrimitives.jsx`, `CosmicCommandBar.jsx`, `Navigation.jsx`):** Standardized `--ol-*` OLED Zen surfaces (`#040811` / `#080f1d`), `1px` crisp hairlines, `.ol-tactile-btn`, removed purple/indigo gradient clutter, added `🗺️ Galaxy (S1/10)` trigger & cross-deck milestone sync to `CosmicCommandBar`, and removed the accidental 1-click reset button from `Navigation`.
 - [x] **Lab-by-Lab Spatial & Button-Budget Overhaul (`ParticleCanvasOverlay.jsx`, `ActionToolbar.jsx`, `ChemistryApp.jsx`, `Vessel.jsx`, `TopDownOrganogenesisLab.jsx`, `AnatomyWorkbench.jsx`, `PlanetarySubViews.jsx`, `PlanetaryView.jsx`):** Consolidated Particle Lab's 4 floating corners into one docked `h-11` canvas bar; compacted Chemistry Quick Dose & Kinetics Speed into `<select>` controls (`-7` top-bar buttons) and slimmed unselected multi-vessel footers; grouped Biology secondary tools into `⚙️ Bio Tools`; collapsed Anatomy Gravity/Pathology under `Advanced Biomechanics & Pathology`; added `📖 Codex` parity & collapsible `☄️ Extinction & Geo-Events` to Planetary Mission Control.
 
-## 🔵 Post-1.0 Backlog (Deferred Until Core Game Complete)
-- [ ] **WebGPU Compute Morphogenesis:** Turing reaction-diffusion & N-body biosphere advection on Deck 6.
-- [ ] **Community Modder Ecosystem & Standalone SDK Verifier CLI (`npx origin-sdk verify`):** Portable contract + sandbox verifier for external academic/community Deck 7 module authors (parked until core 6-lab gameplay is feature-complete).
+## 🟢 Phase 19: Multi-Exoplanet Astrogation Terminus & Adaptive Planetary Survival (2026-12-16, `carbon` mainline)
+*Status: Completed & Verified ✅ (`tsc --noEmit` 0 errors, `phase19_multi_exoplanet_adaptive_survival.test.jsx` 5/5)*
+- [x] **4 Candidate Target Worlds (`src/constants/exoplanets.js`, `store.js`, `GalaxyAstrogationModal.jsx`):** Added progressively unlocked target exoplanets (`Earth Sol-III 1.00G`, `Kepler-452b 1.65G`, `TRAPPIST-1e 2.4× UV`, `Gliese-667Cc 68 mmHg pO₂ / 254 K Snowball`) synced cleanly via zero-cycle listener registry into Deck 04, Deck 05, Deck 06, and engraved Birth Certificates.
+- [x] **Adaptive Survival Gating (`TopDownOrganogenesisLab.jsx`, `anatomy-lab/store.js`, `planetaryStore.js`, `HumanBirthAwakeningModal.jsx`):** Coupled high-UV LUCA stress defense on `TRAPPIST-1e`, `1.65G` skeletal BMD/Collagen load verification on `Kepler-452b`, and thin-O₂ Hill saturation + volcanic thaw on `Gliese-667Cc`.
+
+## 🟢 Phase 20: Starship Log & Quests 2.0, 3D Cockpit Astrogation MFD, Tablet Tap-to-Snap & `v1.0.0-carbon` (2026-12-16, `carbon` mainline)
+*Status: Completed & Verified ✅ (`phase20_quests_cockpit_mfd_touch_parity.test.jsx` 5/5, `CockpitSceneBuilder.js` untouched at 1080/1100 lines)*
+- [x] **32-Quest Starship Log (`quests.js`, `progressionStore.js`, `inventory.js`, `Goals.jsx`):** Expanded quests across all 6 Decks + Astrogation + Engineering with real Universal Ledger feedstock rewards, OLED Zen styling, `10-Step Voyage` default view, and 1-click `Open Deck →` buttons.
+- [x] **3D Cockpit Astrogation MFD & Touch Parity (`cockpitCanvasHud.js`, `UniverseSimulationView.jsx`, `StarshipDeckMapModal.jsx`, `AnatomyWorkbench.jsx`, `package.json`):** Rendered live `SEC-XX • XX.X KLY` telemetry on the 3D Cockpit center MFD, added 1-tap `TAP / DRAG` organ snapping for tablets/touchscreens, and bumped `package.json` to `origin-lab@1.0.0-carbon`.
+
+## 🟢 Phase 21: Diegetic Procedural Audio Sonification (2026-12-16, `carbon` mainline)
+*Status: Completed & Verified ✅ (`phase21_procedural_audio_sonification.test.jsx` 3/3, `0` KB audio asset bloat)*
+- [x] **Shared WebAudio Physical Telemetry (`cosmicAudioBus.js`, `useDecay.js`, `ParticleCanvas.jsx`, `chemistry-lab/hooks/useSimulation.js`, `AnatomyWorkbench.jsx`, `GalaxyAstrogationModal.jsx`, `UniverseSimulationView.jsx`):** Added Geiger clicks on radioactive decay, rate-limited Arrhenius thermal bubbling, opt-in ECG `lub-dub` cardiac pulse audio in Physiology mode, and dual-oscillator hyperspace doppler warp sweeps.
+
+## 🟢 Phase 22: Gray-Scott Turing Reaction-Diffusion Morphogenesis & Standalone Module SDK Verifier (2026-12-16, `carbon` mainline)
+*Status: Completed & Verified ✅ (`tsc --noEmit` 0 errors, `verify-module-sdk.mjs` 4/4 modules, 62/62 Vitest suites / 315 tests, entry chunk 187.54 kB < 220 kB, WebGL smoke PASSED)*
+- [x] **Gray-Scott Turing Morphogenesis PDE (`turingMorphogenesisCompute.ts`, `CambrianMorphogenesisLab.jsx`):** Added `64×64` reaction-diffusion morphogen solver + WGSL `@compute @workgroup_size(8, 8)` shader (`Spots`, `Stripes`, `Labyrinth`, `Somites`) driving live `DataTexture` `MeshStandardMaterial` organism skins with full scene GPU disposal.
+- [x] **Standalone Module SDK Contract Verifier (`scripts/verify-module-sdk.mjs`, `package.json`, `.github/workflows/ci.yml`):** Automated CLI verifier (`npm run verify:modules`) auditing manifest metadata, `<id>.*` artifact isolation, forbidden core-store/R3F/`eval` imports, and `< 5 MB` asset budgets in CI.
+
+## 🔵 Phase 23 (Final Release Polish — Deferred Until Core Systems Locked)
+- [ ] **AI Cinematic Videos, Intro Flow & Interactive Onboarding:** Drop-in lazy `<video>` briefing hooks (`StartPage` intro cinematic, Big Bang ignition, Exoplanet Landing / Awakening) + final Tutorial/Micro-Coach polish.
 
 ---
 
