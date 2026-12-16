@@ -302,10 +302,30 @@ async function runSmoke() {
         return ov;
       })()`,
     });
+    // Verify Galaxy Astrogation Map modal overlay (lazy chunk, 0 WebGL, 0 overflow)
+    await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `window.__ORIGIN_ASTRO_STORE__?.getState?.()?.setIsGalaxyMapOpen?.(true)`,
+    });
+    await new Promise((r) => setTimeout(r, 380));
+    const galaxyModalRes = await sendCdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const dlg = document.querySelector('[role="dialog"][aria-label="Galaxy Astrogation Map"]');
+        const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        window.__ORIGIN_ASTRO_STORE__?.getState?.()?.setIsGalaxyMapOpen?.(false);
+        return { mounted: Boolean(dlg), overflowPx: ov };
+      })()`,
+    });
+    const galaxyModalInfo = galaxyModalRes?.result?.value || { mounted: false, overflowPx: 0 };
+    if (!galaxyModalInfo.mounted) {
+      throw new Error('GalaxyAstrogationModal did not render when opened via __ORIGIN_ASTRO_STORE__.');
+    }
     for (const [label, res] of [
       ['codex', codexOverflowRes],
       ['lineage', lineageRes],
       ['settings', settingsOverflowRes],
+      ['galaxy-map', { result: { value: galaxyModalInfo.overflowPx } }],
     ]) {
       const ov = Number(res?.result?.value || 0);
       if (ov > maxOverflowPx) maxOverflowPx = ov;
@@ -387,6 +407,34 @@ async function runSmoke() {
           `Frame budget exceeded on ${ep.label} (${gpuRenderer}): ${stats.avgFrameMs} ms > ${frameBudgetMs} ms`
         );
       }
+    }
+
+    // Verify Deck 01 Kinematic FlightController (enable -> 2 frames -> disable cleanly)
+    const flightRes = await sendCdp('Runtime.evaluate', {
+      awaitPromise: true,
+      returnByValue: true,
+      expression: `new Promise((resolve) => {
+        const sim = window.__ORIGIN_SIM_MANAGER__;
+        if (!sim || typeof sim.setFlightMode !== 'function') {
+          resolve({ supported: false });
+          return;
+        }
+        sim.setEpoch(2);
+        sim.setFlightMode(true);
+        sim.setFlightThrustInput(1.0);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const tel = sim.getFlightTelemetry?.() || {};
+            sim.setFlightThrustInput(0);
+            sim.setFlightMode(false);
+            resolve({ supported: true, wasEnabled: Boolean(tel.enabled), speed: tel.speed || 0 });
+          });
+        });
+      })`,
+    });
+    const flightInfo = flightRes?.result?.value || {};
+    if (!flightInfo.supported || !flightInfo.wasEnabled) {
+      throw new Error(`FlightController WebGL smoke check failed: ${JSON.stringify(flightInfo)}`);
     }
 
     // Exercise Deck 7 SDK Worker-Sandboxed & WebGL Modules (end on WebGL 3D CPU die)

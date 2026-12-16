@@ -17,8 +17,9 @@ flowchart LR
 
 ---
 
-### 🌌 1. Cosmos View & 3D Starship Cockpit (`USV Demiurge Ark`)
-* **Panoramic 3D Captain's Bridge ([CockpitSceneBuilder.js](src/universe-simulation/CockpitSceneBuilder.js)):** 85%+ unobstructed canopy view, translucent smoked-glass MFD wings, 6 floating 3D holograms, 3D warp throttle lever, 10 physical raycasted 3D buttons, and an unobtrusive top-right Guided Objective + Payload Hub pill for 1-tap navigation on desktop & mobile.
+### 🌌 1. Cosmos View, Galaxy Astrogation & Kinematic Ship Steering (`USV Demiurge Ark`)
+* **Panoramic 3D Captain's Bridge ([CockpitSceneBuilder.js](src/universe-simulation/CockpitSceneBuilder.js)):** 85%+ unobstructed canopy view, translucent smoked-glass MFD wings, 6 floating 3D holograms, 3D warp throttle lever, 10 physical raycasted 3D buttons, and an unobtrusive top-right Guided Objective + Galaxy + Steering HUD pill.
+* **Progressive Galaxy Astrogation (`[M]`) & Lightweight Ship Steering (`[F]`):** 10 milestone-unlocked galactic sectors (`48.0 → 0.0 kly` approaching your Target World) + 2 anomaly harvest spurs rendered in a zero-WebGL OLED SVG tactical chart (`GalaxyAstrogationModal.jsx`), coupled to zero-allocation kinematic ship flight (`FlightController.ts`) with a 1-draw-call star-streak field, 3D Waypoint Beacon Gate, and `0.85s` autopilot hyperspace jump.
 * **6 Custom GLSL Cosmic Epochs:** `BIG_BANG` (Meta-Void & Mandelbulb Nexus with GPU-safe 36k relativistic detonation) → `PLASMA` (QCD filaments & 12 Hadron confinement bubbles) → `STELLAR_DAWN` (JWST Pop III hypergiants & Herbig-Haro jets) → `GALAXY_FORMATION` (AGN SMBH + Web Worker 4-arm spiral) → `SOLAR_SYSTEM` (Supernova nucleosynthesis) → `EARTH`.
 
 ### ⚛️ 2. Particle Lab (`src/particle-lab/`)
@@ -62,7 +63,7 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 
 * **Core:** React 18 + Vite + Tailwind CSS + Zustand + Strict TypeScript (`tsc --noEmit` `0` errors) + OLED Zen HUD.
 * **3D & Shaders:** **Raw Three.js only** + custom GLSL/WGSL compute shaders + Web Workers (`GalaxyWorker.ts`, isolated SDK `workerSandbox.ts`) + Draco-compressed clinical GLBs.
-* **Automated Verification:** Vitest (`56` test suites, `288` tests, `100%` green) + `tsc --noEmit` + Binary GLB IP Cleanroom gate (`0` `CC-BY-NC` nodes) + Lavoisier Stoichiometry gate (`125/125` `Δ = 0`) + `< 220 kB` entry-chunk budget & multi-viewport (`1280×720` + `1024×768`) Headless Chromium WebGL smoke gates in GitHub Actions CI (`.github/workflows/ci.yml`).
+* **Automated Verification:** Vitest (`58` test suites, `299` tests, `100%` green) + `tsc --noEmit` + Binary GLB IP Cleanroom gate (`0` `CC-BY-NC` nodes) + Lavoisier Stoichiometry gate (`125/125` `Δ = 0`) + `< 220 kB` entry-chunk budget & multi-viewport (`1280×720` + `1024×768`) Headless Chromium WebGL smoke gates in GitHub Actions CI (`.github/workflows/ci.yml`).
 * **Open Science & IP Hygiene:** Verified commercial-clean attributions for NIH HuBMAP (`CC-BY 4.0`), EMBL-EBI AlphaFold DB (`CC-BY 4.0`), PubChem & RCSB PDB (`CC0 1.0`), NIST ASD & SRD 69, NASA OSIRIS-REx, LUMC AnatomyTOOL, BodyParts3D, and Z-Anatomy (`CC-BY-SA 4.0`) in [`CREDITS.md`](CREDITS.md) and the in-app Credits modal.
 
 ---
@@ -72,8 +73,8 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 | Document | Focus |
 | :--- | :--- |
 | [start.md](start.md) | Live `carbon` mainline state, engineering invariants & session boot protocol |
-| [CHANGELOG.md](CHANGELOG.md) | Permanent 15-month reverse-chronological engineering chronicle (`Phases 1–16`) |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Complete Phases 1–16 milestone tracker & Post-1.0 backlog |
+| [CHANGELOG.md](CHANGELOG.md) | Permanent 15-month reverse-chronological engineering chronicle (`Phases 1–18`) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Complete Phases 1–18 milestone tracker & Post-1.0 backlog |
 | [docs/HANDOFF.md](docs/HANDOFF.md) | Architectural invariants & quick developer handoff |
 | [docs/COMMUNITY_HUB_ARCHITECTURE.md](docs/COMMUNITY_HUB_ARCHITECTURE.md) | Modular hub vision, `OriginModuleManifest`, `ModuleBridgeProps` SDK & Worker Sandbox |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | 5-step contributor & Community Module Builder guide |
