@@ -532,10 +532,19 @@ export function drawCenterMonitorScreen(rig, s) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f8fafc';
     ctx.font = 'bold 17px sans-serif';
-    ctx.fillText((planet.name || 'Earth').split(' ')[0].toUpperCase(), 156, 178);
+    ctx.fillText((planet.name || 'Earth').split(' ')[0].toUpperCase(), 156, 174);
     ctx.fillStyle = pColor;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(currentEpoch === 5 ? s.era || 'EARTH' : 'TAP TO SCAN', 156, 202);
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(currentEpoch === 5 ? s.era || 'EARTH' : 'TAP TO SCAN', 156, 196);
+    const astro = s.astrogation;
+    const astroLine = astro
+      ? `${astro.currentSectorCode || 'SEC-01'} • ${(astro.distanceKly ?? 48).toFixed(1)} KLY${
+          astro.flightEnabled ? ` • ${(astro.flightSpeedC ?? 0).toFixed(1)}c` : ''
+        }`
+      : 'SEC-01 • 48.0 KLY';
+    ctx.fillStyle = '#22d3ee';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(astroLine, 156, 220);
 
     if (hoveredId === 'scr_primary_mission') {
       fillRoundRect(ctx, 326, 130, 296, 114, 12, 'rgba(245,158,11,0.14)', '#f59e0b', 2);

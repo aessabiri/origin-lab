@@ -229,26 +229,26 @@ const AnatomyWorkbench = () => {
                       onDragStart={(e) => {
                         e.dataTransfer.setData('application/json', JSON.stringify({ kind: 'organ', id: t.id }));
                       }}
-                      onClick={() => !snapped && !readyToDrag && synthesizeBioTissue && synthesizeBioTissue(t.id)}
+                      onClick={() => !snapped && synthesizeBioTissue && synthesizeBioTissue(t.id)}
                       title={
                         snapped
                           ? `${t.label}: Snapped into Anatomy`
                           : readyToDrag
-                          ? `${t.label} ready! ${t.hint}`
-                          : `${recipe?.name || t.label} — Drag onto 3D body or click to synthesize`
+                          ? `${t.label} ready! Tap to snap or ${t.hint}`
+                          : `${recipe?.name || t.label} — Tap or drag onto 3D body`
                       }
                       className={`py-1.5 px-1 rounded-lg text-[8px] font-mono font-bold border transition-all flex flex-col items-center justify-center gap-0.5 select-none ${
                         snapped
                           ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200 cursor-default'
                           : readyToDrag
-                          ? 'border-cyan-400 bg-cyan-500/25 text-cyan-100 cursor-grab active:cursor-grabbing animate-pulse'
-                          : 'border-teal-500/25 bg-teal-500/10 text-teal-300 hover:bg-teal-500/25 cursor-grab'
+                          ? 'border-cyan-400 bg-cyan-500/25 text-cyan-100 cursor-pointer active:scale-95 animate-pulse'
+                          : 'border-teal-500/25 bg-teal-500/10 text-teal-300 hover:bg-teal-500/25 cursor-pointer'
                       }`}
                     >
                       <span>{t.icon}</span>
                       <span>{t.label}</span>
                       <span className="text-[6.5px] opacity-75">
-                        {snapped ? '✓' : readyToDrag ? '⋮⋮ DRAG' : 'READY'}
+                        {snapped ? '✓' : readyToDrag ? 'TAP / DRAG' : 'READY'}
                       </span>
                     </div>
                   );

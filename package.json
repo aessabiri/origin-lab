@@ -1,6 +1,6 @@
 {
-  "name": "particle-lab",
-  "version": "0.1.0",
+  "name": "origin-lab",
+  "version": "1.0.0-carbon",
   "private": true,
   "scripts": {
     "dev": "vite",

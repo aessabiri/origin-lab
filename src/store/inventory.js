@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createDebouncedStorage } from '../utils/debouncedStorage.js';
-import { useProgressionStore } from './progressionStore.js';
+import { useProgressionStore, registerQuestRewardHandler } from './progressionStore.js';
 
 // The Universal Ledger
 // Tracks the total mass/count of every substance in the simulation.
@@ -253,3 +253,15 @@ export const useInventory = create(
     }
   )
 );
+
+registerQuestRewardHandler((chemicalIds = []) => {
+  const inv = useInventory.getState();
+  chemicalIds.forEach((chemId) => {
+    if (!chemId) return;
+    if (Object.prototype.hasOwnProperty.call(INITIAL_ELEMENTS, chemId)) {
+      inv.addResource('elements', chemId, 2);
+    } else {
+      inv.addResource('compounds', chemId, 2);
+    }
+  });
+});

@@ -7,6 +7,8 @@ import { useBioStore } from '../biology-lab/store.js';
 import { useAnatomyStore, computeSystemicHomeostasis } from '../anatomy-lab/store.js';
 import { usePlanetaryStore } from '../store/planetaryStore.js';
 import { useProgressionStore } from '../store/progressionStore.js';
+import { useAstrogationStore } from '../store/astrogationStore.js';
+import { getSectorById } from '../constants/galaxySectors.js';
 import { STARSHIP_DECKS, computeNextStarshipObjective } from '../constants/starshipDecks.js';
 import { getRegisteredModules, checkModulePrerequisites } from '../core/bridge/moduleRegistry';
 
@@ -54,6 +56,9 @@ const StarshipDeckMapModal = () => {
   const atmosphere = usePlanetaryStore((s) => s.atmosphere);
   const seededOrganism = usePlanetaryStore((s) => s.seededOrganism);
   const cladogram = usePlanetaryStore((s) => s.cladogram) || [];
+  const currentSectorId = useAstrogationStore((s) => s.currentSectorId);
+  const setIsGalaxyMapOpen = useAstrogationStore((s) => s.setIsGalaxyMapOpen);
+  const currentSector = getSectorById(currentSectorId);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -120,8 +125,8 @@ const StarshipDeckMapModal = () => {
 
   const deckTelemetry = {
     universe: {
-      metric: formatCosmicAge(cosmicAgeYears),
-      sub: `Target: ${targetPlanet?.name || 'Earth'} (${targetPlanet?.habitabilityScore ?? 88}%)`,
+      metric: `${currentSector?.code || 'SEC-01'} • ${(currentSector?.distanceRemainingKly ?? 48).toFixed(1)} kly`,
+      sub: `${formatCosmicAge(cosmicAgeYears)} • ${targetPlanet?.name || 'Earth'}`,
     },
     particle: {
       metric: `${totalAtomicUnits} Ions`,
@@ -206,6 +211,19 @@ const StarshipDeckMapModal = () => {
                 <span>Science Sandbox</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsDeckMapOpen(false);
+                setIsGalaxyMapOpen(true);
+              }}
+              className="px-3 py-2 rounded-xl bg-cyan-500/12 hover:bg-cyan-500/22 border border-cyan-400/40 text-[10px] font-bold uppercase text-cyan-200 flex items-center gap-1.5 cursor-pointer transition-colors"
+              title="Open Progressive Galaxy Astrogation Chart (M)"
+            >
+              <span>🗺️</span>
+              <span>Astrogation Chart</span>
+            </button>
 
             <button
               type="button"

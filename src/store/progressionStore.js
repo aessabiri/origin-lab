@@ -4,6 +4,12 @@ import { createDebouncedStorage } from '../utils/debouncedStorage.js';
 import { useStore } from '../store';
 import { QUESTS } from '../constants/quests';
 
+// Zero-dependency reward handler registered by inventory.js to avoid circular imports
+let questRewardHandler = null;
+export function registerQuestRewardHandler(handler) {
+  questRewardHandler = typeof handler === 'function' ? handler : null;
+}
+
 const MILESTONES = [
   {
     id: 'big_bang',
@@ -198,26 +204,42 @@ export const useProgressionStore = create(
             set({ completedQuests: [...completedQuests, id] });
             const xpVal = quest.rewards?.xp || quest.xp || 100;
             addXp(xpVal);
-            
-            // Handle specialized rewards (e.g. Unlocks)
+
+            // Grant real chemical feedstock rewards through the Universal Ledger
+            if (Array.isArray(quest.rewards?.unlockChemicals) && questRewardHandler) {
+              try {
+                questRewardHandler(quest.rewards.unlockChemicals);
+              } catch (_) {}
+            }
             return true;
         }
         return false;
       },
 
-      checkProgress: (discoveredItems = []) => {
+      checkProgress: (discoveredItems = [], extraSnapshot = {}) => {
          const state = get();
          if (useStore.getState().isSandboxMode) return [];
 
          let newlyCompleted = [];
+         const completedMilestonesSet = new Set(state.completedMilestones || []);
 
-         // 1. Check Quests
+         // 1. Check Quests (discovery items + cross-deck telemetry metrics)
          QUESTS.forEach(quest => {
              if (state.completedQuests.includes(quest.id)) return;
              
-             const reqIds = Object.keys(quest.requirements || {});
-             const isMet = reqIds.every(reqId => {
+             const reqEntries = Object.entries(quest.requirements || {});
+             const isMet = reqEntries.length > 0 && reqEntries.every(([reqId, reqVal]) => {
                  if (reqId === 'LUCA_SURVIVAL') return false; // Manual trigger via biology simulation
+                 if (reqId === 'minBones') return (extraSnapshot.bonesCount || 0) >= Number(reqVal);
+                 if (reqId === 'minOrgans') return (extraSnapshot.organsCount || 0) >= Number(reqVal);
+                 if (reqId === 'astrogationJumps') return (extraSnapshot.astrogationJumps || 0) >= Number(reqVal);
+                 if (reqId === 'claimedAnomalies') return (extraSnapshot.claimedAnomalies || 0) >= Number(reqVal);
+                 if (reqId === 'sectorVisited') {
+                   return Array.isArray(extraSnapshot.visitedSectorIds) && extraSnapshot.visitedSectorIds.includes(reqVal);
+                 }
+                 if (reqId === 'milestoneReq') {
+                   return completedMilestonesSet.has(reqVal);
+                 }
                  return discoveredItems.includes(reqId);
              });
 

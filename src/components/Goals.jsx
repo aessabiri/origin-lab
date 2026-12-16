@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useProgressionStore } from '../store/progressionStore';
 import { useStore } from '../store';
 import { useCosmicClockStore } from '../store/cosmicClockStore';
@@ -6,20 +6,21 @@ import { useInventory } from '../store/inventory';
 import { useBioStore } from '../biology-lab/store';
 import { useAnatomyStore } from '../anatomy-lab/store';
 import { usePlanetaryStore } from '../store/planetaryStore';
+import { useAstrogationStore } from '../store/astrogationStore';
 import { QUESTS, QUEST_CATEGORIES } from '../constants/quests';
 import { computeNextStarshipObjective } from '../constants/starshipDecks';
 import { getUniversalItemInfo } from '../utils/codexData';
 import ParticleIcon from '../particle-lab/components/ParticleIcon';
 
 const ERA_THEMES = {
-  All: { color: 'border-cyan-500/40 text-cyan-300', bg: 'bg-cyan-500/20' },
-  Physics: { color: 'border-sky-500/40 text-sky-300', bg: 'bg-sky-500/20', icon: '⚛️' },
-  Chemistry: { color: 'border-emerald-500/40 text-emerald-300', bg: 'bg-emerald-500/20', icon: '⚗️' },
-  Biology: { color: 'border-teal-500/40 text-teal-300', bg: 'bg-teal-500/20', icon: '🧫' },
-  Anatomy: { color: 'border-rose-500/40 text-rose-300', bg: 'bg-rose-500/20', icon: '🦴' },
-  Planetary: { color: 'border-indigo-500/40 text-indigo-300', bg: 'bg-indigo-500/20', icon: '🌍' },
-  Engineering: { color: 'border-amber-500/40 text-amber-300', bg: 'bg-amber-500/20', icon: '🔌' },
-  Cosmic: { color: 'border-purple-500/40 text-purple-300', bg: 'bg-purple-500/20', icon: '🌌' },
+  All: { color: 'border-cyan-400/45 text-cyan-200', bg: 'bg-cyan-500/15' },
+  Physics: { color: 'border-sky-400/45 text-sky-200', bg: 'bg-sky-500/15', icon: '⚛️' },
+  Chemistry: { color: 'border-emerald-400/45 text-emerald-200', bg: 'bg-emerald-500/15', icon: '⚗️' },
+  Biology: { color: 'border-teal-400/45 text-teal-200', bg: 'bg-teal-500/15', icon: '🧫' },
+  Anatomy: { color: 'border-rose-400/45 text-rose-200', bg: 'bg-rose-500/15', icon: '🦴' },
+  Planetary: { color: 'border-sky-400/45 text-sky-200', bg: 'bg-sky-500/15', icon: '🌍' },
+  Engineering: { color: 'border-amber-400/45 text-amber-200', bg: 'bg-amber-500/15', icon: '🔌' },
+  Cosmic: { color: 'border-cyan-400/45 text-cyan-200', bg: 'bg-cyan-500/15', icon: '🌌' },
 };
 
 const VOYAGE_STEPS = [
@@ -36,7 +37,7 @@ const VOYAGE_STEPS = [
 ];
 
 const Goals = () => {
-  const { completedQuests, completedMilestones, level, xp, getMilestones } = useProgressionStore();
+  const { completedQuests, completedMilestones, level, xp, getMilestones, checkProgress } = useProgressionStore();
   const setCurrentView = useStore((s) => s.setCurrentView);
   const campaignCompleted = useStore((s) => s.campaignCompleted);
   const targetPlanet = useStore((s) => s.targetPlanet);
@@ -56,10 +57,32 @@ const Goals = () => {
   const seededOrganism = usePlanetaryStore((s) => s.seededOrganism);
   const atmosphere = usePlanetaryStore((s) => s.atmosphere);
   const cladogram = usePlanetaryStore((s) => s.cladogram) || [];
+  const totalJumpsCompleted = useAstrogationStore((s) => s.totalJumpsCompleted || 0);
+  const claimedAnomalyIds = useAstrogationStore((s) => s.claimedAnomalyIds) || [];
+  const visitedSectorIds = useAstrogationStore((s) => s.visitedSectorIds) || [];
 
-  const [activeSection, setActiveSection] = useState('quests'); // 'voyage' | 'quests' | 'milestones'
+  const [activeSection, setActiveSection] = useState('voyage'); // 'voyage' | 'quests' | 'milestones'
   const [selectedEra, setSelectedEra] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const organsCount = Object.values(bioprintedTissues).filter(Boolean).length;
+    checkProgress?.(discoveredItems, {
+      bonesCount: assembledBonesCount,
+      organsCount,
+      astrogationJumps: totalJumpsCompleted,
+      claimedAnomalies: claimedAnomalyIds.length,
+      visitedSectorIds,
+    });
+  }, [
+    discoveredItems,
+    assembledBonesCount,
+    bioprintedTissues,
+    totalJumpsCompleted,
+    claimedAnomalyIds,
+    visitedSectorIds,
+    checkProgress,
+  ]);
 
   const milestones = useMemo(() => (getMilestones ? getMilestones() : []), [getMilestones]);
 
@@ -125,18 +148,18 @@ const Goals = () => {
   }, [completedQuests]);
 
   return (
-    <div className="w-full h-full bg-[#070a13] text-white flex flex-col overflow-hidden font-sans select-none">
+    <div className="w-full h-full bg-[#040811] text-white flex flex-col overflow-hidden font-sans select-none">
       {/* 1. TOP HEADER & TELEMETRY */}
-      <header className="px-6 py-4 bg-[#0c1220]/90 backdrop-blur-2xl border-b border-cyan-500/20 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shrink-0 shadow-2xl">
+      <header className="px-6 py-4 bg-[#040811] border-b border-white/[0.08] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shrink-0">
         <div>
           <div className="flex items-center gap-3">
             <span className="text-2xl">🧭</span>
-            <h1 className="text-2xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300">
+            <h1 className="text-xl sm:text-2xl font-display font-black uppercase tracking-widest text-white">
               Starship Log &amp; Missions
             </h1>
           </div>
           <p className="text-xs font-mono text-slate-400 mt-0.5">
-            Unified 10-Step Demiurge Voyage, Discipline Quests &amp; 17 Cosmic Timeline Milestones
+            Unified 10-Step Demiurge Voyage, {QUESTS.length} Discipline Quests &amp; 17 Cosmic Timeline Milestones
           </p>
         </div>
 
@@ -195,7 +218,7 @@ const Goals = () => {
               </div>
               <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-cyan-500 via-sky-400 to-indigo-500 transition-all duration-500"
+                  className="h-full bg-cyan-400 transition-all duration-500"
                   style={{ width: `${levelProgress}%` }}
                 />
               </div>
@@ -343,14 +366,29 @@ const Goals = () => {
                       )}
                     </div>
 
-                    {rewardInfo && (
-                      <div className="pt-2 border-t border-white/10 flex items-center gap-2 text-xs text-slate-300">
-                        <div className="w-6 h-6">
-                          <ParticleIcon type={quest.rewardItem} color={rewardInfo.color} />
-                        </div>
-                        <span className="font-mono text-[10px]">{rewardInfo.name}</span>
+                    <div className="pt-2.5 border-t border-white/[0.08] flex items-center justify-between gap-2 text-xs text-slate-300">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {rewardInfo ? (
+                          <>
+                            <div className="w-6 h-6 shrink-0">
+                              <ParticleIcon type={quest.rewardItem} color={rewardInfo.color} />
+                            </div>
+                            <span className="font-mono text-[10px] truncate">{rewardInfo.name}</span>
+                          </>
+                        ) : (
+                          <span className="font-mono text-[10px] text-slate-400 truncate">
+                            {quest.rewards?.message || `Target Deck: ${quest.deckId || 'universe'}`}
+                          </span>
+                        )}
                       </div>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => setCurrentView(quest.deckId || 'universe')}
+                        className="px-2.5 py-1 rounded-lg bg-[#080f1d] hover:bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-mono text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors"
+                      >
+                        Open Deck →
+                      </button>
+                    </div>
                   </div>
                 );
               })}

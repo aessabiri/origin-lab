@@ -685,6 +685,10 @@ export const useAnatomyStore = create(
 
         set({
           bioprintedTissues: nextTissues,
+          fabricatedOrgans: {
+            ...state.fabricatedOrgans,
+            [tissueType]: false,
+          },
           layerVisibility: nextVis,
           assembledBones: nextBones,
           vitalSigns: nextVitals,

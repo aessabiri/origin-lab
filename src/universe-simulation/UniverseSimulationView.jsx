@@ -230,6 +230,8 @@ const UniverseSimulationView = () => {
   // Push live multi-store state into the 3D Cockpit animated CanvasTextures
   useEffect(() => {
     if (!managerRef.current) return;
+    const activeCurrentSec = getSectorById(currentSectorId);
+    const activeWpSec = getSectorById(selectedWaypointId) || activeCurrentSec;
     managerRef.current.updateCockpitTelemetry({
       currentEpoch,
       cosmicAgeYears,
@@ -250,7 +252,15 @@ const UniverseSimulationView = () => {
       atmosphere,
       nextObjective,
       speed,
-      isPaused
+      isPaused,
+      astrogation: {
+        currentSectorCode: activeCurrentSec?.code || 'SEC-01',
+        waypointCode: activeWpSec?.code || 'SEC-01',
+        distanceKly: activeCurrentSec?.distanceRemainingKly ?? 48.0,
+        unlockedCount: unlockedMainCount,
+        flightSpeedC: flightTelemetry?.speed ?? 0,
+        flightEnabled: flightModeEnabled,
+      },
     });
   }, [
     currentEpoch,
@@ -272,7 +282,12 @@ const UniverseSimulationView = () => {
     atmosphere,
     nextObjective,
     speed,
-    isPaused
+    isPaused,
+    currentSectorId,
+    selectedWaypointId,
+    unlockedMainCount,
+    flightTelemetry,
+    flightModeEnabled,
   ]);
 
   // Sync top/external CosmicClockStore age changes -> 3D Universe Engine
