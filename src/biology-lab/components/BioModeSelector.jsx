@@ -2,7 +2,6 @@ import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useBioStore } from '../store';
 import { useAnatomyStore } from '../../anatomy-lab/store';
-import { useStore } from '../../store';
 import Bio3DIcon from './assembly/Bio3DIcon';
 
 const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) => {
@@ -76,7 +75,7 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
   return (
     <nav
       aria-label="Biology 5-Stop Assembly Pipeline"
-      className="flex flex-row w-full h-12 bg-[#080d18]/95 backdrop-blur-2xl px-3 border-b border-teal-500/20 shadow-lg z-20 select-none items-center justify-between gap-2 shrink-0 overflow-x-auto custom-scrollbar"
+      className="flex flex-row w-full h-10 bg-[#080d18]/95 backdrop-blur-2xl px-2.5 border-b border-teal-500/20 shadow-lg z-20 select-none items-center justify-between gap-1.5 shrink-0 overflow-x-auto custom-scrollbar"
     >
       <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0c1424] border border-teal-500/25 shrink-0">
         <span className="text-[9px] font-mono font-black text-teal-400 uppercase tracking-wider">
@@ -131,7 +130,7 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
         type="button"
         onClick={() => setMode('goals')}
         title="Bio Lab Guide, Desired Organ Outcomes & Physics/Chemistry Sub-Recipes"
-        className={`py-1.5 px-3 rounded-xl border transition-all duration-150 flex items-center gap-1.5 cursor-pointer shrink-0 ${
+        className={`py-1 px-2.5 rounded-xl border transition-all duration-150 flex items-center gap-1.5 cursor-pointer shrink-0 ${
           currentMode === 'goals'
             ? 'bg-emerald-950/70 border-emerald-400/70 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
             : 'bg-[#0b1220]/70 border-slate-800/80 hover:border-emerald-400/40 text-slate-300'
@@ -139,18 +138,6 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
       >
         <span className="text-sm leading-none">🎯</span>
         <span className="text-[9.5px] font-mono font-bold uppercase tracking-tight">Goals</span>
-      </button>
-
-      {/* Direct Universal Codex Trigger */}
-      <button
-        type="button"
-        aria-label="Open Universal Codex"
-        onClick={() => useStore.getState().setIsCodexVisible(true)}
-        title="Open Universal Codex (C)"
-        className="py-1.5 px-3 rounded-xl border bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/45 text-amber-200 transition-all duration-150 flex items-center gap-1.5 cursor-pointer shrink-0"
-      >
-        <span className="text-sm leading-none">📖</span>
-        <span className="text-[9.5px] font-mono font-bold uppercase tracking-tight">Codex</span>
       </button>
     </nav>
   );

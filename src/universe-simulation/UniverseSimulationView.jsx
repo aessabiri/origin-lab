@@ -597,7 +597,7 @@ const UniverseSimulationView = () => {
                 title="Open Progressive Galaxy Astrogation Chart (M)"
                 className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-cyan-500/20 border border-cyan-400/40 hover:border-cyan-300/70 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-cyan-200 hover:text-white cursor-pointer transition-all shrink-0"
               >
-                🗺️ Galaxy ({unlockedMainCount}/10)
+                🗺️ Galaxy ({unlockedMainCount}/10) [M]
               </button>
 
               <button
@@ -630,7 +630,7 @@ const UniverseSimulationView = () => {
                 title="Open Universal Codex (C)"
                 className="px-2.5 py-1.5 rounded-full bg-[#050b18]/85 hover:bg-amber-500/20 border border-amber-400/40 hover:border-amber-300/70 backdrop-blur-xl text-[10px] font-mono font-bold uppercase text-amber-200 hover:text-white cursor-pointer transition-all shrink-0"
               >
-                📖 Codex
+                📖 Codex [C]
               </button>
             </>
           )}

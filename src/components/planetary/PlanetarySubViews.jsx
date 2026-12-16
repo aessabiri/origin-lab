@@ -139,6 +139,7 @@ export const PlanetaryRightColumn = ({
   compiledGenome,
   timeWarp = 1,
   setTimeWarp,
+  className = 'lg:col-span-3',
 }) => {
   const nicheDominance = usePlanetaryStore((s) => s.nicheDominance) || {
     dominantBranch: 'microbial',
@@ -150,7 +151,7 @@ export const PlanetaryRightColumn = ({
   };
 
   return (
-  <div className="lg:col-span-4 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 rounded-3xl p-5 flex flex-col gap-4 shadow-2xl overflow-hidden">
+  <div className={`${className} min-h-0 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 rounded-2xl p-3.5 flex flex-col gap-3 shadow-2xl overflow-hidden`}>
     {/* Active Compiled Genome Extinction Resilience Banner */}
     {compiledGenome && (
       <div className="px-3 py-2 rounded-2xl bg-emerald-950/35 border border-emerald-400/35 flex items-center justify-between gap-2 text-[10px] font-mono">
@@ -413,6 +414,8 @@ export const PlanetaryRightColumn = ({
 
 export const PlanetaryTopBar = ({
   era,
+  tempC = '15.0',
+  ph = 7.2,
   ecoMetrics,
   atmosphere,
   activeTab,
@@ -420,46 +423,66 @@ export const PlanetaryTopBar = ({
   setActiveTab,
   isHomininiUnlocked,
   onOpenBirthModal,
+  isLeftOpen = true,
+  onToggleLeft,
+  isRightOpen = true,
+  onToggleRight,
 }) => (
-  <header className="z-10 shrink-0 flex flex-wrap justify-between items-center gap-2.5 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 px-4 py-2.5 rounded-2xl shadow-xl">
-    <div className="flex items-center gap-2.5 min-w-0">
-      <div className="w-9 h-9 rounded-xl bg-cyan-950/80 border border-cyan-500/30 flex items-center justify-center text-xl shadow-inner shrink-0">
-        🌍
-      </div>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <h1 className="text-sm lg:text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-emerald-300 uppercase tracking-widest truncate">
-            Planetary Biosphere HUD
-          </h1>
-          <span
-            className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider uppercase border shrink-0 ${
-              era === 'ANTHROPOCENE'
-                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50 animate-pulse'
-                : era === 'PHANEROZOIC'
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                : era === 'PROTEROZOIC'
-                ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
-                : era === 'ARCHEAN'
-                ? 'bg-teal-500/20 text-teal-300 border-teal-500/40'
-                : 'bg-red-500/20 text-red-300 border-red-500/40'
-            }`}
-          >
-            {era}
-          </span>
-        </div>
-      </div>
+  <header
+    aria-label="Planetary Telemetry Ribbon"
+    className="z-10 shrink-0 flex flex-wrap justify-between items-center gap-2 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 px-3 py-1.5 rounded-2xl shadow-xl"
+  >
+    <div className="flex items-center gap-2 shrink-0">
+      {typeof onToggleLeft === 'function' && activeTab !== TABS.MORPHOGENESIS && (
+        <button
+          type="button"
+          aria-label="Toggle Terraforming Drawer"
+          aria-expanded={isLeftOpen}
+          onClick={onToggleLeft}
+          title={isLeftOpen ? 'Collapse Terraforming Controls' : 'Expand Terraforming Controls'}
+          className={`px-2 py-1 rounded-lg border font-mono text-[10px] font-bold cursor-pointer transition-colors ${
+            isLeftOpen
+              ? 'bg-cyan-500/15 border-cyan-400/45 text-cyan-200'
+              : 'bg-[#080f1d] border-white/10 text-slate-400 hover:text-white'
+          }`}
+        >
+          {isLeftOpen ? '◀' : '▶'} Controls
+        </button>
+      )}
+      <span className="text-base leading-none" aria-hidden="true">🌍</span>
+      <span
+        className={`px-2 py-0.5 rounded-full text-[9.5px] font-mono font-bold tracking-wider uppercase border shrink-0 ${
+          era === 'ANTHROPOCENE'
+            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50 animate-pulse'
+            : era === 'PHANEROZOIC'
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : era === 'PROTEROZOIC'
+            ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
+            : era === 'ARCHEAN'
+            ? 'bg-teal-500/20 text-teal-300 border-teal-500/40'
+            : 'bg-red-500/20 text-red-300 border-red-500/40'
+        }`}
+      >
+        {era}
+      </span>
     </div>
 
-    <div className="flex flex-wrap gap-2 items-center">
-      <StatBox label="Biomass" value={`${ecoMetrics.globalBiomass.toFixed(1)} Mt`} />
-      <StatBox label="Clades" value={`${ecoMetrics.biodiversityIndex}`} />
-      <StatBox label="O₂" value={`${atmosphere.oxygen.toFixed(1)}%`} />
-      <StatBox label="EQ" value={ecoMetrics.cephalizationIndex.toFixed(2)} />
-      <StatBox label="Sapience" value={`${ecoMetrics.cognitiveComplexity}%`} />
+    {/* Deduplicated Tier-1 Planetary Telemetry Strip */}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-mono tabular-telemetry text-slate-300">
+      <span>🌡️ <strong className="text-white">{tempC}°C</strong></span>
+      <span>O₂ <strong className="text-sky-300">{atmosphere.oxygen.toFixed(1)}%</strong></span>
+      <span>CO₂ <strong className="text-rose-300">{atmosphere.co2.toFixed(2)}%</strong></span>
+      <span>🌊 pH <strong className="text-cyan-200">{Number(ph).toFixed(2)}</strong></span>
+      <span>🌿 <strong className="text-emerald-300">{ecoMetrics.globalBiomass.toFixed(1)} Mt</strong></span>
+      <span>🧬 <strong className="text-white">{ecoMetrics.biodiversityIndex}</strong> Clades</span>
+      <span>🧠 EQ <strong className="text-indigo-300">{ecoMetrics.cephalizationIndex.toFixed(2)}</strong> ({ecoMetrics.cognitiveComplexity}%)</span>
+    </div>
+
+    <div className="flex items-center gap-1.5 shrink-0">
       <button
         type="button"
         onClick={() => setActiveTab(activeTab === TABS.MORPHOGENESIS ? TABS.CLADOGRAM : TABS.MORPHOGENESIS)}
-        className={`px-3 py-1.5 rounded-xl border font-mono text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 ${
+        className={`px-2.5 py-1 rounded-xl border font-mono text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer active:scale-95 ${
           activeTab === TABS.MORPHOGENESIS
             ? 'bg-teal-500/25 border-teal-400 text-teal-200'
             : 'bg-[#090f1d] border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/50'
@@ -467,23 +490,29 @@ export const PlanetaryTopBar = ({
       >
         {activeTab === TABS.MORPHOGENESIS ? '← 🌐 Biosphere' : '🦎 Evo-Devo'}
       </button>
-      <button
-        type="button"
-        aria-label="Open Universal Codex"
-        onClick={() => useStore.getState().setIsCodexVisible(true)}
-        title="Open Universal Codex (C)"
-        className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer"
-      >
-        <span>📖</span>
-        <span>Codex</span>
-      </button>
       {isHomininiUnlocked && (
         <button
           type="button"
           onClick={onOpenBirthModal}
-          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-amber-400 text-slate-950 font-mono font-black text-[10px] uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-amber-400 text-slate-950 font-mono font-black text-[10px] uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
         >
           🌟 Human Birth
+        </button>
+      )}
+      {typeof onToggleRight === 'function' && activeTab !== TABS.MORPHOGENESIS && (
+        <button
+          type="button"
+          aria-label="Toggle Evolution Drawer"
+          aria-expanded={isRightOpen}
+          onClick={onToggleRight}
+          title={isRightOpen ? 'Collapse Evolution & Cladogram Drawer' : 'Expand Evolution & Cladogram Drawer'}
+          className={`px-2 py-1 rounded-lg border font-mono text-[10px] font-bold cursor-pointer transition-colors ${
+            isRightOpen
+              ? 'bg-cyan-500/15 border-cyan-400/45 text-cyan-200'
+              : 'bg-[#080f1d] border-white/10 text-slate-400 hover:text-white'
+          }`}
+        >
+          Evolution {isRightOpen ? '▶' : '◀'}
         </button>
       )}
     </div>

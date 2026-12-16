@@ -46,11 +46,19 @@ const PlanetaryView = () => {
   const [globeTool, setGlobeTool] = useState('seed'); // 'seed' | 'strike'
   const [timeWarp, setTimeWarp] = useState(1);
   const [showCatastrophes, setShowCatastrophes] = useState(false);
+  const [isLeftOpen, setIsLeftOpen] = useState(true);
+  const [isRightOpen, setIsRightOpen] = useState(true);
   const setIsBirthModalOpen = useStore((s) => s.setIsBirthModalOpen);
   const setCurrentView = useStore((s) => s.setCurrentView);
   const isHomininiUnlocked = Boolean(cladogram?.some((c) => c.id === 'hominini' && c.unlocked));
 
   const tempC = (temperature - 273.15).toFixed(1);
+  const centerColClass =
+    isLeftOpen && isRightOpen
+      ? 'lg:col-span-6'
+      : isLeftOpen || isRightOpen
+      ? 'lg:col-span-9'
+      : 'lg:col-span-12';
 
   useEffect(() => {
     if (!seededOrganism) return;
@@ -87,11 +95,13 @@ const PlanetaryView = () => {
   );
 
   return (
-    <div className="w-full h-full bg-[#070a13] text-white p-3 lg:p-4 overflow-hidden relative flex flex-col gap-3 font-sans select-none">
+    <div className="w-full h-full bg-[#070a13] text-white p-2.5 lg:p-3 overflow-hidden relative flex flex-col gap-2.5 font-sans select-none">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_25%,rgba(56,189,248,0.07),transparent_50%),radial-gradient(circle_at_80%_75%,rgba(16,185,129,0.06),transparent_50%)] pointer-events-none" />
 
       <PlanetaryTopBar
         era={era}
+        tempC={tempC}
+        ph={ph}
         ecoMetrics={ecoMetrics}
         atmosphere={atmosphere}
         activeTab={activeTab}
@@ -99,6 +109,10 @@ const PlanetaryView = () => {
         setActiveTab={setActiveTab}
         isHomininiUnlocked={isHomininiUnlocked}
         onOpenBirthModal={() => setIsBirthModalOpen(true)}
+        isLeftOpen={isLeftOpen}
+        onToggleLeft={() => setIsLeftOpen((v) => !v)}
+        isRightOpen={isRightOpen}
+        onToggleRight={() => setIsRightOpen((v) => !v)}
       />
 
       {activeTab === TABS.MORPHOGENESIS ? (
@@ -114,9 +128,10 @@ const PlanetaryView = () => {
           </Suspense>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 z-10 flex-1 min-h-0 overflow-hidden">
-          {/* LEFT COLUMN: Terraforming & Catastrophes */}
-          <div className="lg:col-span-3 min-h-0 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 rounded-2xl p-4 flex flex-col gap-4 shadow-2xl overflow-y-auto custom-scrollbar">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 z-10 flex-1 min-h-0 overflow-hidden">
+          {/* LEFT COLUMN: Collapsible Terraforming & Catastrophes */}
+          {isLeftOpen && (
+          <div className="lg:col-span-3 min-h-0 bg-[#0c1220]/90 backdrop-blur-2xl border border-cyan-500/20 rounded-2xl p-3 flex flex-col gap-3 shadow-2xl overflow-y-auto custom-scrollbar">
             <div>
               <h2 className="text-xs font-black text-cyan-300 border-b border-cyan-500/20 pb-2 uppercase tracking-wider flex items-center gap-2 mb-2.5">
                 <span>⚙️</span> Terraforming Controls
@@ -165,9 +180,13 @@ const PlanetaryView = () => {
               <GasBar label="CH₄ (Methane)" percent={atmosphere.methane * 100} color="bg-amber-400" />
             </div>
           </div>
+          )}
 
           {/* CENTER COLUMN: Interactive 3D Planetary Globe */}
-          <div className="lg:col-span-5 min-h-0 flex flex-col items-center justify-center bg-[#090e1a]/80 backdrop-blur-xl border border-cyan-500/20 rounded-2xl relative overflow-hidden p-4 shadow-2xl">
+          <div
+            data-planetary-globe-stage
+            className={`${centerColClass} min-h-0 flex flex-col items-center justify-center bg-[#090e1a]/80 backdrop-blur-xl border border-cyan-500/20 rounded-2xl relative overflow-hidden p-3 shadow-2xl`}
+          >
             {activeCatastrophe && (
               <div className="absolute top-12 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-2xl bg-red-950/90 border border-red-500/50 backdrop-blur-xl flex items-center gap-2.5 shadow-2xl animate-pulse">
                 <span className="text-lg">{activeCatastrophe.icon}</span>
@@ -208,7 +227,7 @@ const PlanetaryView = () => {
               </button>
             </div>
 
-            <div className="relative flex items-center justify-center my-auto">
+            <div className="relative flex-1 w-full flex items-center justify-center min-h-0">
               {globeMode === '3d' ? (
                 <PlanetGlobe3D
                   era={era}
@@ -223,29 +242,25 @@ const PlanetaryView = () => {
                 <Atlas2DFallback era={era} temperature={temperature} activeCatastrophe={activeCatastrophe} />
               )}
             </div>
-
-            <div className="mt-auto px-4 py-2 bg-[#060a14]/90 border border-cyan-500/30 rounded-xl flex flex-wrap items-center justify-center gap-4 backdrop-blur-xl shadow-xl font-mono text-[11px]">
-              <span className="text-slate-300">🌡️ <strong className="text-white">{tempC}°C</strong></span>
-              <span className="text-slate-300">🌊 pH <strong className="text-white">{ph.toFixed(2)}</strong></span>
-              <span className="text-slate-300">☀️ UV <strong className="text-white">{ecoMetrics.surfaceUVFlux}%</strong></span>
-              <span className="text-slate-300">🧠 EQ <strong className="text-white">{ecoMetrics.cephalizationIndex.toFixed(2)}</strong></span>
-            </div>
           </div>
 
-          {/* RIGHT COLUMN: Cladogram, Neural Metrics, Species & Fossils */}
-          <PlanetaryRightColumn
-            TABS={TABS}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            cladogram={cladogram}
-            selectedClade={selectedClade}
-            setSelectedClade={setSelectedClade}
-            ecoMetrics={ecoMetrics}
-            species={species}
-            compiledGenome={compiledGenome}
-            timeWarp={timeWarp}
-            setTimeWarp={setTimeWarp}
-          />
+          {/* RIGHT COLUMN: Collapsible Cladogram, Neural Metrics, Species & Fossils */}
+          {isRightOpen && (
+            <PlanetaryRightColumn
+              className="lg:col-span-3"
+              TABS={TABS}
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              cladogram={cladogram}
+              selectedClade={selectedClade}
+              setSelectedClade={setSelectedClade}
+              ecoMetrics={ecoMetrics}
+              species={species}
+              compiledGenome={compiledGenome}
+              timeWarp={timeWarp}
+              setTimeWarp={setTimeWarp}
+            />
+          )}
         </div>
       )}
     </div>

@@ -80,9 +80,9 @@ describe('Phase 18: Unified Starship OLED Zen Design System & Lab-by-Lab UX Over
     expect(screen.getByText(/Clinical Pathophysiology/i)).toBeTruthy();
   });
 
-  it('Planetary Deck exposes Open Universal Codex button and collapses Extinction & Geo-Events by default', () => {
+  it('Planetary Deck deduplicates Universal Codex into global bar and collapses Extinction & Geo-Events by default', () => {
     render(<PlanetaryView />);
-    expect(screen.getByRole('button', { name: /Open Universal Codex/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Open Universal Codex/i })).toBeNull();
 
     // Catastrophes collapsed by default
     expect(screen.queryByText(/Supervolcano Eruption/i)).toBeNull();

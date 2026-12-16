@@ -9,6 +9,7 @@ import { useStore } from '../store.js';
 import { useChemistryStore } from '../chemistry-lab/store.js';
 import ParticleIcon from '../particle-lab/components/ParticleIcon.jsx';
 import InfoPanel from '../particle-lab/components/InfoPanel.jsx';
+import { resolvePublicAssetUrl } from '../utils/glbAssetCache.js';
 
 const ACADEMY_TABS = [
   { id: 'cosmos', stage: '01', label: '01 • Cosmos', deckId: 'universe', icon: '🌌', title: 'Bridge & 6 Cosmic Epochs' },
@@ -19,13 +20,14 @@ const ACADEMY_TABS = [
   { id: 'planetary', stage: '06', label: '06 • Planetary', deckId: 'planetary', icon: '🌍', title: 'Terraforming, Cladogram & Human Birth' },
 ];
 
-const Tutorials = () => {
+const Tutorials = ({ briefingVideos = {} } = {}) => {
   const [activeTab, setActiveTab] = useState('cosmos');
   const [selectedInfo, setSelectedInfo] = useState(null);
   const [selectedReaction, setSelectedReaction] = useState(null);
   const setCurrentView = useStore((s) => s.setCurrentView);
 
   const activeMeta = ACADEMY_TABS.find((t) => t.id === activeTab) || ACADEMY_TABS[0];
+  const activeVideoSrc = briefingVideos?.[activeMeta.id] || null;
 
   const handleLaunchDeck = (deckId) => {
     setCurrentView(deckId);
@@ -104,6 +106,27 @@ const Tutorials = () => {
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto p-4 sm:p-6 pb-20">
+        {/* Phase 23 Dormant 16:9 Deck Briefing Video Hook (zero clutter when unset) */}
+        <div
+          data-briefing-slot={`academy-${activeMeta.id}`}
+          data-aspect="16:9"
+          className={
+            activeVideoSrc
+              ? 'mb-6 w-full aspect-video rounded-2xl overflow-hidden border border-cyan-500/30 bg-black shadow-xl'
+              : 'hidden'
+          }
+        >
+          {activeVideoSrc && (
+            <video
+              src={resolvePublicAssetUrl(activeVideoSrc)}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover"
+            />
+          )}
+        </div>
+
         {activeTab === 'cosmos' && <CosmosAcademy onLaunch={() => handleLaunchDeck('universe')} />}
         {activeTab === 'physics' && (
           <PhysicsAcademy

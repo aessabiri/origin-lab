@@ -1,6 +1,6 @@
 # Origin Lab — Developer & Session Handoff Guide
 
-**Last Updated:** December 16, 2026 · **Branch:** `carbon` (permanent mainline — never merge back into `argon`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Starship Glass-Lab 2.0 Waves 1–2 Complete & Pushed (`origin/carbon`); Waves 3–6 Queued Next
+**Last Updated:** December 16, 2026 · **Branch:** `carbon` (permanent mainline — never merge back into `argon`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Starship Glass-Lab 2.0 Waves 1–6 Complete & Pushed (`origin/carbon`); Phase 23 AI Videos & Final Onboarding Next
 
 ---
 
@@ -24,7 +24,7 @@ node scripts/check-glb-licenses.mjs
 node scripts/check-stoichiometry.mjs
 npm run verify:modules
 
-# 3. Run full Vitest suite (63 suites / 319 tests)
+# 3. Run full Vitest suite (64 suites / 323 tests)
 npm test -- --run
 
 # 4. Build production bundle & verify < 220 kB entry budget + multi-viewport WebGL smoke
@@ -33,8 +33,8 @@ npm run build && node scripts/check-bundle-budget.mjs && node scripts/webgl-smok
 
 **Verified Baseline (`carbon`):**
 * **TypeScript:** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files
-* **Vitest:** `63/63` suites, `319/319` tests passing (`0` failures)
-* **Entry Bundle:** `187.70 kB < 220 kB` (lazy-split views & modals; `BASE_URL`-safe public asset paths via `resolvePublicAssetUrl` for both root and subfolder static hosts)
+* **Vitest:** `64/64` suites, `323/323` tests passing (`0` failures)
+* **Entry Bundle:** `187.88 kB < 220 kB` (lazy-split views & modals; `BASE_URL`-safe public asset paths via `resolvePublicAssetUrl` for both root and subfolder static hosts)
 * **IP, Stoichiometry & SDK Hygiene:** `0` `CC-BY-NC` binary `.glb` nodes across `15` `.glb` files; `125/125` Cantera-Lite reactions `Δ = 0`; `4/4` Deck 7 SDK modules verified
 * **WebGL CI Smoke Gate:** `17` sweeps across `1280×720` & `1024×768` (`StartPage`, 6 labs, `Universal Academy`, `Universal Codex`, `GameSettingsModal`, `GalaxyAstrogationModal`, Deck 01 `FlightController`, 3 cosmic epochs, Deck 7 modules), `canvases: 1 <= 2`, `0 px` overflow, `0` uncaught/shader errors
 
@@ -57,7 +57,7 @@ npm run build && node scripts/check-bundle-budget.mjs && node scripts/webgl-smok
 
 * **100% Raw Three.js:** Never install `@react-three/fiber`, `@react-three/drei`, or `postprocessing`.
 * **Line-Count Guardrails ([`src/test/architecture_and_performance.test.js`](../src/test/architecture_and_performance.test.js)):**
-  * `AnatomyCanvas.jsx < 600` (`518`), `PlanetaryView.jsx < 310` (`255`), `organelle3DFactory.js < 760` (`738`), `chamberVisualEffects.js < 380` (`348`), `CockpitSceneBuilder.js < 1100` (`1080`), `VesselVisuals.jsx < 100` (`57`).
+  * `AnatomyCanvas.jsx < 600` (`518`), `PlanetaryView.jsx < 310` (`270`), `organelle3DFactory.js < 760` (`738`), `chamberVisualEffects.js < 380` (`348`), `CockpitSceneBuilder.js < 1100` (`1080`), `VesselVisuals.jsx < 100` (`57`).
 * **Public Contracts:** `STARSHIP_DECKS` (`6`), `CockpitRig.interactiveButtons` (`10`), `INITIAL_CLADOGRAM` (`11`), `TIME_CAPSULE_VERSION === '2.0.0-argon'`, `0` `CC-BY-NC` binary nodes, entry JS chunk `< 220 kB`.
 
 ---

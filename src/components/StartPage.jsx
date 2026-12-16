@@ -4,6 +4,7 @@ import { useStore } from '../store.js';
 import { useInventory } from '../store/inventory.js';
 import { useAnatomyStore } from '../anatomy-lab/store.js';
 import { cosmicAudio } from '../utils/cosmicAudioBus.js';
+import { resolvePublicAssetUrl } from '../utils/glbAssetCache.js';
 
 const SCIENTIFIC_ARC = [
   {
@@ -56,7 +57,7 @@ const SCIENTIFIC_ARC = [
   },
 ];
 
-export default function StartPage() {
+export default function StartPage({ introVideoSrc = null } = {}) {
   const currentMode = useStore((s) => s.simulationMode);
   const setSimulationMode = useStore((s) => s.setSimulationMode);
   const setIntroComplete = useStore((s) => s.setIntroComplete);
@@ -237,6 +238,27 @@ export default function StartPage() {
             <div className="flex-1 bg-amber-400" />
             <div className="flex-1 bg-rose-500" />
           </div>
+        </div>
+
+        {/* Phase 23 Dormant 16:9 Intro Briefing Video Hook (zero clutter when unset) */}
+        <div
+          data-briefing-slot="intro-cinematic"
+          data-aspect="16:9"
+          className={
+            introVideoSrc
+              ? 'w-full max-w-3xl aspect-video rounded-2xl overflow-hidden border border-cyan-500/30 bg-black shadow-2xl'
+              : 'hidden'
+          }
+        >
+          {introVideoSrc && (
+            <video
+              src={resolvePublicAssetUrl(introVideoSrc)}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover"
+            />
+          )}
         </div>
 
         {/* 6-Stage Scientific Arc Cards */}

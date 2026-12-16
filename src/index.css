@@ -310,3 +310,14 @@ body {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Wave 5: Coarse-Pointer Touch Ergonomics (>= 44x44px hit targets on tablets/phones) */
+@media (pointer: coarse) {
+  button,
+  select,
+  [role="tab"],
+  .ol-tactile-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

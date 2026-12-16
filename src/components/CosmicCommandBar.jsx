@@ -223,6 +223,7 @@ const CosmicCommandBar = ({
           <span className="px-1 rounded bg-cyan-500/15 text-cyan-300 text-[9px]">
             S{unlockedMainSectorCount}/10
           </span>
+          <span className="hidden xl:inline text-[8.5px] text-cyan-400/75">[M]</span>
         </button>
 
         {/* Epoch, Cosmic Age & Merged Pause/Speed Select */}
@@ -436,6 +437,7 @@ const CosmicCommandBar = ({
           <BookOpen className="w-3 h-3 text-cyan-400" />
           <span className="hidden md:inline">Codex</span>
           <span className="text-[9px] text-slate-400">({discoveredCount})</span>
+          <span className="hidden xl:inline text-[8.5px] text-cyan-400/75">[C]</span>
         </button>
 
         {/* Always-Visible Game Settings Modal Trigger with Mode Tint */}

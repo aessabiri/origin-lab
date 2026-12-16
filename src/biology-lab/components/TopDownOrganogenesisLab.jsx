@@ -161,223 +161,246 @@ const TopDownOrganogenesisLab = ({
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#060a12] p-3 gap-2.5 overflow-hidden select-none">
-      {/* UNIFIED TOP BAR: Target Tabs + Primary LUCA Seed + Compact Bio Tools Popover */}
-      <div className="relative bg-[#040811] rounded-xl px-3 py-2 border border-white/[0.08] shrink-0 flex items-center justify-between gap-2 z-20">
-        {activeStage === 'organ' ? (
-          <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1 custom-scrollbar">
-            {ORGAN_CATEGORY_TABS.map((tab) => {
-              const isSelected = activeSystem.id === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setSelectedOrganSystemId(tab.id)}
-                  className={`px-3 py-1.5 rounded-xl border font-mono text-[10px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-all ${
-                    isSelected
-                      ? 'bg-cyan-500/20 border-cyan-400 text-white'
-                      : 'bg-[#080d18] border-white/10 text-slate-400 hover:text-white hover:border-white/25'
-                  }`}
-                >
-                  <span>{tab.icon}</span>
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1 custom-scrollbar">
-            {Object.values(
-              activeStage === 'molecule'
-                ? LEVEL_1_MACROMOLECULES
-                : activeStage === 'organelle'
-                ? LEVEL_2_ORGANELLES
-                : activeStage === 'cell'
-                ? LEVEL_3_CELLS
-                : LEVEL_4_TISSUES
-            ).map((entry) => {
-              const isSelected =
-                activeStage === 'molecule'
-                  ? selectedMoleculeId === entry.id
-                  : activeStage === 'organelle'
-                  ? activeOrganelle.id === entry.id
-                  : activeStage === 'cell'
-                  ? activeCell.id === entry.id
-                  : activeTissue.id === entry.id;
-              const isDone =
-                activeStage === 'molecule'
-                  ? foldedProteins.includes(entry.id)
-                  : activeStage === 'organelle'
-                  ? assembledOrganelles.includes(entry.id)
-                  : activeStage === 'cell'
-                  ? differentiatedCells.includes(entry.id)
-                  : engineeredTissues.includes(entry.id);
-              return (
-                <button
-                  key={entry.id}
-                  onClick={() =>
-                    activeStage === 'molecule'
-                      ? setSelectedMoleculeId(entry.id)
-                      : activeStage === 'organelle'
-                      ? setSelectedOrganelleId(entry.id)
-                      : activeStage === 'cell'
-                      ? setSelectedCellId(entry.id)
-                      : setSelectedTissueId(entry.id)
-                  }
-                  className={`px-2.5 py-1 rounded-xl border font-mono text-[9.5px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-all ${
-                    isSelected
-                      ? 'bg-cyan-500/20 border-cyan-400 text-white'
-                      : 'bg-[#080d18] border-white/10 text-slate-400 hover:text-white hover:border-white/25'
-                  }`}
-                >
-                  <Bio3DIcon
-                    id={entry.id}
-                    color={entry.color}
-                    fallback={entry.icon}
-                    alt={entry.name}
-                    className="w-5 h-5"
-                  />
-                  <span>{entry.name.split(' (')[0].replace(' Tissue', '')}</span>
-                  {isDone && <span className="text-emerald-400 font-black">✓</span>}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <div className="flex items-center gap-1.5 shrink-0 relative">
-          <button
-            type="button"
-            onClick={handleSeedLucaToEarth}
-            disabled={!canSeedLuca}
-            title={
-              canSeedLuca
-                ? "Seed certified LUCA organism into Earth's Archean Ocean (Planetary View)"
-                : 'Assemble at least 1 Organelle or Living Cell first in Survival Mode'
-            }
-            className={`px-2.5 py-1 rounded-lg border font-mono text-[9.5px] font-bold uppercase shrink-0 transition-colors ${
-              !canSeedLuca
-                ? 'bg-[#080f1d] border-white/[0.06] text-slate-600 cursor-not-allowed opacity-50'
-                : seededOrganism
-                ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 hover:bg-emerald-500/30 cursor-pointer'
-                : 'bg-teal-500/20 border-teal-400/60 text-teal-200 hover:bg-teal-500/30 cursor-pointer'
-            }`}
-          >
-            {seededOrganism ? '🌍 Earth Seeded ✓' : '🌍 Seed LUCA to Earth'}
-          </button>
-
-          <button
-            type="button"
-            aria-label="Bio Tools"
-            aria-expanded={showBioTools}
-            onClick={() => setShowBioTools((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg border font-mono text-[9.5px] font-bold uppercase shrink-0 cursor-pointer transition-colors ${
-              showBioTools
-                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
-                : 'bg-[#080f1d] hover:bg-[#0d1629] border-white/[0.1] text-slate-200 hover:text-cyan-200'
-            }`}
-          >
-            ⚙️ Bio Tools {showBioTools ? '▴' : '▾'}
-          </button>
-
-          {showBioTools && (
-            <div
-              role="menu"
-              aria-label="Bio Tools Menu"
-              className="absolute right-0 top-full mt-1.5 w-60 p-2 rounded-xl bg-[#040811] border border-white/[0.12] shadow-2xl z-40 flex flex-col gap-1.5"
+    <div className="flex flex-col h-full w-full bg-[#060a12] p-2.5 gap-2 overflow-hidden select-none">
+      {/* 2-COLUMN GLASS BIOREACTOR STUDIO: Left Target Rail + Right 12-Col Studio */}
+      <div className="flex flex-1 flex-row gap-2.5 min-h-0 overflow-hidden">
+        <aside
+          aria-label="Biology Stage Targets"
+          className="w-48 lg:w-52 shrink-0 bg-[#040811] rounded-2xl border border-white/[0.08] p-2 flex flex-col gap-2 min-h-0 relative z-20"
+        >
+          {/* Top Action Block: Primary LUCA Seed + Compact Bio Tools Popover */}
+          <div className="flex flex-col gap-1.5 pb-2 border-b border-white/[0.08] shrink-0 relative">
+            <button
+              type="button"
+              onClick={handleSeedLucaToEarth}
+              disabled={!canSeedLuca}
+              title={
+                canSeedLuca
+                  ? "Seed certified LUCA organism into Earth's Archean Ocean (Planetary View)"
+                  : 'Assemble at least 1 Organelle or Living Cell first in Survival Mode'
+              }
+              className={`w-full px-2.5 py-1.5 rounded-xl border font-mono text-[9.5px] font-bold uppercase transition-colors text-center ${
+                !canSeedLuca
+                  ? 'bg-[#080f1d] border-white/[0.06] text-slate-600 cursor-not-allowed opacity-50'
+                  : seededOrganism
+                  ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 hover:bg-emerald-500/30 cursor-pointer'
+                  : 'bg-teal-500/20 border-teal-400/60 text-teal-200 hover:bg-teal-500/30 cursor-pointer'
+              }`}
             >
-              {activeStage === 'cell' && (
+              {seededOrganism ? '🌍 Earth Seeded ✓' : '🌍 Seed LUCA to Earth'}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Bio Tools"
+              aria-expanded={showBioTools}
+              onClick={() => setShowBioTools((v) => !v)}
+              className={`w-full px-2.5 py-1 rounded-lg border font-mono text-[9.5px] font-bold uppercase cursor-pointer transition-colors flex items-center justify-between ${
+                showBioTools
+                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-100'
+                  : 'bg-[#080f1d] hover:bg-[#0d1629] border-white/[0.1] text-slate-200 hover:text-cyan-200'
+              }`}
+            >
+              <span>⚙️ Bio Tools</span>
+              <span>{showBioTools ? '▴' : '▾'}</span>
+            </button>
+
+            {showBioTools && (
+              <div
+                role="menu"
+                aria-label="Bio Tools Menu"
+                className="absolute left-0 top-full mt-1 w-56 p-2 rounded-xl bg-[#040811] border border-white/[0.12] shadow-2xl z-40 flex flex-col gap-1.5"
+              >
+                {activeStage === 'cell' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCellLabMode((m) => (m === 'bioreactor' ? 'petri_dish' : 'bioreactor'));
+                      setShowBioTools(false);
+                    }}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors ${
+                      cellLabMode === 'petri_dish'
+                        ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                        : 'bg-[#080f1d] border-white/[0.08] text-emerald-300 hover:border-emerald-400/40'
+                    }`}
+                  >
+                    {cellLabMode === 'petri_dish' ? '🧫 Switch to 3D Bioreactor' : '🔬 Open Darwinian Petri Dish'}
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => {
-                    setCellLabMode((m) => (m === 'bioreactor' ? 'petri_dish' : 'bioreactor'));
+                    setIsCompileModalOpen(true);
+                    setShowBioTools(false);
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-200 font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors"
+                >
+                  🧬 Seed Compiler
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemiurgeSurvivalMode(!demiurgeSurvivalMode);
                     setShowBioTools(false);
                   }}
                   className={`w-full text-left px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors ${
-                    cellLabMode === 'petri_dish'
-                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                      : 'bg-[#080f1d] border-white/[0.08] text-emerald-300 hover:border-emerald-400/40'
+                    demiurgeSurvivalMode
+                      ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
+                      : 'bg-[#080f1d] border-white/[0.08] text-slate-300 hover:border-white/25'
                   }`}
                 >
-                  {cellLabMode === 'petri_dish' ? '🧫 Switch to 3D Bioreactor' : '🔬 Open Darwinian Petri Dish'}
+                  {demiurgeSurvivalMode ? '🔒 Survival Mode (Active)' : '🧪 Sandbox Mode (Free)'}
                 </button>
+              </div>
+            )}
+          </div>
+
+          {/* Vertical Stage Target List */}
+          <div className="flex-1 overflow-y-auto custom-scrollbar space-y-1 pr-0.5 min-h-0">
+            <div className="px-1 text-[8.5px] font-mono font-bold uppercase tracking-wider text-slate-500">
+              {activeStage === 'organ'
+                ? 'Organ Systems'
+                : activeStage === 'molecule'
+                ? 'Target Proteins'
+                : activeStage === 'organelle'
+                ? 'Organelles'
+                : activeStage === 'cell'
+                ? 'Cell Lineages'
+                : 'Tissue Scaffolds'}
+            </div>
+            {activeStage === 'organ'
+              ? ORGAN_CATEGORY_TABS.map((tab) => {
+                  const isSelected = activeSystem.id === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSelectedOrganSystemId(tab.id)}
+                      className={`w-full px-2.5 py-1.5 rounded-xl border font-mono text-[10px] font-bold flex items-center gap-2 text-left cursor-pointer transition-all ${
+                        isSelected
+                          ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-[0_0_10px_rgba(34,211,238,0.18)]'
+                          : 'bg-[#080d18] border-white/[0.07] text-slate-400 hover:text-white hover:border-white/25'
+                      }`}
+                    >
+                      <span className="text-sm shrink-0">{tab.icon}</span>
+                      <span className="truncate">{tab.label}</span>
+                    </button>
+                  );
+                })
+              : Object.values(
+                  activeStage === 'molecule'
+                    ? LEVEL_1_MACROMOLECULES
+                    : activeStage === 'organelle'
+                    ? LEVEL_2_ORGANELLES
+                    : activeStage === 'cell'
+                    ? LEVEL_3_CELLS
+                    : LEVEL_4_TISSUES
+                ).map((entry) => {
+                  const isSelected =
+                    activeStage === 'molecule'
+                      ? selectedMoleculeId === entry.id
+                      : activeStage === 'organelle'
+                      ? activeOrganelle.id === entry.id
+                      : activeStage === 'cell'
+                      ? activeCell.id === entry.id
+                      : activeTissue.id === entry.id;
+                  const isDone =
+                    activeStage === 'molecule'
+                      ? foldedProteins.includes(entry.id)
+                      : activeStage === 'organelle'
+                      ? assembledOrganelles.includes(entry.id)
+                      : activeStage === 'cell'
+                      ? differentiatedCells.includes(entry.id)
+                      : engineeredTissues.includes(entry.id);
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() =>
+                        activeStage === 'molecule'
+                          ? setSelectedMoleculeId(entry.id)
+                          : activeStage === 'organelle'
+                          ? setSelectedOrganelleId(entry.id)
+                          : activeStage === 'cell'
+                          ? setSelectedCellId(entry.id)
+                          : setSelectedTissueId(entry.id)
+                      }
+                      className={`w-full px-2 py-1.5 rounded-xl border font-mono text-[9.5px] font-bold flex items-center justify-between gap-1.5 text-left cursor-pointer transition-all ${
+                        isSelected
+                          ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-[0_0_10px_rgba(34,211,238,0.18)]'
+                          : 'bg-[#080d18] border-white/[0.07] text-slate-400 hover:text-white hover:border-white/25'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <Bio3DIcon
+                          id={entry.id}
+                          color={entry.color}
+                          fallback={entry.icon}
+                          alt={entry.name}
+                          className="w-5 h-5 shrink-0"
+                        />
+                        <span className="truncate">
+                          {entry.name.split(' (')[0].replace(' Tissue', '')}
+                        </span>
+                      </span>
+                      {isDone && <span className="text-emerald-400 font-black shrink-0">✓</span>}
+                    </button>
+                  );
+                })}
+          </div>
+
+          {/* Stop 3: Embedded Cell Stress Test Card (zero horizontal bar above bioreactor) */}
+          {activeStage === 'cell' && (
+            <div
+              aria-label="Cell Stress Test"
+              className="pt-2 border-t border-cyan-500/20 shrink-0 space-y-1.5 font-mono"
+            >
+              <div className="text-[8.5px] font-black text-cyan-300 uppercase tracking-wider px-0.5">
+                🧪 Cell Stress Trials
+              </div>
+              <div className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  onClick={() => runCellStressTest('uv')}
+                  className="w-full text-left px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[9px] font-bold cursor-pointer"
+                >
+                  ☀️ UV Burst
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runCellStressTest('osmotic')}
+                  className="w-full text-left px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[9px] font-bold cursor-pointer"
+                >
+                  💧 Osmotic Shock
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runCellStressTest('anoxic')}
+                  className="w-full text-left px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-[9px] font-bold cursor-pointer"
+                >
+                  🫁 Anoxic Stress
+                </button>
+              </div>
+              {cellStressResult && (
+                <div
+                  title={cellStressResult.text}
+                  className={`px-2 py-1 rounded-lg border text-[8.5px] font-bold leading-snug line-clamp-3 ${
+                    cellStressResult.survived
+                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+                      : 'bg-rose-500/15 border-rose-400/40 text-rose-200'
+                  }`}
+                >
+                  {cellStressResult.text}
+                </div>
               )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCompileModalOpen(true);
-                  setShowBioTools(false);
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded-lg border border-cyan-400/40 bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-200 font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors"
-              >
-                🧬 Seed Compiler
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDemiurgeSurvivalMode(!demiurgeSurvivalMode);
-                  setShowBioTools(false);
-                }}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors ${
-                  demiurgeSurvivalMode
-                    ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
-                    : 'bg-[#080f1d] border-white/[0.08] text-slate-300 hover:border-white/25'
-                }`}
-              >
-                {demiurgeSurvivalMode ? '🔒 Survival Mode (Active)' : '🧪 Sandbox Mode (Free)'}
-              </button>
             </div>
           )}
-        </div>
-      </div>
+        </aside>
 
-      {/* Stop 3: Interactive Cell Stress Test Strip */}
-      {activeStage === 'cell' && (
-        <div
-          aria-label="Cell Stress Test"
-          className="bg-[#091020] rounded-xl px-3 py-1.5 border border-cyan-500/25 shrink-0 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono"
-        >
-          <div className="flex items-center gap-1.5">
-            <span className="text-cyan-300 font-bold uppercase">🧪 Cell Stress Test:</span>
-            <button
-              type="button"
-              onClick={() => runCellStressTest('uv')}
-              className="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold cursor-pointer"
-            >
-              ☀️ UV Burst
-            </button>
-            <button
-              type="button"
-              onClick={() => runCellStressTest('osmotic')}
-              className="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold cursor-pointer"
-            >
-              💧 Osmotic Shock
-            </button>
-            <button
-              type="button"
-              onClick={() => runCellStressTest('anoxic')}
-              className="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 font-bold cursor-pointer"
-            >
-              🫁 Anoxic Stress
-            </button>
-          </div>
-          {cellStressResult && (
-            <span
-              className={`px-2 py-0.5 rounded-lg border font-bold truncate max-w-md ${
-                cellStressResult.survived
-                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                  : 'bg-rose-500/15 border-rose-400/40 text-rose-200'
-              }`}
-            >
-              {cellStressResult.text}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* UNIFIED 12-COL BIOREACTOR WORKSPACE FOR ALL 5 STOPS */}
-      <div className="flex-1 grid grid-cols-12 gap-3 min-h-0">
+        {/* UNIFIED 12-COL BIOREACTOR WORKSPACE FOR ALL 5 STOPS */}
+        <div className="flex-1 grid grid-cols-12 gap-2.5 min-h-0 min-w-0">
         {activeStage === 'organ' ? (
           activeSystem.id === 'skeletal_system' ? (
             <BoneOssificationStudio
@@ -470,6 +493,7 @@ const TopDownOrganogenesisLab = ({
             nextStageLabel="🫀 Organs →"
           />
         )}
+        </div>
       </div>
 
       <GenomicCompileModal

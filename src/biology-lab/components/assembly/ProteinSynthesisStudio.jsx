@@ -158,6 +158,7 @@ const ProteinSynthesisStudio = ({
   const [foldByMol, setFoldByMol] = useState({});
   const [regrowingByMol, setRegrowingByMol] = useState({});
   const [synthesisState, setSynthesisState] = useState(null);
+  const [showMutator, setShowMutator] = useState(false);
   const [codonsByMol, setCodonsByMol] = useState({});
 
   const [chaperoneDial, setChaperoneDial] = useState(75);
@@ -676,78 +677,90 @@ const ProteinSynthesisStudio = ({
           </div>
           <RamachandranPlot molId={molecule.id} purityPct={purityPct} foldPct={foldPct} />
 
-          {/* Interactive mRNA Codon Point-Mutator Panel (Sprint C1) */}
+          {/* Interactive mRNA Codon Point-Mutator Panel (Progressive Disclosure) */}
           {codonTemplate && (
             <div className="p-2 rounded-xl bg-[#070d1a] border border-purple-500/25 space-y-1.5 shrink-0">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[8px] font-mono font-black text-purple-300 uppercase tracking-wider truncate">
-                  🧬 {codonTemplate.geneSymbol} mRNA Point-Mutator
+              <button
+                type="button"
+                aria-expanded={showMutator}
+                onClick={() => setShowMutator((v) => !v)}
+                className="w-full flex items-center justify-between gap-1.5 cursor-pointer text-left"
+              >
+                <span className="text-[8.5px] font-mono font-black text-purple-300 uppercase tracking-wider truncate">
+                  🧬 {codonTemplate.geneSymbol} Codon Mutator
                 </span>
-                <span
-                  className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded border ${
-                    mutationEval.severity === 'pathogenic'
-                      ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
-                      : mutationEval.severity === 'mild'
-                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                      : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
-                  }`}
-                >
-                  {mutationEval.deltaGShift > 0 ? `+${mutationEval.deltaGShift} kcal/mol` : 'Native ΔG'}
+                <span className="flex items-center gap-1 shrink-0">
+                  <span
+                    className={`text-[8px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+                      mutationEval.severity === 'pathogenic'
+                        ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
+                        : mutationEval.severity === 'mild'
+                        ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                        : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                    }`}
+                  >
+                    {mutationEval.deltaGShift > 0 ? `+${mutationEval.deltaGShift} kcal/mol` : 'Native ΔG'}
+                  </span>
+                  <span className="text-[9px] font-mono text-purple-300">{showMutator ? '▴' : '▾'}</span>
                 </span>
-              </div>
+              </button>
 
-              {/* Clickable 8-codon strip */}
-              <div className="grid grid-cols-4 gap-1">
-                {activeCodons.map((codon, idx) => {
-                  const isChanged = codon !== codonTemplate.codons[idx];
-                  const aa = CODON_TABLE_RNA[codon]?.abbr || '?';
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        const updated = [...activeCodons];
-                        updated[idx] = cycleMutationCodon(codon);
-                        handleApplyCodons(updated);
-                      }}
-                      title={`Click to point-mutate codon #${idx + 1} (WT: ${codonTemplate.codons[idx]})`}
-                      className={`px-1 py-0.5 rounded border font-mono text-[8.5px] flex items-center justify-between cursor-pointer transition-colors ${
-                        isChanged
-                          ? 'bg-rose-500/25 border-rose-400/60 text-rose-200'
-                          : 'bg-[#0b1325] border-slate-700/80 text-slate-300 hover:border-purple-400/50'
-                      }`}
-                    >
-                      <span className="font-bold">{codon}</span>
-                      <span className="text-[7.5px] opacity-80">{aa}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              {showMutator && (
+                <div className="space-y-1.5 pt-1 border-t border-purple-500/15">
+                  {/* Clickable 8-codon strip */}
+                  <div className="grid grid-cols-4 gap-1">
+                    {activeCodons.map((codon, idx) => {
+                      const isChanged = codon !== codonTemplate.codons[idx];
+                      const aa = CODON_TABLE_RNA[codon]?.abbr || '?';
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            const updated = [...activeCodons];
+                            updated[idx] = cycleMutationCodon(codon);
+                            handleApplyCodons(updated);
+                          }}
+                          title={`Click to point-mutate codon #${idx + 1} (WT: ${codonTemplate.codons[idx]})`}
+                          className={`px-1 py-0.5 rounded border font-mono text-[8.5px] flex items-center justify-between cursor-pointer transition-colors ${
+                            isChanged
+                              ? 'bg-rose-500/25 border-rose-400/60 text-rose-200'
+                              : 'bg-[#0b1325] border-slate-700/80 text-slate-300 hover:border-purple-400/50'
+                          }`}
+                        >
+                          <span className="font-bold">{codon}</span>
+                          <span className="text-[7.5px] opacity-80">{aa}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-              {/* Clinical Preset Switcher */}
-              {mutationPresets.length > 0 && (
-                <div className="flex flex-wrap gap-1">
-                  {mutationPresets.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => handleApplyCodons([...preset.codons])}
-                      title={preset.note}
-                      className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold border cursor-pointer ${
-                        preset.id === 'wt'
-                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20'
-                          : 'bg-rose-500/15 border-rose-500/40 text-rose-300 hover:bg-rose-500/25'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
+                  {/* Clinical Preset Switcher */}
+                  {mutationPresets.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {mutationPresets.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => handleApplyCodons([...preset.codons])}
+                          title={preset.note}
+                          className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold border cursor-pointer ${
+                            preset.id === 'wt'
+                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20'
+                              : 'bg-rose-500/15 border-rose-500/40 text-rose-300 hover:bg-rose-500/25'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="text-[8.5px] font-mono text-slate-300 truncate" title={mutationEval.clinicalLabel}>
+                    {mutationEval.clinicalLabel}
+                  </div>
                 </div>
               )}
-
-              <div className="text-[8.5px] font-mono text-slate-300 truncate" title={mutationEval.clinicalLabel}>
-                {mutationEval.clinicalLabel}
-              </div>
             </div>
           )}
         </div>

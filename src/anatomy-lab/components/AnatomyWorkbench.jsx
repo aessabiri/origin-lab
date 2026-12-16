@@ -135,6 +135,12 @@ const AnatomyWorkbench = () => {
   }, [searchQuery, activeSubgroup]);
 
   const completionPercent = Math.round((assembledBones.length / TOTAL_BONE_COUNT) * 100);
+  const nextIncompleteUnitId = useMemo(() => {
+    const nextUnit = SKELETAL_SUB_ASSEMBLIES.find((unit) =>
+      unit.boneIds.some((id) => !assembledBones.includes(id))
+    );
+    return nextUnit?.id || null;
+  }, [assembledBones]);
 
   const handleCompileGenome = () => {
     const blueprint = compileAnatomyToGenome(assembledBones, postureParams, {});
@@ -340,14 +346,17 @@ const AnatomyWorkbench = () => {
                 SKELETAL_SUB_ASSEMBLIES.map((unit) => {
                   const assembledCount = unit.boneIds.filter((id) => assembledBones.includes(id)).length;
                   const isComplete = assembledCount >= unit.count;
+                  const isNextUnit = !isComplete && unit.id === nextIncompleteUnitId;
                   return (
                     <div
                       key={unit.id}
                       onClick={() => unit.boneIds[0] && setSelectedBoneId(unit.boneIds[0])}
                       className={`p-2.5 rounded-xl border transition-all cursor-pointer space-y-1.5 ${
                         isComplete
-                          ? 'border-emerald-500/35 bg-emerald-950/15'
-                          : 'border-cyan-500/25 bg-[#060c18] hover:border-cyan-400/50'
+                          ? 'border-emerald-500/30 bg-emerald-950/12'
+                          : isNextUnit
+                          ? 'border-cyan-400/60 bg-cyan-950/20 shadow-[0_0_12px_rgba(34,211,238,0.12)]'
+                          : 'border-white/[0.08] bg-[#060c18] hover:border-cyan-400/40'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -369,11 +378,13 @@ const AnatomyWorkbench = () => {
                           }}
                           className={`px-2.5 py-1 rounded-lg text-[9px] font-mono font-bold uppercase border shrink-0 transition-all ${
                             isComplete
-                              ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 cursor-default'
-                              : 'border-cyan-400/60 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 cursor-pointer active:scale-95'
+                              ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300 cursor-default'
+                              : isNextUnit
+                              ? 'border-cyan-400/80 bg-cyan-500/25 hover:bg-cyan-500/40 text-cyan-100 cursor-pointer active:scale-95'
+                              : 'border-white/10 bg-[#0a1224] hover:border-cyan-400/50 hover:text-cyan-200 text-slate-300 cursor-pointer active:scale-95'
                           }`}
                         >
-                          {isComplete ? '✓ Complete' : 'Snap Unit'}
+                          {isComplete ? '✓ Complete' : isNextUnit ? '⚡ Snap Next' : '+ Snap'}
                         </button>
                       </div>
                       <p className="text-[9px] text-slate-400 leading-snug">{unit.biomechanicalRole}</p>

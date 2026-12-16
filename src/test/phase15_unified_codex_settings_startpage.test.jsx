@@ -189,7 +189,7 @@ describe('Phase 15 — Unified Cross-Lab Codex, Tier-Accurate Spectroscope & Lin
     unmountChem();
 
     const { unmount: unmountBio } = render(<BiologyApp />);
-    expect(screen.getByLabelText('Open Universal Codex')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Open Universal Codex')).toBeNull();
     unmountBio();
   });
 
