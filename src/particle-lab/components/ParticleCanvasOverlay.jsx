@@ -5,6 +5,7 @@ import PeriodicTable from './PeriodicTable.jsx';
 import { LabTopHeader } from '../../components/ui/LabShellPrimitives.jsx';
 import { useParticleStore } from '../store.js';
 import { useStore } from '../../store.js';
+import { PARTICLE_NAMES } from '../../constants/particles.js';
 
 const ParticleCanvasOverlay = ({
   onAssemble,
@@ -148,6 +149,50 @@ const ParticleCanvasOverlay = ({
           }
         />
       </div>
+
+      {/* Live Selection & Assembly Hint Pill */}
+      {(selectionInfo?.canAssemble || canDecay || selectedParticleIds.size > 0) && (
+        <div
+          aria-label="Particle Assembly Hint"
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#060d1c]/92 border border-cyan-400/40 backdrop-blur-xl shadow-2xl font-mono text-[10.5px]"
+        >
+          {selectionInfo?.canAssemble ? (
+            <>
+              <span className="text-emerald-300 font-bold">
+                ✨ Ready:{' '}
+                {PARTICLE_NAMES[selectionInfo.assemblyRecipe?.result] ||
+                  PARTICLE_NAMES[selectionInfo.assemblyRecipe?.type] ||
+                  selectionInfo.assemblyRecipe?.name ||
+                  selectionInfo.assemblyRecipe?.result ||
+                  'Composite'}
+              </span>
+              <button
+                type="button"
+                onClick={onAssemble}
+                className="px-2.5 py-0.5 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/60 text-emerald-100 font-bold cursor-pointer transition-colors"
+              >
+                ⚡ Assemble [Space]
+              </button>
+            </>
+          ) : canDecay ? (
+            <>
+              <span className="text-purple-300 font-bold">☢️ Unstable Isotope Ready</span>
+              <button
+                type="button"
+                onClick={onDecaySelected}
+                className="px-2.5 py-0.5 rounded-full bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/60 text-purple-100 font-bold cursor-pointer transition-colors"
+              >
+                Decay [R]
+              </button>
+            </>
+          ) : (
+            <span className="text-slate-300">
+              <strong className="text-cyan-300">{selectedParticleIds.size}</strong> selected ·{' '}
+              <span className="text-slate-400">[Del] Remove · [Esc] Clear · [Ctrl+A] All</span>
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Periodic Table Modal */}
       {isPeriodicTableVisible && (

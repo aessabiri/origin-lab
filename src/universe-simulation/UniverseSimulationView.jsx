@@ -79,6 +79,7 @@ const UniverseSimulationView = () => {
   const [bigBangStatus, setBigBangStatus] = useState(null);
   const [isPureSpace, setIsPureSpace] = useState(false);
   const [flightTelemetry, setFlightTelemetry] = useState(null);
+  const gimbalDragRef = useRef(null);
   const hasInitializedAstroSyncRef = useRef(false);
 
   const togglePureSpace = useCallback(() => {
@@ -668,11 +669,42 @@ const UniverseSimulationView = () => {
         </div>
       )}
 
+      {/* Off-Screen Waypoint Edge Chevron (guides pilot back toward sector gate) */}
+      {currentEpoch !== Epoch.BIG_BANG &&
+        flightModeEnabled &&
+        !isPureSpace &&
+        activeWaypoint &&
+        flightTelemetry?.waypointOffscreen && (() => {
+          const bearing = Number(flightTelemetry?.waypointBearingDeg ?? 0);
+          const elev = Number(flightTelemetry?.waypointElevationDeg ?? 0);
+          const isVerticalDominant = Math.abs(elev) > Math.abs(bearing) && Math.abs(elev) > 20;
+          const posClass = isVerticalDominant
+            ? elev > 0
+              ? 'top-16 left-1/2 -translate-x-1/2'
+              : 'bottom-32 left-1/2 -translate-x-1/2'
+            : bearing >= 0
+            ? 'right-4 top-1/2 -translate-y-1/2'
+            : 'left-4 top-1/2 -translate-y-1/2';
+          const arrow = isVerticalDominant ? (elev > 0 ? '▲' : '▼') : bearing >= 0 ? '▶' : '◀';
+          return (
+            <div
+              aria-label="Waypoint Direction Indicator"
+              className={`absolute ${posClass} z-30 pointer-events-none px-3 py-1.5 rounded-full bg-[#04101e]/92 border border-amber-400/70 shadow-[0_0_20px_rgba(245,158,11,0.3)] font-mono text-[10px] font-bold text-amber-200 flex items-center gap-1.5 animate-pulse`}
+            >
+              <span>{arrow}</span>
+              <span>{activeWaypoint.code}</span>
+              <span className="text-amber-300 tabular-telemetry">
+                {Math.abs(isVerticalDominant ? elev : bearing)}°
+              </span>
+            </div>
+          );
+        })()}
+
       {/* Lightweight Kinematic Flight & Waypoint Beacon HUD */}
       {currentEpoch !== Epoch.BIG_BANG && flightModeEnabled && !isPureSpace && activeWaypoint && (
         <div
           aria-label="Ship Flight HUD"
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(94vw,640px)] px-3.5 py-2.5 rounded-xl bg-[#040811]/92 border border-cyan-400/35 backdrop-blur-md flex flex-col gap-2 pointer-events-auto"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(95vw,700px)] px-3.5 py-2.5 rounded-xl bg-[#040811]/92 border border-cyan-400/35 backdrop-blur-md flex flex-col gap-2 pointer-events-auto"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
             <div className="flex items-center gap-2 min-w-0">
@@ -680,11 +712,14 @@ const UniverseSimulationView = () => {
                 {activeWaypoint.code}
               </span>
               <span className="text-white font-bold truncate">{activeWaypoint.name}</span>
-              <span className="text-slate-400 shrink-0">
+              <span className="text-slate-400 shrink-0 tabular-telemetry">
                 {activeWaypoint.distanceRemainingKly.toFixed(1)} kly
               </span>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 tabular-telemetry">
+              <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300 font-bold">
+                HDG {String(flightTelemetry?.headingDeg ?? 0).padStart(3, '0')}°
+              </span>
               <span
                 className={
                   (flightTelemetry?.alignmentDot ?? 0) > 0.9
@@ -708,9 +743,37 @@ const UniverseSimulationView = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[9.5px] text-slate-400">
-              WASD / Arrows Steer · Q/E Pitch · Shift Boost · [F] Exit
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Virtual Flight Gimbal"
+                title="Drag to steer yaw & pitch on trackpads or touchscreens"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
+                  gimbalDragRef.current = { x: e.clientX, y: e.clientY };
+                }}
+                onPointerMove={(e) => {
+                  if (!gimbalDragRef.current) return;
+                  const dx = e.clientX - gimbalDragRef.current.x;
+                  const dy = e.clientY - gimbalDragRef.current.y;
+                  gimbalDragRef.current = { x: e.clientX, y: e.clientY };
+                  managerRef.current?.steerShipBy(-dx * 0.008, -dy * 0.006);
+                }}
+                onPointerUp={(e) => {
+                  e.currentTarget.releasePointerCapture?.(e.pointerId);
+                  gimbalDragRef.current = null;
+                }}
+                onPointerCancel={() => {
+                  gimbalDragRef.current = null;
+                }}
+                className="px-2.5 py-1 rounded-full bg-[#081326] hover:bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 font-mono text-[9.5px] font-bold cursor-grab active:cursor-grabbing touch-none select-none"
+              >
+                ✛ Gimbal
+              </button>
+              <span className="hidden sm:inline font-mono text-[9.5px] text-slate-400">
+                WASD / Arrows · Q/E Pitch · Shift Boost · [F] Exit
+              </span>
+            </div>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -720,6 +783,24 @@ const UniverseSimulationView = () => {
                 className="px-2 py-1 rounded bg-[#080f1d] hover:bg-cyan-500/20 border border-white/[0.1] font-mono text-[10px] font-bold text-cyan-200 cursor-pointer"
               >
                 ▲ Thrust
+              </button>
+              <button
+                type="button"
+                onPointerDown={() => {
+                  managerRef.current?.setFlightBoostInput?.(true);
+                  managerRef.current?.setFlightThrustInput(2.2);
+                }}
+                onPointerUp={() => {
+                  managerRef.current?.setFlightBoostInput?.(false);
+                  managerRef.current?.setFlightThrustInput(0);
+                }}
+                onPointerLeave={() => {
+                  managerRef.current?.setFlightBoostInput?.(false);
+                  managerRef.current?.setFlightThrustInput(0);
+                }}
+                className="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/45 font-mono text-[10px] font-bold text-amber-200 cursor-pointer"
+              >
+                🔥 Boost
               </button>
               <button
                 type="button"

@@ -15,6 +15,7 @@ const StarshipDeckMapModal = lazy(() => import('./components/StarshipDeckMapModa
 const GalaxyAstrogationModal = lazy(() => import('./components/GalaxyAstrogationModal.jsx'));
 const HumanBirthAwakeningModal = lazy(() => import('./components/HumanBirthAwakeningModal.jsx'));
 const CreditsModal = lazy(() => import('./components/CreditsModal.jsx'));
+const StarshipCommandPalette = lazy(() => import('./components/StarshipCommandPalette.jsx'));
 const CommunityModuleHost = lazy(() => import('./components/CommunityModuleHost.jsx'));
 const ParticleLab = lazy(() => import('./particle-lab/ParticleLab.jsx'));
 const ChemistryApp = lazy(() => import('./chemistry-lab/ChemistryApp.jsx'));
@@ -51,6 +52,7 @@ const App = () => {
   const isBirthModalOpen = useStore((s) => s.isBirthModalOpen);
   const isCreditsModalOpen = useStore((s) => s.isCreditsModalOpen);
   const isSettingsModalOpen = useStore((s) => s.isSettingsModalOpen);
+  const isCommandPaletteOpen = useStore((s) => s.isCommandPaletteOpen);
   const message = useStore((s) => s.message);
   const discoveredItems = useInventory((state) => state.discoveredItems);
   const checkProgress = useProgressionStore((state) => state.checkProgress);
@@ -62,9 +64,25 @@ const App = () => {
     }
   }, [discoveredItems, checkProgress]);
 
-  // Global 'C' shortcut to toggle the Universal Codex
+  // Global shortcuts: Ctrl/Cmd+K Command Palette, C Codex, M Galaxy Map, 1-6 Deck Switch
   useEffect(() => {
+    const DECK_HOTKEYS = {
+      '1': 'universe',
+      '2': 'particle',
+      '3': 'chemistry',
+      '4': 'biology',
+      '5': 'anatomy',
+      '6': 'planetary',
+    };
     const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'k') {
+        const st = useStore.getState();
+        if (st.introComplete) {
+          e.preventDefault();
+          st.setIsCommandPaletteOpen(!st.isCommandPaletteOpen);
+        }
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target;
       if (
@@ -74,17 +92,25 @@ const App = () => {
       ) {
         return;
       }
-      if (e.key && e.key.toLowerCase() === 'c') {
-        const st = useStore.getState();
-        if (st.introComplete) {
-          st.setIsCodexVisible(!st.isCodexVisible);
+      const key = e.key ? e.key.toLowerCase() : '';
+      const st = useStore.getState();
+      if (!st.introComplete) return;
+      if (key === 'c') {
+        st.setIsCodexVisible(!st.isCodexVisible);
+      } else if (key === 'm') {
+        const astro = useAstrogationStore.getState();
+        astro.setIsGalaxyMapOpen(!astro.isGalaxyMapOpen);
+      } else if (DECK_HOTKEYS[key]) {
+        const astro = useAstrogationStore.getState();
+        if (
+          st.isCommandPaletteOpen ||
+          st.isCodexVisible ||
+          st.isSettingsModalOpen ||
+          astro.isGalaxyMapOpen
+        ) {
+          return;
         }
-      } else if (e.key && e.key.toLowerCase() === 'm') {
-        const st = useStore.getState();
-        if (st.introComplete) {
-          const astro = useAstrogationStore.getState();
-          astro.setIsGalaxyMapOpen(!astro.isGalaxyMapOpen);
-        }
+        st.setCurrentView(DECK_HOTKEYS[key]);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -168,6 +194,7 @@ const App = () => {
         {isGalaxyMapOpen && <GalaxyAstrogationModal />}
         {isBirthModalOpen && <HumanBirthAwakeningModal />}
         {isCreditsModalOpen && <CreditsModal />}
+        {isCommandPaletteOpen && <StarshipCommandPalette />}
       </Suspense>
 
       {message && (

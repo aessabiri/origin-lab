@@ -11,6 +11,7 @@ import { useSelection } from '../hooks/useSelection.js';
 import { MOLECULE_RECIPES } from '../../constants/moleculeRecipes.js';
 import { useDecay, DECAY_CONFIG } from '../hooks/useDecay.js';
 import { useParticleStore } from '../store.js';
+import { useStore } from '../../store.js';
 import { cosmicAudio } from '../../utils/cosmicAudioBus.js';
 import { findAssemblableMolecules } from '../utils/moleculeDetection.js';
 import { useDiscoveredMatter } from '../../hooks/useDiscoveredMatter.js';
@@ -498,6 +499,56 @@ const ParticleCanvas = ({ onDragStart }) => {
   }, [particles, selectedParticleIds, setParticles, setBonds, setSelectedParticleIds, showMessage, triggerRadiationBurst]);
 
   useDecay(triggerRadiationBurst);
+
+  // Power-user keyboard shortcuts: Space (Assemble), R (Decay), Del/Backspace (Remove), Ctrl/Cmd+A (Select All), Esc (Clear)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.altKey) return;
+      const target = e.target;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      ) {
+        return;
+      }
+      const globalState = useStore.getState();
+      if (globalState.isCommandPaletteOpen || globalState.isCodexVisible || globalState.isSettingsModalOpen) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === 'a') {
+        if (particles.length > 0) {
+          e.preventDefault();
+          setSelectedParticleIds(new Set(particles.map((p) => p.id)));
+        }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey) return;
+      if (e.code === 'Space' && selectionInfo.canAssemble) {
+        e.preventDefault();
+        handleAssemble();
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedParticleIds.size > 0) {
+        e.preventDefault();
+        handleRemoveSelected();
+      } else if (e.key?.toLowerCase() === 'r' && canDecay) {
+        e.preventDefault();
+        handleDecaySelected();
+      } else if (e.key === 'Escape' && selectedParticleIds.size > 0) {
+        setSelectedParticleIds(new Set());
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    particles,
+    selectedParticleIds,
+    selectionInfo.canAssemble,
+    canDecay,
+    handleAssemble,
+    handleRemoveSelected,
+    handleDecaySelected,
+    setSelectedParticleIds,
+  ]);
 
   return (
     <div

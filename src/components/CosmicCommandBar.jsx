@@ -10,6 +10,7 @@ import {
   Rocket,
   Settings,
   Package,
+  Search,
 } from 'lucide-react';
 import {
   useCosmicClockStore,
@@ -424,6 +425,18 @@ const CosmicCommandBar = ({
           <span className="text-[9px] text-cyan-400">
             ({completedMilestonesCount}/{totalMilestonesCount})
           </span>
+        </button>
+
+        {/* Universal Starship Command Palette Trigger (Ctrl+K / ⌘K) */}
+        <button
+          type="button"
+          aria-label="Open Command Palette"
+          onClick={() => useStore.getState().setIsCommandPaletteOpen(true)}
+          title="Command Palette (Ctrl+K / ⌘K)"
+          className="px-2 py-1 rounded-lg bg-[#090f1d] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/45 text-slate-300 hover:text-cyan-200 text-[10px] font-mono font-bold flex items-center gap-1 transition-colors cursor-pointer"
+        >
+          <Search className="w-3 h-3 text-cyan-400" />
+          <span className="hidden lg:inline">⌘K</span>
         </button>
 
         {/* Canonical Single-Home Universal Codex Trigger */}

@@ -4,7 +4,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { cosmicAudio } from '../../../utils/cosmicAudioBus';
 import { useStore } from '../../../store';
 import { useInventory } from '../../../store/inventory';
+import { useChemistryStore } from '../../../chemistry-lab/store';
 import { useBioStore } from '../../store';
+import {
+  findMissingChemPrecursor,
+  buildChemOrderFromMissingPrecursor,
+} from '../../utils/precursorChemBridge';
 import {
   TIER_4_FOLDED_PROTEINS,
   computeRibosomeStep,
@@ -189,6 +194,22 @@ const ProteinSynthesisStudio = ({
 
   const afData = afStructures?.[molecule.id] || null;
   const reqIds = PROTEIN_RECIPES[molecule.id] || [];
+  const missingChemPrecursor = useMemo(
+    () =>
+      findMissingChemPrecursor(reqIds, {
+        elements: invElements,
+        compounds: invCompounds,
+      }),
+    [reqIds, invElements, invCompounds]
+  );
+
+  const handlePinMissingInChem = () => {
+    const order = buildChemOrderFromMissingPrecursor(missingChemPrecursor);
+    if (!order) return;
+    useChemistryStore.getState().setActiveBioOrder(order);
+    useStore.getState().setCurrentView('chemistry');
+    useStore.getState().showMessage(`⚗️ Pinned ${missingChemPrecursor.name} in Chemistry Lab`);
+  };
   const components = useMemo(
     () =>
       reqIds.map((id) => {
@@ -826,6 +847,17 @@ const ProteinSynthesisStudio = ({
         }
         rightAction={
           <>
+            {missingChemPrecursor && !effectivelyBuilt && (
+              <button
+                type="button"
+                aria-label="Pin missing precursor in Chemistry"
+                onClick={handlePinMissingInChem}
+                title={`Synthesize ${missingChemPrecursor.name} in Deck 03 Chemistry Lab`}
+                className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-mono font-bold text-[9px] uppercase cursor-pointer"
+              >
+                ⚗️ Make {missingChemPrecursor.name} →
+              </button>
+            )}
             {effectivelyBuilt && (
               <button
                 type="button"

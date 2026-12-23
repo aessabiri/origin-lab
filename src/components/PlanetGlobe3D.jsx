@@ -11,6 +11,18 @@ import {
   CloudFragmentShader
 } from '../universe-simulation/shaders/CloudShaders';
 import { computePhysicalPlanetUniforms } from '../universe-simulation/planetUniformBridge';
+import { useStore } from '../store';
+
+export const EXOPLANET_LIGHT_PROFILES = {
+  sol_iii_earth: { sunColor: 0xffffff, ringColor: 0x22d3ee, accent: 'text-cyan-300' },
+  kepler_452b: { sunColor: 0xffd08a, ringColor: 0xf59e0b, accent: 'text-amber-300' },
+  trappist_1e: { sunColor: 0xfb7185, ringColor: 0xfb7185, accent: 'text-rose-300' },
+  gliese_667cc: { sunColor: 0xbde8ff, ringColor: 0x7dd3fc, accent: 'text-sky-300' },
+};
+
+const DEFAULT_CAM_Z = 5.8;
+const MIN_CAM_Z = 3.6;
+const MAX_CAM_Z = 8.8;
 
 export const ERA_TO_EVOLUTION_VAL = {
   HADEAN: 0.15,
@@ -28,8 +40,16 @@ const PlanetGlobe3D = ({
   activeCatastrophe = null,
   interactionMode = 'seed',
   onGlobeSurfaceAction = null,
+  targetPlanet: propTargetPlanet = null,
 }) => {
+  const storeTargetPlanet = useStore((s) => s.targetPlanet);
+  const targetPlanet = propTargetPlanet || storeTargetPlanet;
+  const planetId = targetPlanet?.id || 'sol_iii_earth';
+  const planetName = targetPlanet?.name || 'Earth (Sol-III)';
+  const profile = EXOPLANET_LIGHT_PROFILES[planetId] || EXOPLANET_LIGHT_PROFILES.sol_iii_earth;
+
   const mountRef = useRef(null);
+  const targetCamZRef = useRef(DEFAULT_CAM_Z);
   const propsRef = useRef({
     era,
     temperature,
@@ -38,6 +58,7 @@ const PlanetGlobe3D = ({
     activeCatastrophe,
     interactionMode,
     onGlobeSurfaceAction,
+    planetId,
   });
   propsRef.current = {
     era,
@@ -47,6 +68,15 @@ const PlanetGlobe3D = ({
     activeCatastrophe,
     interactionMode,
     onGlobeSurfaceAction,
+    planetId,
+  };
+
+  const adjustZoom = (delta) => {
+    targetCamZRef.current = Math.max(MIN_CAM_Z, Math.min(MAX_CAM_Z, targetCamZRef.current + delta));
+  };
+
+  const resetZoom = () => {
+    targetCamZRef.current = DEFAULT_CAM_Z;
   };
 
   useEffect(() => {
@@ -64,13 +94,28 @@ const PlanetGlobe3D = ({
     const height = container.clientHeight || 380;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 1000);
-    camera.position.set(0, 0.2, 6.2);
+    camera.position.set(0, 0.2, targetCamZRef.current);
     camera.lookAt(0, 0, 0);
+
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver((entries) => {
+        const rect = entries[0]?.contentRect;
+        if (!rect || rect.width < 10 || rect.height < 10) return;
+        camera.aspect = rect.width / rect.height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(rect.width, rect.height);
+      });
+      ro.observe(container);
+    }
 
     const globeGroup = new THREE.Group();
     scene.add(globeGroup);
@@ -225,8 +270,17 @@ const PlanetGlobe3D = ({
       propsRef.current.onGlobeSurfaceAction?.({ mode, point: localPt, latDeg, lonDeg });
     };
 
+    const onWheel = (e) => {
+      e.preventDefault();
+      targetCamZRef.current = Math.max(
+        MIN_CAM_Z,
+        Math.min(MAX_CAM_Z, targetCamZRef.current + e.deltaY * 0.003)
+      );
+    };
+
     const dom = renderer.domElement;
     dom.addEventListener('pointerdown', onDown);
+    dom.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
 
@@ -238,6 +292,13 @@ const PlanetGlobe3D = ({
 
       const latest = propsRef.current;
       uniforms.time.value = clock;
+
+      // Smooth orbital zoom & exoplanet lighting/rim profile
+      camera.position.z += (targetCamZRef.current - camera.position.z) * 0.14;
+      const activeProf =
+        EXOPLANET_LIGHT_PROFILES[latest.planetId] || EXOPLANET_LIGHT_PROFILES.sol_iii_earth;
+      sunLight.color.setHex(activeProf.sunColor);
+      ringMat.color.setHex(activeProf.ringColor);
 
       // Physical Biosphere Uniform Bridge (fixes frozen warm-Proterozoic & Phanerozoic city lights)
       const phys = computePhysicalPlanetUniforms(latest);
@@ -305,7 +366,9 @@ const PlanetGlobe3D = ({
 
     return () => {
       cancelAnimationFrame(animId);
+      if (ro) ro.disconnect();
       dom.removeEventListener('pointerdown', onDown);
+      dom.removeEventListener('wheel', onWheel);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       earthGeo.dispose();
@@ -325,14 +388,44 @@ const PlanetGlobe3D = ({
   }, []);
 
   return (
-    <div className="relative w-72 h-72 sm:w-84 sm:h-84 md:w-96 md:h-96 flex items-center justify-center shrink-0">
+    <div className="relative w-full h-full min-h-[300px] flex items-center justify-center">
       <div
         ref={mountRef}
         className="w-full h-full cursor-grab active:cursor-grabbing"
-        title="Drag to orbit 3D GLSL Earth & Moon"
+        title={`Drag to orbit or scroll to zoom ${planetName}`}
       />
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 pointer-events-none px-3 py-0.5 rounded-full bg-black/60 border border-cyan-500/30 text-[9px] font-mono text-cyan-300 uppercase tracking-widest">
-        3D Earth GLSL Engine // Drag to Orbit
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 border border-cyan-500/30 text-[9px] font-mono backdrop-blur-md">
+        <span className={`${profile.accent} font-bold uppercase tracking-widest whitespace-nowrap`}>
+          {planetName}
+        </span>
+        <span className="text-slate-600">|</span>
+        <button
+          type="button"
+          aria-label="Zoom Out Globe"
+          onClick={() => adjustZoom(0.8)}
+          className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-200 font-bold cursor-pointer"
+          title="Zoom Out"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label="Reset Globe Zoom"
+          onClick={resetZoom}
+          className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-300 font-bold cursor-pointer"
+          title="Reset Zoom"
+        >
+          ↺
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom In Globe"
+          onClick={() => adjustZoom(-0.8)}
+          className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-200 font-bold cursor-pointer"
+          title="Zoom In"
+        >
+          +
+        </button>
       </div>
     </div>
   );

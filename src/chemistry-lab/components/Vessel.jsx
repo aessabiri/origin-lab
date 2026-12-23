@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useChemistryStore } from '../store';
 import { MATTER_DEFINITIONS } from '../../constants/matterRegistry';
 import { VESSEL_STATS } from '../data/constants';
@@ -38,6 +38,15 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
   const [modalState, setModalState] = useState({ isOpen: false, chemicalId: null });
   const [showUpgradeMenu, setShowUpgradeMenu] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [pourTargetId, setPourTargetId] = useState(pourTargets[0]?.id || '');
+
+  useEffect(() => {
+    if (pourTargets.length === 0) {
+      if (pourTargetId) setPourTargetId('');
+    } else if (!pourTargets.some((t) => t.id === pourTargetId)) {
+      setPourTargetId(pourTargets[0].id);
+    }
+  }, [pourTargets, pourTargetId]);
   
   const currentStats = VESSEL_STATS[vessel?.type || (id === 'chamber' ? 'reinforced' : 'glass')] || VESSEL_STATS.glass;
 
@@ -385,6 +394,62 @@ const Vessel = ({ id, hasTempControl, hasPressureControl, hasCondenser }) => {
               >
                 +Ind
               </button>
+            </div>
+          )}
+
+          {/* Touch-Friendly Harvest & Vessel-to-Vessel Transfer Bar */}
+          {isSelected && vessel.isOpen && totalVolume > 0 && (
+            <div
+              aria-label="Vessel Transfer Controls"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full rounded-xl bg-[#050a16] border border-emerald-500/25 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[9.5px] font-mono"
+            >
+              <button
+                type="button"
+                onClick={handleBottle}
+                className="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold cursor-pointer"
+                title={`Harvest ${Math.round(totalVolume)} mL into Universal Ledger`}
+              >
+                ⚗️ Bottle
+              </button>
+              {pourTargets.length > 0 && (
+                <div className="flex items-center gap-1 min-w-0">
+                  {pourTargets.length > 1 ? (
+                    <select
+                      aria-label="Pour Destination Vessel"
+                      value={pourTargetId || pourTargets[0].id}
+                      onChange={(e) => setPourTargetId(e.target.value)}
+                      className="bg-slate-900 border border-slate-700 rounded-lg px-1 py-0.5 text-[9px] text-cyan-200 max-w-[92px] cursor-pointer"
+                    >
+                      {pourTargets.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="text-[9px] text-slate-400 truncate max-w-[64px]">
+                      → {pourTargets[0].name.split(' ')[0]}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => pourVesselInto(id, pourTargetId || pourTargets[0].id, 0.5)}
+                    className="px-1.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 font-bold cursor-pointer"
+                    title="Transfer 50% of mixture"
+                  >
+                    🫗 50%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => pourVesselInto(id, pourTargetId || pourTargets[0].id, 1.0)}
+                    className="px-1.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-bold cursor-pointer"
+                    title="Transfer 100% of mixture"
+                  >
+                    All
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

@@ -65,6 +65,7 @@ export const useStore = create(
       isBirthModalOpen: false,
       isCreditsModalOpen: false,
       isSettingsModalOpen: false,
+      isCommandPaletteOpen: false,
       activeTransitDeck: null,
       isNavCollapsed: false,
       introComplete: false, // Atmospheric Start Page on fresh sessions
@@ -77,6 +78,7 @@ export const useStore = create(
       setIsBirthModalOpen: (isBirthModalOpen) => set({ isBirthModalOpen: Boolean(isBirthModalOpen) }),
       setIsCreditsModalOpen: (isCreditsModalOpen) => set({ isCreditsModalOpen: Boolean(isCreditsModalOpen) }),
       setIsSettingsModalOpen: (isSettingsModalOpen) => set({ isSettingsModalOpen: Boolean(isSettingsModalOpen) }),
+      setIsCommandPaletteOpen: (isCommandPaletteOpen) => set({ isCommandPaletteOpen: Boolean(isCommandPaletteOpen) }),
       setTargetPlanet: (targetPlanet) =>
         set((state) => ({
           targetPlanet: { ...state.targetPlanet, ...(targetPlanet || {}) },
@@ -204,6 +206,7 @@ export const useStore = create(
           isBirthModalOpen: false,
           isCreditsModalOpen: false,
           isSettingsModalOpen: false,
+          isCommandPaletteOpen: false,
           activeTransitDeck: null,
           universeMilestones: {
             galaxyFormed: false,

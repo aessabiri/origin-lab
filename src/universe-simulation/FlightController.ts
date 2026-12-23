@@ -11,6 +11,10 @@ export interface FlightTelemetry {
   waypointLabel: string;
   waypointProgress: number;
   autopilotActive: boolean;
+  headingDeg: number;
+  waypointBearingDeg: number;
+  waypointElevationDeg: number;
+  waypointOffscreen: boolean;
 }
 
 const STAR_COUNT = 220;
@@ -39,6 +43,7 @@ export class FlightController {
   private roll = 0;
   private speed = 0;
   private manualThrustInput = 0;
+  private manualBoostInput = false;
 
   // Active waypoint & autopilot state
   private waypointSectorId: string | null = null;
@@ -46,6 +51,9 @@ export class FlightController {
   private waypointDir = new THREE.Vector3(0, 0, -1);
   private waypointProgress = 0;
   private alignmentDot = 0;
+  private waypointBearingDeg = 0;
+  private waypointElevationDeg = 0;
+  private waypointOffscreen = false;
   private autopilotActive = false;
   private autopilotElapsed = 0;
   private onArriveCallback: ((sectorId: string) => void) | null = null;
@@ -55,6 +63,8 @@ export class FlightController {
   // Zero-allocation scratch math objects
   private readonly _euler = new THREE.Euler(0, 0, 0, 'YXZ');
   private readonly _forward = new THREE.Vector3(0, 0, -1);
+  private readonly _right = new THREE.Vector3(1, 0, 0);
+  private readonly _up = new THREE.Vector3(0, 1, 0);
   private readonly _beaconPos = new THREE.Vector3();
 
   // Lightweight 3D visuals
@@ -159,6 +169,7 @@ export class FlightController {
     this.blurListener = () => {
       this.keys.clear();
       this.manualThrustInput = 0;
+      this.manualBoostInput = false;
     };
 
     window.addEventListener('keydown', this.keyDownListener);
@@ -178,6 +189,7 @@ export class FlightController {
     if (!next) {
       this.keys.clear();
       this.manualThrustInput = 0;
+      this.manualBoostInput = false;
       this.speed = 0;
       this.roll = 0;
       this.autopilotActive = false;
@@ -219,6 +231,10 @@ export class FlightController {
 
   public setThrustInput(val: number) {
     this.manualThrustInput = THREE.MathUtils.clamp(val, -1, 2.2);
+  }
+
+  public setBoostInput(active: boolean) {
+    this.manualBoostInput = Boolean(active);
   }
 
   public steerBy(dYaw: number, dPitch: number) {
@@ -296,7 +312,10 @@ export class FlightController {
       const keyThrust =
         (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0) -
         (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0);
-      const isBoost = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+      const isBoost =
+        this.manualBoostInput ||
+        this.keys.has('ShiftLeft') ||
+        this.keys.has('ShiftRight');
 
       const yawRate = 1.45;
       const pitchRate = 1.15;
@@ -334,6 +353,17 @@ export class FlightController {
     }
 
     this.alignmentDot = this._forward.dot(this.waypointDir);
+    this._right.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    this._up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    const rightDot = this._right.dot(this.waypointDir);
+    const upDot = this._up.dot(this.waypointDir);
+    this.waypointBearingDeg = Math.round(
+      THREE.MathUtils.radToDeg(Math.atan2(rightDot, this.alignmentDot))
+    );
+    this.waypointElevationDeg = Math.round(
+      THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(upDot, -1, 1)))
+    );
+    this.waypointOffscreen = Boolean(this.waypointSectorId) && this.alignmentDot < 0.72;
 
     // Manual beacon approach charging when aligned & cruising
     if (!this.autopilotActive && this.waypointSectorId && !arrivedSectorId) {
@@ -406,6 +436,7 @@ export class FlightController {
   }
 
   public getTelemetry(): FlightTelemetry {
+    const headingDeg = ((Math.round(-THREE.MathUtils.radToDeg(this.yaw)) % 360) + 360) % 360;
     return {
       enabled: this.enabled,
       speed: Number(this.speed.toFixed(2)),
@@ -417,6 +448,10 @@ export class FlightController {
       waypointLabel: this.waypointLabel,
       waypointProgress: Math.round(this.waypointProgress),
       autopilotActive: this.autopilotActive,
+      headingDeg,
+      waypointBearingDeg: this.waypointBearingDeg,
+      waypointElevationDeg: this.waypointElevationDeg,
+      waypointOffscreen: this.waypointOffscreen,
     };
   }
 

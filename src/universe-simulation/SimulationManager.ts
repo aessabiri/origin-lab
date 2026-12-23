@@ -480,6 +480,12 @@ export class SimulationManager {
     }
   }
 
+  public setFlightBoostInput(active: boolean) {
+    if (this.flightController) {
+      this.flightController.setBoostInput(active);
+    }
+  }
+
   public steerShipBy(dYaw: number, dPitch: number) {
     if (this.flightController) {
       this.flightController.steerBy(dYaw, dPitch);

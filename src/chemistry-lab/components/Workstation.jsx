@@ -34,7 +34,7 @@ const Workstation = () => {
 
   return (
     <div 
-      className="flex-1 bg-[#050814] p-6 flex flex-col items-center justify-center overflow-hidden relative select-none"
+      className="flex-1 bg-[#050814] p-3 lg:p-5 flex flex-col items-center justify-center gap-2.5 overflow-hidden relative select-none min-h-0"
       onDrop={handleDrop}
       onDragOver={handleDragOver}
     >
@@ -52,7 +52,7 @@ const Workstation = () => {
       )}
 
       {/* Main Laboratory Bench Surface */}
-      <div className="relative w-full max-w-6xl bg-gradient-to-b from-[#0b1224]/90 to-[#060b17]/95 p-8 rounded-3xl border border-emerald-500/30 shadow-[0_25px_80px_rgba(0,0,0,0.85)] flex gap-10 items-end justify-center min-h-[500px] backdrop-blur-2xl overflow-x-auto custom-scrollbar z-10">
+      <div className="relative w-full max-w-6xl flex-1 min-h-0 bg-gradient-to-b from-[#0b1224]/90 to-[#060b17]/95 p-4 lg:p-6 rounded-3xl border border-emerald-500/30 shadow-[0_25px_80px_rgba(0,0,0,0.85)] flex gap-6 lg:gap-10 items-center lg:items-end justify-center backdrop-blur-2xl overflow-x-auto overflow-y-auto custom-scrollbar z-10">
         
         {/* Top Rim Circuit Glow */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500/30 via-teal-400 to-emerald-500/30 rounded-t-3xl shadow-[0_0_20px_rgba(45,212,191,0.6)]" />
@@ -138,6 +138,32 @@ const Workstation = () => {
         )}
       </div>
 
+      {/* Persistent Quick-Deploy Apparatus Strip when bench has active vessels */}
+      {vesselList.length > 0 && (
+        <div
+          aria-label="Quick Deploy Apparatus"
+          className="relative z-10 shrink-0 flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#070d1c]/90 border border-emerald-500/20 backdrop-blur-xl font-mono text-[10px]"
+        >
+          <span className="text-slate-500 font-bold uppercase tracking-wider mr-1">Add:</span>
+          {[
+            { id: 'beaker_std', icon: '🥛', label: '+ Beaker' },
+            { id: 'spark_chamber', icon: '⚡', label: '+ Spark' },
+            { id: 'electrochemical_cell', icon: '🔋', label: '+ Electro' },
+            { id: 'distillation_setup', icon: '💧', label: '+ Distill' },
+            { id: 'reactor_reinforced', icon: '☢️', label: '+ Reactor' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleQuickDeploy(item.id)}
+              className="px-2 py-1 rounded-lg bg-[#0b1326] hover:bg-emerald-500/15 border border-white/[0.08] hover:border-emerald-400/45 text-slate-300 hover:text-emerald-200 font-bold flex items-center gap-1 cursor-pointer transition-colors"
+            >
+              <span>{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

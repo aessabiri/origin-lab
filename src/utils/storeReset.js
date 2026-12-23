@@ -13,6 +13,7 @@ import { useModuleSaveStore } from '../core/bridge/moduleSaveStore';
 export const resetAllOriginStores = () => {
   try { useInventory.getState().resetUniverse?.(); } catch (e) {}
   try { useStore.getState().executeReset?.(); } catch (e) {}
+  try { useStore.getState().setIsCommandPaletteOpen?.(false); } catch (e) {}
   try { useParticleStore.getState().executeReset?.(); } catch (e) {}
   try { useBioStore.getState().resetSimulation?.(); } catch (e) {}
   try { useChemistryStore.getState().resetLab?.(); } catch (e) {}

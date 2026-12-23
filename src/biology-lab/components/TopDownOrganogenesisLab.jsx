@@ -105,6 +105,7 @@ const TopDownOrganogenesisLab = ({
   };
   const [isCompileModalOpen, setIsCompileModalOpen] = useState(false);
   const [showBioTools, setShowBioTools] = useState(false);
+  const [isTargetRailOpen, setIsTargetRailOpen] = useState(true);
 
   const activeSystem =
     TIER_1_ORGAN_SYSTEMS.find((s) => s.id === selectedOrganSystemId) || TIER_1_ORGAN_SYSTEMS[0];
@@ -162,8 +163,9 @@ const TopDownOrganogenesisLab = ({
 
   return (
     <div className="flex flex-col h-full w-full bg-[#060a12] p-2.5 gap-2 overflow-hidden select-none">
-      {/* 2-COLUMN GLASS BIOREACTOR STUDIO: Left Target Rail + Right 12-Col Studio */}
-      <div className="flex flex-1 flex-row gap-2.5 min-h-0 overflow-hidden">
+      {/* 2-COLUMN GLASS BIOREACTOR STUDIO: Collapsible Left Target Rail + Right 12-Col Studio */}
+      <div className="flex flex-1 flex-row gap-2 min-h-0 overflow-hidden relative">
+        {isTargetRailOpen && (
         <aside
           aria-label="Biology Stage Targets"
           className="w-48 lg:w-52 shrink-0 bg-[#040811] rounded-2xl border border-white/[0.08] p-2 flex flex-col gap-2 min-h-0 relative z-20"
@@ -398,6 +400,19 @@ const TopDownOrganogenesisLab = ({
             </div>
           )}
         </aside>
+        )}
+
+        {/* Collapsible Target Rail Edge Toggle */}
+        <button
+          type="button"
+          aria-label="Toggle Biology Target Rail"
+          aria-expanded={isTargetRailOpen}
+          onClick={() => setIsTargetRailOpen((v) => !v)}
+          title={isTargetRailOpen ? 'Collapse Stage Target Rail for Full-Width Bioreactor' : 'Expand Stage Target Rail'}
+          className="shrink-0 self-center h-14 px-1 rounded-lg bg-[#091224] hover:bg-cyan-500/20 border border-white/[0.1] hover:border-cyan-400/50 text-cyan-300 font-mono text-[10px] font-black cursor-pointer transition-colors"
+        >
+          {isTargetRailOpen ? '◀' : '▶'}
+        </button>
 
         {/* UNIFIED 12-COL BIOREACTOR WORKSPACE FOR ALL 5 STOPS */}
         <div className="flex-1 grid grid-cols-12 gap-2.5 min-h-0 min-w-0">

@@ -50,6 +50,7 @@ const PlanetaryView = () => {
   const [isRightOpen, setIsRightOpen] = useState(true);
   const setIsBirthModalOpen = useStore((s) => s.setIsBirthModalOpen);
   const setCurrentView = useStore((s) => s.setCurrentView);
+  const targetPlanet = useStore((s) => s.targetPlanet);
   const isHomininiUnlocked = Boolean(cladogram?.some((c) => c.id === 'hominini' && c.unlocked));
 
   const tempC = (temperature - 273.15).toFixed(1);
@@ -237,6 +238,7 @@ const PlanetaryView = () => {
                   activeCatastrophe={activeCatastrophe}
                   interactionMode={globeTool}
                   onGlobeSurfaceAction={handleGlobeSurfaceAction}
+                  targetPlanet={targetPlanet}
                 />
               ) : (
                 <Atlas2DFallback era={era} temperature={temperature} activeCatastrophe={activeCatastrophe} />
