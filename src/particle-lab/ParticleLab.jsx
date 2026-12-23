@@ -5,7 +5,7 @@ import { PARTICLE_NAMES } from '../constants/particles.js';
 import { useParticleStore } from './store.js';
 
 const ParticleLab = () => {
-  const { showMessage } = useParticleStore();
+  const showMessage = useParticleStore((s) => s.showMessage);
 
   const handleDragStart = useCallback(
     (e, particle) => {

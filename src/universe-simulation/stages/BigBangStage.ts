@@ -96,6 +96,11 @@ export class BigBangStage extends Stage {
   private mouse = new THREE.Vector2();
   private keys: Record<string, boolean> = {};
   private velocity = new THREE.Vector3();
+  private readonly _accel = new THREE.Vector3();
+  private readonly _toCenter = new THREE.Vector3();
+  private readonly _dirToSphere = new THREE.Vector3();
+  private readonly _viewDir = new THREE.Vector3();
+  private readonly _targetCamPos = new THREE.Vector3();
   private moveSpeed = 160.0;
   private friction = 0.94;
 
@@ -653,7 +658,7 @@ export class BigBangStage extends Stage {
     this.camera.rotation.x += (targetPitch - this.camera.rotation.x) * 0.1;
     this.camera.rotation.y += (targetYaw - this.camera.rotation.y) * 0.1;
 
-    const accel = new THREE.Vector3();
+    const accel = this._accel.set(0, 0, 0);
     if (this.keys['KeyW'] || this.keys['ArrowUp']) accel.z -= 1;
     if (this.keys['KeyS'] || this.keys['ArrowDown']) accel.z += 1;
     if (this.keys['KeyA'] || this.keys['ArrowLeft']) accel.x -= 1;
@@ -666,8 +671,8 @@ export class BigBangStage extends Stage {
     }
 
     if (this.autoApproachActive && dt > 0) {
-      const toCenter = new THREE.Vector3(0, 0, 0).sub(this.camera.position).normalize();
-      this.velocity.add(toCenter.multiplyScalar(220.0 * dt));
+      this._toCenter.set(0, 0, 0).sub(this.camera.position).normalize();
+      this.velocity.add(this._toCenter.multiplyScalar(220.0 * dt));
       this.camera.lookAt(0, 0, 0);
     }
 
@@ -675,9 +680,9 @@ export class BigBangStage extends Stage {
     this.camera.position.add(this.velocity);
 
     const dist = this.camera.position.length();
-    const dirToSphere = new THREE.Vector3(0, 0, 0).sub(this.camera.position).normalize();
-    const viewDir = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
-    const alignment = Math.max(0, viewDir.dot(dirToSphere));
+    this._dirToSphere.set(0, 0, 0).sub(this.camera.position).normalize();
+    this._viewDir.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
+    const alignment = Math.max(0, this._viewDir.dot(this._dirToSphere));
     this.uniforms.beaconIntensity.value = alignment * (1.0 - Math.min(1.0, dist / 450));
     this.uniforms.discoveryFactor.value = Math.max(0, 1.0 - Math.min(1.0, (dist - 40) / 210));
 
@@ -699,7 +704,8 @@ export class BigBangStage extends Stage {
       this.uniforms.symmetryCharge.value = this.symmetryCharge;
     }
 
-    this.camera.position.lerp(new THREE.Vector3(0, 0, 26), 0.08);
+    this._targetCamPos.set(0, 0, 26);
+    this.camera.position.lerp(this._targetCamPos, 0.08);
     this.camera.lookAt(0, 0, 0);
 
     if (this.symmetryCharge >= 1.0) {
@@ -726,7 +732,8 @@ export class BigBangStage extends Stage {
     const orbitX = Math.sin(t * 0.45) * 2.2 + this.mouse.x * 1.6;
     const orbitY = Math.cos(t * 0.38) * 1.6 + this.mouse.y * 1.6;
     const orbitZ = 18.0 - this.symmetryCharge * 10.0;
-    this.camera.position.lerp(new THREE.Vector3(orbitX, orbitY, orbitZ), 0.06);
+    this._targetCamPos.set(orbitX, orbitY, orbitZ);
+    this.camera.position.lerp(this._targetCamPos, 0.06);
     this.camera.lookAt(0, 0, 0);
 
     if (this.symmetryCharge >= 1.0) {
@@ -736,7 +743,8 @@ export class BigBangStage extends Stage {
 
   private updateZoom() {
     const progress = Math.min(1.0, this.stateElapsed / 1.1);
-    this.camera.position.lerp(new THREE.Vector3(0, 0, 12.0), 0.08);
+    this._targetCamPos.set(0, 0, 12.0);
+    this.camera.position.lerp(this._targetCamPos, 0.08);
     this.camera.lookAt(0, 0, 0);
     this.uniforms.collapseFocus.value = 0.55 + progress * 0.45;
     if (progress >= 1.0) {
@@ -746,7 +754,8 @@ export class BigBangStage extends Stage {
 
   private updateSingularity(time: number) {
     // Frame the imploding singularity flare cleanly at origin while pulling camera out for detonation view
-    this.camera.position.lerp(new THREE.Vector3(0, 2, 26), 0.1);
+    this._targetCamPos.set(0, 2, 26);
+    this.camera.position.lerp(this._targetCamPos, 0.1);
     this.camera.lookAt(0, 0, 0);
 
     const pulse = 1.0 + Math.sin(time * 0.03) * 0.35;
@@ -803,7 +812,8 @@ export class BigBangStage extends Stage {
     });
 
     // Smoothly pull back to frame the newborn expanding universe jets
-    this.camera.position.lerp(new THREE.Vector3(0, 6, 56), 0.035);
+    this._targetCamPos.set(0, 6, 56);
+    this.camera.position.lerp(this._targetCamPos, 0.035);
     this.camera.lookAt(0, 0, 0);
 
     if (elapsed >= 4.2 && !this.arkNotified) {

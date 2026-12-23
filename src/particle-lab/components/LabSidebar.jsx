@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useParticleStore } from '../store.js';
 import ParticleIcon from './ParticleIcon.jsx';
 import AlphaColliderPanel from './AlphaColliderPanel.jsx';
@@ -17,7 +18,14 @@ const CATEGORY_ICONS = {
 const FAMILY_CATEGORIES = ['All', 'Quarks', 'Leptons & Bosons', 'Atoms', 'Molecules'];
 
 const LabSidebar = ({ onDragStart }) => {
-  const { isPaletteVisible, uiScale, infoPanelType, setInfoPanelType } = useParticleStore();
+  const { isPaletteVisible, uiScale, infoPanelType, setInfoPanelType } = useParticleStore(
+    useShallow((s) => ({
+      isPaletteVisible: s.isPaletteVisible,
+      uiScale: s.uiScale,
+      infoPanelType: s.infoPanelType,
+      setInfoPanelType: s.setInfoPanelType,
+    }))
+  );
   const { discoveredAtoms, discoveredMolecules } = useDiscoveredMatter();
   const [workbenchTab, setWorkbenchTab] = useState('palette'); // 'palette' | 'collider' | 'inspector'
   const [searchTerm, setSearchTerm] = useState('');

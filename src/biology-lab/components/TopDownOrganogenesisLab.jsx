@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useBioStore } from '../store';
 import { useStore } from '../../store';
 import { usePlanetaryStore } from '../../store/planetaryStore';
@@ -10,13 +10,14 @@ import {
   LEVEL_4_TISSUES,
   TIER_1_ORGAN_SYSTEMS
 } from '../data/topDownBioHierarchy';
-import OrganIncubatorChamber from './assembly/OrganIncubatorChamber';
-import BoneOssificationStudio from './assembly/BoneOssificationStudio';
-import StageBioreactorStudio from './assembly/StageBioreactorStudio';
 import Bio3DIcon from './assembly/Bio3DIcon';
 import ProteinSynthesisStudio from './assembly/ProteinSynthesisStudio';
-import DarwinianPetriDish from './assembly/DarwinianPetriDish';
-import GenomicCompileModal from '../../anatomy-lab/components/GenomicCompileModal';
+
+const OrganIncubatorChamber = lazy(() => import('./assembly/OrganIncubatorChamber'));
+const BoneOssificationStudio = lazy(() => import('./assembly/BoneOssificationStudio'));
+const StageBioreactorStudio = lazy(() => import('./assembly/StageBioreactorStudio'));
+const DarwinianPetriDish = lazy(() => import('./assembly/DarwinianPetriDish'));
+const GenomicCompileModal = lazy(() => import('../../anatomy-lab/components/GenomicCompileModal'));
 
 const ORGAN_CATEGORY_TABS = [
   { id: 'skeletal_system', icon: '🦴', label: 'Bones' },
@@ -416,6 +417,13 @@ const TopDownOrganogenesisLab = ({
 
         {/* UNIFIED 12-COL BIOREACTOR WORKSPACE FOR ALL 5 STOPS */}
         <div className="flex-1 grid grid-cols-12 gap-2.5 min-h-0 min-w-0">
+        <Suspense
+          fallback={
+            <div className="col-span-12 flex items-center justify-center text-cyan-300 font-mono text-xs">
+              Loading Bioreactor Studio...
+            </div>
+          }
+        >
         {activeStage === 'organ' ? (
           activeSystem.id === 'skeletal_system' ? (
             <BoneOssificationStudio
@@ -508,13 +516,18 @@ const TopDownOrganogenesisLab = ({
             nextStageLabel="🫀 Organs →"
           />
         )}
+        </Suspense>
         </div>
       </div>
 
-      <GenomicCompileModal
-        isOpen={isCompileModalOpen}
-        onClose={() => setIsCompileModalOpen(false)}
-      />
+      {isCompileModalOpen && (
+        <Suspense fallback={null}>
+          <GenomicCompileModal
+            isOpen={isCompileModalOpen}
+            onClose={() => setIsCompileModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -128,12 +128,40 @@ describe('Architecture, Modularity & Performance Guardrails', () => {
     expect(countLines('src/biology-lab/utils/organelle3DFactory.js')).toBeLessThan(760);
     expect(countLines('src/biology-lab/utils/chamberVisualEffects.js')).toBeLessThan(380);
     expect(countLines('src/universe-simulation/CockpitSceneBuilder.js')).toBeLessThan(1100);
+    expect(countLines('src/components/Spectroscope3D.jsx')).toBeLessThan(520);
+    expect(countLines('src/biology-lab/components/assembly/ProteinSynthesisStudio.jsx')).toBeLessThan(800);
+    expect(countLines('src/anatomy-lab/components/AnatomyWorkbench.jsx')).toBeLessThan(550);
+    expect(countLines('src/components/Tutorials.jsx')).toBeLessThan(520);
 
     const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'));
     expect(pkg.dependencies['@react-three/fiber']).toBeUndefined();
     expect(pkg.dependencies['@react-three/drei']).toBeUndefined();
     expect(pkg.dependencies['@react-three/postprocessing']).toBeUndefined();
     expect(pkg.dependencies.postprocessing).toBeUndefined();
+  });
+
+  it('keeps dead legacy files removed and store subscriptions selective', () => {
+    const deadFiles = [
+      'src/components/ResourceExchange.jsx',
+      'src/chemistry-lab/components/TimeControls.jsx',
+      'src/constants/particleInfo.js',
+    ];
+    deadFiles.forEach((rel) => {
+      expect(fs.existsSync(path.resolve(process.cwd(), rel))).toBe(false);
+    });
+
+    const selectiveFiles = [
+      'src/particle-lab/ParticleLab.jsx',
+      'src/particle-lab/components/LabSidebar.jsx',
+      'src/particle-lab/components/ParticleCanvas.jsx',
+      'src/biology-lab/components/CambrianMorphogenesisLab.jsx',
+      'src/components/Goals.jsx',
+    ];
+    const unselectiveRe = /use(Store|ParticleStore|ChemistryStore|BioStore|AnatomyStore|PlanetaryStore|Inventory|ProgressionStore|CosmicClockStore|AstrogationStore)\(\s*\)/;
+    selectiveFiles.forEach((rel) => {
+      const src = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+      expect(src).not.toMatch(unselectiveRe);
+    });
   });
 
   it('instantiates split 3D specimen and procedural organ factories cleanly without missing imports', () => {

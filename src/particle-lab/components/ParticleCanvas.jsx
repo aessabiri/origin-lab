@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useCallback, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useSpring, animated } from '@react-spring/web';
 import { useDrag } from '@use-gesture/react';
 import ParticleIcon from './ParticleIcon.jsx';
@@ -150,7 +151,20 @@ const ParticleCanvas = ({ onDragStart }) => {
     showMessage,
     handleEmptyCanvas,
     setInfoPanelType
-  } = useParticleStore();
+  } = useParticleStore(
+    useShallow((s) => ({
+      particles: s.particles,
+      setParticles: s.setParticles,
+      bonds: s.bonds,
+      setBonds: s.setBonds,
+      uiScale: s.uiScale,
+      isPeriodicTablePinned: s.isPeriodicTablePinned,
+      isPeriodicTableVisible: s.isPeriodicTableVisible,
+      showMessage: s.showMessage,
+      handleEmptyCanvas: s.handleEmptyCanvas,
+      setInfoPanelType: s.setInfoPanelType,
+    }))
+  );
 
   const particles = Array.isArray(rawParticles) ? rawParticles : [];
   const bonds = Array.isArray(rawBonds) ? rawBonds : [];
@@ -187,6 +201,7 @@ const ParticleCanvas = ({ onDragStart }) => {
     const canvas = bondsCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const particleById = new Map();
     let animationFrameId;
     let pulsePhase = 0;
 
@@ -203,13 +218,17 @@ const ParticleCanvas = ({ onDragStart }) => {
       const activeBonds = latestBondsRef.current;
       const activeParticles = latestParticlesRef.current;
       const springsMap = springRegistry.current;
+      particleById.clear();
+      for (let i = 0; i < activeParticles.length; i++) {
+        particleById.set(activeParticles[i].id, activeParticles[i]);
+      }
 
       for (let i = 0; i < activeBonds.length; i++) {
         const bond = activeBonds[i];
         const springA = springsMap.get(bond.particleA_id);
         const springB = springsMap.get(bond.particleB_id);
-        const pA = activeParticles.find(p => p.id === bond.particleA_id);
-        const pB = activeParticles.find(p => p.id === bond.particleB_id);
+        const pA = particleById.get(bond.particleA_id);
+        const pB = particleById.get(bond.particleB_id);
         
         if (!springA || !springB || !pA || !pB) continue;
 

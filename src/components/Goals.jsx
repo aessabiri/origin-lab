@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useProgressionStore } from '../store/progressionStore';
 import { useStore } from '../store';
 import { useCosmicClockStore } from '../store/cosmicClockStore';
@@ -37,7 +38,17 @@ const VOYAGE_STEPS = [
 ];
 
 const Goals = () => {
-  const { completedQuests, completedMilestones, level, xp, getMilestones, checkProgress } = useProgressionStore();
+  const { completedQuests, completedMilestones, level, xp, getMilestones, checkProgress } =
+    useProgressionStore(
+      useShallow((s) => ({
+        completedQuests: s.completedQuests,
+        completedMilestones: s.completedMilestones,
+        level: s.level,
+        xp: s.xp,
+        getMilestones: s.getMilestones,
+        checkProgress: s.checkProgress,
+      }))
+    );
   const setCurrentView = useStore((s) => s.setCurrentView);
   const campaignCompleted = useStore((s) => s.campaignCompleted);
   const targetPlanet = useStore((s) => s.targetPlanet);

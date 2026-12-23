@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import * as THREE from 'three';
 import { useBioStore } from '../store';
 import { usePlanetaryStore } from '../../store/planetaryStore';
@@ -75,7 +76,12 @@ export function computeMorphogenesisMetrics(config = {}) {
 
 const CambrianMorphogenesisLab = ({ onOpenAnatomy }) => {
   const mountRef = useRef(null);
-  const { morphogenesisConfig, setMorphogenesisConfig } = useBioStore();
+  const { morphogenesisConfig, setMorphogenesisConfig } = useBioStore(
+    useShallow((s) => ({
+      morphogenesisConfig: s.morphogenesisConfig,
+      setMorphogenesisConfig: s.setMorphogenesisConfig,
+    }))
+  );
   const bioprintedTissues = useAnatomyStore((s) => s.bioprintedTissues) || {};
   const synthesizeBioTissue = useAnatomyStore((s) => s.synthesizeBioTissue);
   const [mutationSeed, setMutationSeed] = useState(0);

@@ -3,11 +3,11 @@ import { useStore } from './store.js';
 import { useInventory } from './store/inventory.js';
 import { useProgressionStore } from './store/progressionStore.js';
 import { useAstrogationStore } from './store/astrogationStore.js';
-import Navigation from './components/Navigation.jsx';
-import CosmicCommandBar from './components/CosmicCommandBar.jsx';
 import StarshipTransitOverlay from './components/StarshipTransitOverlay.jsx';
 
-// Route-level code-splitting: Heavy 3D and simulation views + modals loaded on-demand
+// Route-level code-splitting: Authenticated shell chrome + heavy 3D views & modals loaded on-demand
+const Navigation = lazy(() => import('./components/Navigation.jsx'));
+const CosmicCommandBar = lazy(() => import('./components/CosmicCommandBar.jsx'));
 const StartPage = lazy(() => import('./components/StartPage.jsx'));
 const GameSettingsModal = lazy(() => import('./components/GameSettingsModal.jsx'));
 const LabNotebook = lazy(() => import('./components/LabNotebook.jsx'));
@@ -153,18 +153,22 @@ const App = () => {
   return (
     <div className="w-full h-screen flex flex-col bg-[#030508] text-white overflow-hidden select-none">
       {/* Persistent Top Cosmic Command Bar (hidden in pure 3D Cosmic Cockpit view) */}
-      <CosmicCommandBar
-        isHidden={isCosmicView}
-        isGuideOpen={currentView === 'goals'}
-        onToggleGuide={() => setCurrentView(currentView === 'goals' ? 'universe' : 'goals')}
-        onOpenNotebook={() => setIsCodexVisible(!isCodexVisible)}
-        currentView={currentView}
-        onViewChange={setCurrentView}
-      />
+      <Suspense fallback={null}>
+        <CosmicCommandBar
+          isHidden={isCosmicView}
+          isGuideOpen={currentView === 'goals'}
+          onToggleGuide={() => setCurrentView(currentView === 'goals' ? 'universe' : 'goals')}
+          onOpenNotebook={() => setIsCodexVisible(!isCodexVisible)}
+          currentView={currentView}
+          onViewChange={setCurrentView}
+        />
+      </Suspense>
 
       {/* Main Workspace Container */}
       <div className="flex-1 flex flex-row overflow-hidden relative min-h-0">
-        <Navigation isHidden={isCosmicView} />
+        <Suspense fallback={null}>
+          <Navigation isHidden={isCosmicView} />
+        </Suspense>
 
         <div className="flex-1 min-w-0 overflow-hidden relative">
           <Suspense fallback={<LabLoadingFallback />}>
