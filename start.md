@@ -78,13 +78,17 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-26 20:13 CET`
-- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Biology Lab Polish (Speed-Only Toggle, Zero-Cost GLSL Micro-Relief + Chromatic SSS, Mouse-Hover Subunit Cards & Announced 5-Step Pipeline)** verified, committed, and pushed to `origin/carbon` (private/test local files untouched).
+- **Last Updated:** `2026-12-26 22:00 CET`
+- **Active Branch & Git State:** `carbon` (checkpoint commit pushed to `origin/carbon` before branching `origincraft-v3` for Phases 3–4 + Stop 5 polish & bonus hero nanomachines; private/test local files untouched).
 - **Verified Health Baseline:**
   - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors
-  - **Vitest (`npm test -- --run`):** `66/66` suites (`333/333` tests) green (`bio_kinematics_engine.test.jsx` `3/3` + `glass_lab_2_1_spatial_power_user.test.jsx` `6/6` passed `9/9` cleanly after scoping assertions)
+  - **Vitest (`npm test -- --run`):** `66/66` suites (`333/333` tests) green
   - **Vite Production Build:** `13.09s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`122.23 kB`**, lazy `KinematicBioViewport` **`88.99 kB`** (`28.52 kB` gz)
   - **Live Headless Chromium CDP (`1280×720`):** `hasScrubber: false`, `speedPill: true`, `6,596 Atoms • 12 Draw Calls`, live pointer hover over `F₀F₁ ATP Synthase` center rendered **`Molecular Hover Card`: `Asymmetric γ/ε Cam Axle (Shaft)`**, `Step 1 of 5 → Step 2 of 5` banner verified, `0 px` overflow, **`0` console/GLSL errors**.
+  - **Active Next Branch Roadmap (`origincraft-v3`):**
+    1. **Phase 3 — Deck 03 Chemistry & Universal Codex:** `OriginChemistryEngine.ts`, `OriginSpecimenMachines.ts`, `MoleculeViewer3D.jsx` + `Spectroscope3D.jsx` upgrade with Clockwork/Goodsell + hover element cards, unified `OriginCraftIcon` on Chemistry & 306-item Codex.
+    2. **Phase 4 — Deck 02 Particle & Deck 06 Planetary:** Standard Model quark/nucleon ClockworkBio clusters + unified `OriginCraftIcon` across Particle subatomic/compounds and all 11 Planetary cladogram milestones.
+    3. **Biology Stop 5 Polish + Bonus Hero Nanomachines:** Clinical `anatomyHoverPicker.js` hover cards & luminous studio styling in `OrganIncubatorChamber` / `BoneOssificationStudio`, plus `kinesin_microtubule` & `crispr_cas9` hero machines in `KinematicBioViewport`.
   - **Guarded Line Headroom (`architecture_and_performance.test.js`):** `AnatomyCanvas.jsx` **518/600**, `PlanetaryView.jsx` **272/310**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `Spectroscope3D.jsx` **453/520**, `ProteinSynthesisStudio.jsx` **553/800**, `AnatomyWorkbench.jsx` **525/550**, `Tutorials.jsx` **506/520**, `VesselVisuals.jsx` **57/100**.
 
 ### What Was Done This Session (`2026-12-26`)

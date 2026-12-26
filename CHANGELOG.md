@@ -22,6 +22,11 @@
 
 ## Detailed Reverse-Chronological Milestone Ledger
 
+### `carbon` Checkpoint & Roadmap to `origincraft-v3` (`2026-12-26`, `carbon`)
+*Checkpoint recording completed OriginCraft ClockworkBio Biology v2 (`38489ac`: Stops 1–4 21 machines, full-width viewports, GPU micro-relief + chromatic SSS, mouse-hover subunit cards, speed-only toggle & announced 5-step pipeline) before branching `origincraft-v3` for Phase 3 (Chemistry & Codex), Phase 4 (Particle & Planetary), and Biology Stop 5 Hover Polish + Bonus Hero Machines (`Kinesin-1`, `CRISPR-Cas9`).*
+
+---
+
 ### Biology Lab Polish — Zero-Cost GLSL Detail, Hover Subunit Cards, Speed-Only Toggle & Announced 5-Step Pipeline (`2026-12-26`, `carbon` permanent mainline)
 *Verified Baseline: `tsc --noEmit` `0` errors, Vitest `66/66` suites (`333/333` tests green), Vite build `13.09s`, main entry chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`122.23 kB`**, lazy `KinematicBioViewport` **`88.99 kB` (`28.52 kB` gz)**, live Headless Chromium CDP check (`hasScrubber: false`, `speedPill: true`, `6,596 Atoms • 12 Draw Calls`, hover card `Asymmetric γ/ε Cam Axle`, `Step 1 of 5 → Step 2 of 5`, `0 px` overflow, `0` console/GLSL errors).*
 - **Zero-Cost GPU Micro-Detail & Hover Picking (`src/core/OriginCraftEngine.ts`):** Added procedural organic micro-relief normal perturbation (`0` extra geometry/draw calls), chromatic warm/cool subsurface scatter, subtle catalytic shimmer, and `uHoverBoost` rim highlighting. Added coarse hit-sphere ray picking (`pickHoverTarget`, `<= 14` spheres/domain, hoisted scratch vectors, respects `cutaway: true`) + `setHoveredDomain()`.
