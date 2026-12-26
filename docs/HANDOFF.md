@@ -1,6 +1,6 @@
 # Origin Lab — Developer & Session Handoff Guide
 
-**Last Updated:** December 26, 2026 · **Branch:** `carbon` (checkpoint pushed before branching `origincraft-v3`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Glass-Lab 2.0/2.1 + Waves A–C + OriginCraft Bio v2 (`38489ac`: 21 Machines, Full-Width Viewports, Hover Cards, Speed-Only Toggle & Announced 5-Step Pipeline) Complete & Pushed; Phases 3–4 + Stop 5 Polish + Bonus Hero Machines queued on `origincraft-v3`
+**Last Updated:** December 26, 2026 · **Branch:** `origincraft-v3` (branched from `carbon` at `9ad3051`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Glass-Lab 2.0/2.1 + Waves A–C + OriginCraft Bio v2 + OriginCraft v3 Phases 3–4 (Chemistry, Codex, Particle, Planetary, Stop 5 Hover Polish & Bonus Hero Nanomachines `Kinesin-1` / `CRISPR-Cas9`) Complete & Verified
 
 ---
 
@@ -24,19 +24,20 @@ node scripts/check-glb-licenses.mjs
 node scripts/check-stoichiometry.mjs
 npm run verify:modules
 
-# 3. Run full Vitest suite (66 suites / 333 tests)
+# 3. Run full Vitest suite (67 suites / 340 tests)
 npm test -- --run
 
 # 4. Build production bundle & verify < 220 kB entry budget + multi-viewport WebGL smoke
 npm run build && node scripts/check-bundle-budget.mjs && node scripts/webgl-smoke.mjs
 ```
 
-**Verified Baseline (`carbon`):**
+**Verified Baseline (`origincraft-v3`):**
 * **TypeScript:** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files
-* **Vitest:** `66/66` suites, `333/333` tests passing (`0` failures)
-* **Entry Bundle:** **`62.64 kB < 220 kB`** (`+0.00 kB`; lazy `StageBioreactorStudio` `6.61 kB`; lazy `KinematicBioViewport` `88.99 kB` / `28.52 kB` gz housing all 21 ClockworkBio machines + `OriginCraftEngine`; `BiologyApp` `122.23 kB`; `BASE_URL`-safe public asset paths via `resolvePublicAssetUrl`)
+* **Vitest:** `67/67` suites, `340/340` tests passing (`0` failures)
+* **Entry Bundle:** **`62.76 kB < 220 kB`** (`BiologyApp` `95.14 kB`, lazy `KinematicBioViewport` `97.15 kB` housing 21+2 ClockworkBio machines + `OriginCraftEngine`, `ChemistryApp` `118.89 kB`, `ParticleLab` `123.81 kB`, `BASE_URL`-safe public asset paths via `resolvePublicAssetUrl`)
+* **Live Chromium CDP (`1280×720`):** `F₀F₁ ATP Synthase` `6,596/12`, `Kinesin-1` `4,444/6`, `CRISPR-Cas9` `4,873/6`, Chemistry `MoleculeViewer3D` live `Oxygen (O)` hover card, Stop 5 radial backdrop, `0 px` overflow, `0` console/GLSL errors
 * **IP, Stoichiometry & SDK Hygiene:** `0` `CC-BY-NC` binary `.glb` nodes across `15` `.glb` files; `125/125` Cantera-Lite reactions `Δ = 0`; `4/4` Deck 7 SDK modules verified
-* **WebGL CI Smoke Gate:** `17` sweeps across `1280×720` & `1024×768` (`StartPage`, 6 labs, `Universal Academy`, `Universal Codex`, `GameSettingsModal`, `GalaxyAstrogationModal`, Deck 01 `FlightController`, 3 cosmic epochs, Deck 7 modules), `canvases: 1 <= 2`, `0 px` overflow, `0` uncaught/shader errors
+* **WebGL CI Smoke Gate:** `PASSED` (`17` sweeps across `1280×720` & `1024×768`, `maxOverflowPx: 0`, `0` uncaught/shader errors)
 
 ---
 
@@ -57,7 +58,7 @@ npm run build && node scripts/check-bundle-budget.mjs && node scripts/webgl-smok
 
 * **100% Raw Three.js:** Never install `@react-three/fiber`, `@react-three/drei`, or `postprocessing`.
 * **Line-Count Guardrails ([`src/test/architecture_and_performance.test.js`](../src/test/architecture_and_performance.test.js)):**
-  * `AnatomyCanvas.jsx < 600` (`518`), `PlanetaryView.jsx < 310` (`272`), `organelle3DFactory.js < 760` (`738`), `chamberVisualEffects.js < 380` (`348`), `Spectroscope3D.jsx < 520` (`453`), `ProteinSynthesisStudio.jsx < 800` (`553`), `AnatomyWorkbench.jsx < 550` (`525`), `Tutorials.jsx < 520` (`506`), `VesselVisuals.jsx < 100` (`57`).
+  * `AnatomyCanvas.jsx < 600` (`518`), `PlanetaryView.jsx < 310` (`272`), `organelle3DFactory.js < 760` (`738`), `chamberVisualEffects.js < 380` (`348`), `Spectroscope3D.jsx < 520` (`505`), `ProteinSynthesisStudio.jsx < 800` (`499`), `AnatomyWorkbench.jsx < 550` (`525`), `Tutorials.jsx < 520` (`506`), `VesselVisuals.jsx < 100` (`57`).
 * **Public Contracts:** `STARSHIP_DECKS` (`6`), `CockpitRig.interactiveButtons` (`10`), `INITIAL_CLADOGRAM` (`11`), `TIME_CAPSULE_VERSION === '2.0.0-argon'`, `0` `CC-BY-NC` binary nodes, entry JS chunk `< 220 kB`.
 
 ---

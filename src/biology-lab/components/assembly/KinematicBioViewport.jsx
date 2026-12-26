@@ -39,7 +39,19 @@ const KinematicBioViewport = ({
   const isDraggingRef = useRef(false);
   const lastHoverCheckRef = useRef(0);
 
-  const activeMachine = useMemo(() => getBioMachineForMolecule(molecule?.id), [molecule?.id]);
+  const [bonusMachineId, setBonusMachineId] = useState(null);
+  const prevMolIdRef = useRef(molecule?.id);
+  const activeMachine = useMemo(
+    () => getBioMachineForMolecule(bonusMachineId || molecule?.id),
+    [bonusMachineId, molecule?.id]
+  );
+  const isStop1View = !stageLabel || /STOP 1|ORIGINCRAFT/i.test(stageLabel);
+  useEffect(() => {
+    if (prevMolIdRef.current !== molecule?.id) {
+      prevMolIdRef.current = molecule?.id;
+      setBonusMachineId(null);
+    }
+  }, [molecule?.id]);
   const [activePresetId, setActivePresetId] = useState(
     activeMachine.cameraPresets[0]?.id || 'overview'
   );
@@ -503,6 +515,40 @@ const KinematicBioViewport = ({
             </button>
           ))}
         </div>
+
+        {/* Bonus Hero Nanomachines Switcher (Stop 1 Only) */}
+        {isStop1View && (
+          <div
+            aria-label="Bonus Hero Nanomachines"
+            className="flex items-center gap-1 bg-[#050b18]/82 backdrop-blur-xl border border-amber-500/25 rounded-lg p-0.5 font-mono text-[8px]"
+          >
+            <span className="px-1 text-amber-300/90 font-black uppercase">✨ Bonus</span>
+            <button
+              type="button"
+              aria-pressed={bonusMachineId === 'kinesin_microtubule'}
+              onClick={() => setBonusMachineId((b) => (b === 'kinesin_microtubule' ? null : 'kinesin_microtubule'))}
+              className={`px-1.5 py-0.5 rounded font-bold cursor-pointer transition-colors ${
+                bonusMachineId === 'kinesin_microtubule'
+                  ? 'bg-amber-500/25 border border-amber-400/60 text-amber-100'
+                  : 'text-slate-300 hover:text-white border border-transparent'
+              }`}
+            >
+              Kinesin-1
+            </button>
+            <button
+              type="button"
+              aria-pressed={bonusMachineId === 'crispr_cas9'}
+              onClick={() => setBonusMachineId((b) => (b === 'crispr_cas9' ? null : 'crispr_cas9'))}
+              className={`px-1.5 py-0.5 rounded font-bold cursor-pointer transition-colors ${
+                bonusMachineId === 'crispr_cas9'
+                  ? 'bg-purple-500/25 border border-purple-400/60 text-purple-100'
+                  : 'text-slate-300 hover:text-white border border-transparent'
+              }`}
+            >
+              CRISPR-Cas9
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Bottom: Compact Speed Toggle Pill ONLY (Play Line / Scrubber removed) or Synthesis Codon Tape */}

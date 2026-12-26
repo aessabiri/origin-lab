@@ -1,6 +1,7 @@
 import React from 'react';
 import { useStore } from '../../store';
 import { usePlanetaryStore } from '../../store/planetaryStore';
+import OriginCraftIcon from '../ui/OriginCraftIcon';
 
 export const StatBox = ({ label, value, sub }) => (
   <div className="bg-[#090f1d] border border-cyan-500/25 px-3.5 py-2 rounded-2xl text-center min-w-[110px] shadow-inner">
@@ -266,7 +267,11 @@ export const PlanetaryRightColumn = ({
                 <div className="flex justify-between items-start gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-slate-400">#{idx + 1}</span>
+                      <div className="w-6 h-6 shrink-0 flex items-center justify-center rounded-lg bg-black/40 border border-white/10">
+                        <OriginCraftIcon id={clade.id} color="#38bdf8" alt={clade.commonName} className="w-5 h-5">
+                          <span className="text-[10px] font-mono font-bold text-slate-400">#{idx + 1}</span>
+                        </OriginCraftIcon>
+                      </div>
                       <span className="font-black text-xs text-slate-200 tracking-wide">{clade.commonName}</span>
                       {clade.unlocked && (
                         <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">

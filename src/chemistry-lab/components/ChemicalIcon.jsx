@@ -1,6 +1,7 @@
 import React from 'react';
 import MoleculeStructure from './MoleculeStructure';
 import { MOLECULAR_STRUCTURES } from '../data/structures';
+import OriginCraftIcon from '../../components/ui/OriginCraftIcon';
 
 const ChemicalIcon = ({ id, color, state, formula, iconType, className = '' }) => {
   const wrapperStyle = `relative flex items-center justify-center w-16 h-16 transition-transform hover:scale-105 ${className}`;
@@ -218,7 +219,9 @@ const ChemicalIcon = ({ id, color, state, formula, iconType, className = '' }) =
 
   return (
     <div className={wrapperStyle}>
-      {renderIcon()}
+      <OriginCraftIcon id={id} color={color} alt={formula || id} className="w-12 h-12">
+        {renderIcon()}
+      </OriginCraftIcon>
       <span 
         className="absolute -bottom-2 text-[10px] font-bold font-mono text-white px-1.5 py-0.5 rounded shadow-sm border border-white/10"
         style={{ backgroundColor: 'rgba(0,0,0,0.6)' }}

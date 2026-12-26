@@ -567,6 +567,7 @@ export class OriginCraftEngine {
       thermalScale?: number;
       boundingRadius?: number;
       hoverInfo?: Omit<DomainHoverInfo, 'id'>;
+      interactive?: boolean;
     } = {}
   ): AtomDomainHandle {
     const count = atoms.length;
@@ -664,54 +665,67 @@ export class OriginCraftEngine {
     this.totalAtoms += count;
     this.totalDomains += 1;
 
-    // Build compact <=14 coarse hit spheres for zero-allocation hover identification
-    const readableName = id
-      .replace(/_/g, ' ')
-      .replace(/\b\w/g, (ch) => ch.toUpperCase());
-    const info: DomainHoverInfo = {
-      id,
-      name: opts.hoverInfo?.name || readableName,
-      role: opts.hoverInfo?.role || 'Structural biological subunit inside the active assembly.',
-      category: opts.hoverInfo?.category,
-      accent: opts.hoverInfo?.accent || (typeof atoms[0]?.color === 'string' ? atoms[0].color : '#38bdf8'),
-    };
-    const cellSize = 1.65;
-    const buckets = new Map<string, { sx: number; sy: number; sz: number; maxR: number; n: number; cutN: number; pts: number[] }>();
-    for (let i = 0; i < count; i++) {
-      const a = atoms[i];
-      const key = `${Math.floor(a.x / cellSize)},${Math.floor(a.y / cellSize)},${Math.floor(a.z / cellSize)}`;
-      let b = buckets.get(key);
-      if (!b) {
-        b = { sx: 0, sy: 0, sz: 0, maxR: 0, n: 0, cutN: 0, pts: [] };
-        buckets.set(key, b);
-      }
-      b.sx += a.x;
-      b.sy += a.y;
-      b.sz += a.z;
-      b.n += 1;
-      if (a.cutaway) b.cutN += 1;
-      if (a.r > b.maxR) b.maxR = a.r;
-      if (b.pts.length < 36) b.pts.push(a.x, a.y, a.z);
-    }
-    const sortedBuckets = Array.from(buckets.values()).sort((a, b) => b.n - a.n).slice(0, 14);
-    const spheres: CoarseHitSphere[] = sortedBuckets.map((b) => {
-      const cx = b.sx / b.n;
-      const cy = b.sy / b.n;
-      const cz = b.sz / b.n;
-      let maxD = 0.25;
-      for (let k = 0; k < b.pts.length; k += 3) {
-        const d = Math.hypot(b.pts[k] - cx, b.pts[k + 1] - cy, b.pts[k + 2] - cz);
-        if (d > maxD) maxD = d;
-      }
-      return {
-        cx,
-        cy,
-        cz,
-        r: Math.min(1.55, maxD + b.maxR + 0.08),
-        allCutaway: b.cutN === b.n,
+    if (opts.interactive !== false) {
+      // Build compact <=14 coarse hit spheres for zero-allocation hover identification
+      const readableName = id
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      const info: DomainHoverInfo = {
+        id,
+        name: opts.hoverInfo?.name || readableName,
+        role: opts.hoverInfo?.role || 'Structural biological subunit inside the active assembly.',
+        category: opts.hoverInfo?.category,
+        accent: opts.hoverInfo?.accent || (typeof atoms[0]?.color === 'string' ? atoms[0].color : '#38bdf8'),
       };
-    });
-    this.hitProxies.push({ info, mesh, material, spheres });
+      const spheres: CoarseHitSphere[] =
+        count <= 14
+          ? atoms.map((a) => ({
+              cx: a.x,
+              cy: a.y,
+              cz: a.z,
+              r: Math.max(0.18, a.r + 0.08),
+              allCutaway: Boolean(a.cutaway),
+            }))
+          : (() => {
+              const cellSize = 1.65;
+              const buckets = new Map<string, { sx: number; sy: number; sz: number; maxR: number; n: number; cutN: number; pts: number[] }>();
+              for (let i = 0; i < count; i++) {
+                const a = atoms[i];
+                const key = `${Math.floor(a.x / cellSize)},${Math.floor(a.y / cellSize)},${Math.floor(a.z / cellSize)}`;
+                let b = buckets.get(key);
+                if (!b) {
+                  b = { sx: 0, sy: 0, sz: 0, maxR: 0, n: 0, cutN: 0, pts: [] };
+                  buckets.set(key, b);
+                }
+                b.sx += a.x;
+                b.sy += a.y;
+                b.sz += a.z;
+                b.n += 1;
+                if (a.cutaway) b.cutN += 1;
+                if (a.r > b.maxR) b.maxR = a.r;
+                if (b.pts.length < 36) b.pts.push(a.x, a.y, a.z);
+              }
+              const sortedBuckets = Array.from(buckets.values()).sort((a, b) => b.n - a.n).slice(0, 14);
+              return sortedBuckets.map((b) => {
+                const cx = b.sx / b.n;
+                const cy = b.sy / b.n;
+                const cz = b.sz / b.n;
+                let maxD = 0.25;
+                for (let k = 0; k < b.pts.length; k += 3) {
+                  const d = Math.hypot(b.pts[k] - cx, b.pts[k + 1] - cy, b.pts[k + 2] - cz);
+                  if (d > maxD) maxD = d;
+                }
+                return {
+                  cx,
+                  cy,
+                  cz,
+                  r: Math.min(1.55, maxD + b.maxR + 0.08),
+                  allCutaway: b.cutN === b.n,
+                };
+              });
+            })();
+      this.hitProxies.push({ info, mesh, material, spheres });
+    }
 
     return {
       group,

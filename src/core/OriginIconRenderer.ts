@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { OriginCraftEngine, type KinematicAtom } from './OriginCraftEngine';
+import {
+  hasExtendedOriginCraftIcon,
+  buildExtendedOriginCraftIconAtoms,
+} from './OriginIconRecipes';
 
 /**
  * OriginIconRenderer — Unified ClockworkBio-style Offscreen 3D Icon Pipeline
@@ -107,10 +111,12 @@ function ensureIconRig(): boolean {
 }
 
 export function hasOriginCraftIcon(id: string): boolean {
-  return SUPPORTED_ICON_IDS.has(id);
+  return SUPPORTED_ICON_IDS.has(id) || hasExtendedOriginCraftIcon(id);
 }
 
 export function buildOriginCraftIconAtoms(id: string, accentColor = '#38bdf8'): KinematicAtom[] {
+  const extended = buildExtendedOriginCraftIconAtoms(id, accentColor);
+  if (extended) return extended;
   const atoms: KinematicAtom[] = [];
 
   if (id === 'atp_synthase') {
@@ -456,4 +462,56 @@ export function renderOriginCraftIcon(id: string, color = '#38bdf8'): string | n
   } catch {
     return null;
   }
+}
+
+const craftIconCache = new Map<string, string>();
+const craftIconQueue: Array<{ id: string; color: string; onReady?: (url: string) => void; cancelled: boolean }> = [];
+let craftQueueTimer: ReturnType<typeof setTimeout> | number | null = null;
+
+function pumpCraftIconQueue() {
+  craftQueueTimer = null;
+  const entry = craftIconQueue.shift();
+  if (!entry) return;
+  if (!entry.cancelled) {
+    const key = `${entry.id}__${entry.color}`;
+    let url = craftIconCache.get(key) || null;
+    if (!url) {
+      url = renderOriginCraftIcon(entry.id, entry.color);
+      if (url) craftIconCache.set(key, url);
+    }
+    if (url && !entry.cancelled) entry.onReady?.(url);
+  }
+  if (craftIconQueue.length > 0) scheduleCraftIconPump();
+}
+
+function scheduleCraftIconPump() {
+  if (craftQueueTimer !== null || typeof window === 'undefined') return;
+  if (typeof window.requestIdleCallback === 'function') {
+    craftQueueTimer = window.requestIdleCallback(pumpCraftIconQueue, { timeout: 120 });
+  } else {
+    craftQueueTimer = window.setTimeout(pumpCraftIconQueue, 20);
+  }
+}
+
+export function getCachedOriginCraftIcon(id: string, color = '#38bdf8'): string | null {
+  return craftIconCache.get(`${id}__${color}`) || null;
+}
+
+export function scheduleOriginCraftIcon(
+  id: string,
+  color = '#38bdf8',
+  onReady?: (url: string) => void
+): () => void {
+  if (!hasOriginCraftIcon(id)) return () => {};
+  const cached = getCachedOriginCraftIcon(id, color);
+  if (cached) {
+    onReady?.(cached);
+    return () => {};
+  }
+  const entry = { id, color, onReady, cancelled: false };
+  craftIconQueue.push(entry);
+  scheduleCraftIconPump();
+  return () => {
+    entry.cancelled = true;
+  };
 }

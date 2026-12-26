@@ -20,6 +20,7 @@ import {
   applyMorphogeneticStageToOrgan,
   disposeHierarchy,
 } from '../../utils/chamberVisualEffects';
+import { resolveAnatomyHoverInfo } from '../../utils/anatomyHoverPicker';
 import { useBioStore } from '../../store';
 import { useAnatomyStore } from '../../../anatomy-lab/store';
 import { useInventory } from '../../../store/inventory';
@@ -47,6 +48,8 @@ const BoneOssificationStudio = ({
     createInitialOssificationState('endochondral', { prefilled: true })
   );
   const [stressFeedback, setStressFeedback] = useState(null);
+  const [hoveredRegion, setHoveredRegion] = useState(null);
+  const [hoverPos, setHoverPos] = useState({ x: 0, y: 0, cw: 800, ch: 340 });
   const [showHyperRealAnatomy, setShowHyperRealAnatomy] = useState(false);
   const [massBoneCount, setMassBoneCount] = useState(0);
   const [massIncubating, setMassIncubating] = useState(false);
@@ -160,6 +163,31 @@ const BoneOssificationStudio = ({
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
 
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let lastPick = 0;
+    const onHoverMove = (e) => {
+      if (isDragging) return;
+      const now = performance.now();
+      if (now - lastPick < 40) return;
+      lastPick = now;
+      const r = container.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObject(tissueRoot, true);
+      if (hits.length > 0) {
+        const info = resolveAnatomyHoverInfo(hits[0].object?.name || '', 'Ossifying Femur & Skeleton', '#38bdf8');
+        setHoverPos({ x: e.clientX - r.left, y: e.clientY - r.top, cw: r.width, ch: r.height });
+        setHoveredRegion((prev) => (prev?.name === info.name ? prev : info));
+      } else {
+        setHoveredRegion((prev) => (prev ? null : prev));
+      }
+    };
+    const onHoverLeave = () => setHoveredRegion(null);
+    container.addEventListener('pointermove', onHoverMove);
+    container.addEventListener('pointerleave', onHoverLeave);
+
     let frameId;
     const animate = () => {
       frameId = requestAnimationFrame(animate);
@@ -193,6 +221,8 @@ const BoneOssificationStudio = ({
       dom.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      container.removeEventListener('pointermove', onHoverMove);
+      container.removeEventListener('pointerleave', onHoverLeave);
       tissueGroupRef.current = null;
       loadedBoneRef.current = { key: null, glb: null };
       composer.dispose();
@@ -374,8 +404,34 @@ const BoneOssificationStudio = ({
       </div>
 
       {/* Full-Width 3D Bioreactor Viewport */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        <div ref={mountRef} className="lg:col-span-12 w-full h-full min-h-[260px] cursor-grab active:cursor-grabbing relative" />
+      <div
+        className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden relative"
+        style={{ background: 'radial-gradient(circle at 50% 44%, rgba(56,189,248,0.16), rgba(99,102,241,0.12) 44%, rgba(4,10,22,1) 80%)' }}
+      >
+        <div
+          ref={mountRef}
+          className="lg:col-span-12 w-full h-full min-h-[260px] cursor-grab active:cursor-grabbing relative"
+          title="Hover bone structures to identify • Drag to rotate"
+        />
+        {hoveredRegion && (
+          <div
+            aria-label="Anatomical Hover Card"
+            className="absolute z-30 pointer-events-none w-56 rounded-xl bg-[#040a16]/94 backdrop-blur-xl border border-cyan-400/55 shadow-2xl px-3 py-2 font-mono"
+            style={{
+              left: `${Math.min(Math.max(12, hoverPos.x + 14), Math.max(12, hoverPos.cw - 244))}px`,
+              top: `${Math.min(Math.max(12, hoverPos.y - 14), Math.max(12, hoverPos.ch - 92))}px`,
+            }}
+          >
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: hoveredRegion.accent || '#38bdf8' }} />
+              <span className="text-[10.5px] font-black text-white truncate">{hoveredRegion.name}</span>
+            </div>
+            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#080f1d] border border-white/15 text-[7.5px] font-bold uppercase text-cyan-200">
+              {hoveredRegion.category}
+            </span>
+            <p className="mt-1 text-[9px] leading-snug text-slate-300 font-sans">{hoveredRegion.role}</p>
+          </div>
+        )}
       </div>
 
       {/* Mechanical Stress Test Result Toast */}

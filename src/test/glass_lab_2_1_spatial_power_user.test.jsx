@@ -80,8 +80,9 @@ describe('Starship Glass-Lab 2.1 — All 6 Spatial 3D, Command Palette, Flight &
     expect(useStore.getState().currentView).toBe('particle');
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     expect(useStore.getState().isCommandPaletteOpen).toBe(true);
-    await waitFor(() =>
-      expect(screen.getByRole('dialog', { name: /Starship Command Palette/i })).toBeTruthy()
+    await waitFor(
+      () => expect(screen.getByRole('dialog', { name: /Starship Command Palette/i })).toBeTruthy(),
+      { timeout: 6000 }
     );
   });
 

@@ -6,6 +6,7 @@ import { PARTICLE_ICON_MAP } from './icons/index.js';
 import { NeoAtomIcon } from './icons/atoms/index.jsx';
 import { GenericMoleculeIcon } from './icons/Base.jsx';
 import { buildQuantumAtomDescriptor } from '../utils/atomicOrbitalGenerator.js';
+import OriginCraftIcon from '../../components/ui/OriginCraftIcon.jsx';
 
 const RADIOACTIVE_PARTICLES = new Set([
   PARTICLE_TYPES.URANIUM_235, PARTICLE_TYPES.URANIUM_238, PARTICLE_TYPES.URANIUM_234,
@@ -35,12 +36,14 @@ const ParticleIcon = ({ type, color = 'bg-gray-400', isCompound = false, compact
   const wrapperClass = isRadioactive ? "w-full h-full animate-pulse-slow" : "w-full h-full";
   const wrapperStyle = isRadioactive ? { filter: 'drop-shadow(0 0 10px #a855f7)' } : {};
 
-  // 1. Check for specific Physics/Particle Lab Icon (Handcrafted SVG/PNG)
+  // 1. Check for specific Physics/Particle Lab Icon (upgrades smoothly to OriginCraft 3D when supported)
   const IconComponent = PARTICLE_ICON_MAP[type];
   if (IconComponent) {
     return (
       <div className={wrapperClass} style={wrapperStyle}>
-        <IconComponent hexColor={hexColor} isCompound={isCompound} compact={compact} />
+        <OriginCraftIcon id={type} color={hexColor} alt={type} className="w-full h-full">
+          <IconComponent hexColor={hexColor} isCompound={isCompound} compact={compact} />
+        </OriginCraftIcon>
       </div>
     );
   }
@@ -64,13 +67,15 @@ const ParticleIcon = ({ type, color = 'bg-gray-400', isCompound = false, compact
     );
   }
 
-  // 2. Check for Molecular Structure (Data-driven Ball & Stick)
+  // 2. Check for Molecular Structure (OriginCraft 3D icon with SVG fallback)
   if (MOLECULAR_STRUCTURES[type]) {
     return (
-      <MoleculeStructure 
-        chemicalId={type} 
-        className="w-full h-full" 
-      />
+      <OriginCraftIcon id={type} color={hexColor} alt={type} className="w-full h-full">
+        <MoleculeStructure 
+          chemicalId={type} 
+          className="w-full h-full" 
+        />
+      </OriginCraftIcon>
     );
   }
 

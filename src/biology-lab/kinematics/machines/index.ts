@@ -11,6 +11,11 @@ import {
 import { ORGANELLE_MACHINES } from './organelleMachines';
 import { CELL_MACHINES } from './cellMachines';
 import { TISSUE_MACHINES } from './tissueMachines';
+import {
+  BONUS_HERO_MACHINES,
+  KINESIN_MICROTUBULE_MACHINE,
+  CRISPR_CAS9_MACHINE,
+} from './bonusHeroMachines';
 
 export const ALL_BIO_MACHINES: ReadonlyArray<BioMachineDefinition> = [
   ATP_SYNTHASE_MACHINE,
@@ -30,7 +35,7 @@ export const ALL_ORIGIN_BIO_MACHINES: ReadonlyArray<BioMachineDefinition> = [
 ];
 
 export const BIO_MACHINES_BY_ID: Record<string, BioMachineDefinition> = Object.fromEntries(
-  ALL_ORIGIN_BIO_MACHINES.map((m) => [m.id, m])
+  [...ALL_ORIGIN_BIO_MACHINES, ...BONUS_HERO_MACHINES].map((m) => [m.id, m])
 );
 
 export function getBioMachineForMolecule(moleculeId: string): BioMachineDefinition {
@@ -50,4 +55,7 @@ export {
   ORGANELLE_MACHINES,
   CELL_MACHINES,
   TISSUE_MACHINES,
+  BONUS_HERO_MACHINES,
+  KINESIN_MICROTUBULE_MACHINE,
+  CRISPR_CAS9_MACHINE,
 };

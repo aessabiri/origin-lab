@@ -13,18 +13,22 @@ import {
   getElementAtomCountMap,
   computeFormulaAndMolarMass,
   disposeSceneObjects,
-  buildSubatomicGroup,
   buildAtomGroup,
   buildOrganelleGroup,
-  buildMolecularGroup,
 } from './spectroscope/spectroscopeBuilders';
+import { OriginCraftEngine } from '../core/OriginCraftEngine';
+import { buildOriginSpecimenMachine } from '../core/OriginSpecimenMachines';
 
 export default function Spectroscope3D({ itemId }) {
   const mountRef = useRef(null);
   const [atomViewMode, setAtomViewMode] = useState('shells'); // 'shells' | 'cloud'
   const [molViewMode, setMolViewMode] = useState('ball-stick'); // 'ball-stick' | 'vdw'
+  const [styleMode, setStyleMode] = useState(0); // 0 = Clockwork, 1 = Goodsell
+  const [hoveredTarget, setHoveredTarget] = useState(null);
+  const [hoverPos, setHoverPos] = useState({ x: 0, y: 0, cw: 640, ch: 300 });
   const [spectrumMode, setSpectrumMode] = useState('emission'); // 'emission' | 'absorption'
   const [hoveredLine, setHoveredLine] = useState(null);
+  const engineRef = useRef(null);
 
   const info = useMemo(
     () => MATTER_DEFINITIONS[itemId] || getMatterInfo(itemId) || { name: itemId || 'Specimen', color: '#38bdf8' },
@@ -67,6 +71,10 @@ export default function Spectroscope3D({ itemId }) {
   const irBands = useMemo(() => NIST_IR_SPECTRA[itemId] || null, [itemId]);
 
   useEffect(() => {
+    engineRef.current?.setParams({ styleMode });
+  }, [styleMode]);
+
+  useEffect(() => {
     if (!itemId || !mountRef.current) return;
     const container = mountRef.current;
     const width = container.clientWidth || 640;
@@ -81,7 +89,7 @@ export default function Spectroscope3D({ itemId }) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
-    camera.position.set(0, 2.2, 8.2);
+    camera.position.set(0, 1.4, 7.6);
 
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -92,7 +100,7 @@ export default function Spectroscope3D({ itemId }) {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 3.2;
+    controls.minDistance = 2.8;
     controls.maxDistance = 18;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.85));
@@ -103,51 +111,68 @@ export default function Spectroscope3D({ itemId }) {
     rimLight.position.set(-8, -6, -6);
     scene.add(rimLight);
 
-    let rootGroup;
-    if (tier === 'subatomic') {
-      rootGroup = buildSubatomicGroup(itemId, info);
+    const craftDef = buildOriginSpecimenMachine(tier, itemId, info, atomMap, molViewMode);
+    let engine = null;
+    let rootGroup = null;
+    if (craftDef) {
+      engine = new OriginCraftEngine();
+      engine.setParams({ styleMode, paused: false, timeScale: 1.0, tempK: 295 });
+      engine.loadMachine(craftDef);
+      scene.add(engine.sceneRoot);
+      engineRef.current = engine;
     } else if (tier === 'atomic' && atomDesc) {
       rootGroup = buildAtomGroup(atomDesc, atomViewMode);
-    } else if (tier === 'organelle') {
-      rootGroup = buildOrganelleGroup(itemId, info);
+      scene.add(rootGroup);
     } else {
-      rootGroup = buildMolecularGroup(itemId, atomMap, molViewMode);
+      rootGroup = buildOrganelleGroup(itemId, info);
+      scene.add(rootGroup);
     }
-    scene.add(rootGroup);
+    setHoveredTarget(null);
 
-    let rafId = 0;
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let dragging = false;
+    const onDown = () => { dragging = true; engine?.setHoveredDomain(null); setHoveredTarget(null); };
+    const onUp = () => { dragging = false; };
+    const onLeave = () => { dragging = false; engine?.setHoveredDomain(null); setHoveredTarget(null); };
+    const onMove = (e) => {
+      if (!engine || dragging) return;
+      const r = container.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hit = engine.pickHoverTarget(raycaster.ray);
+      engine.setHoveredDomain(hit?.id || null);
+      if (hit) { setHoverPos({ x: e.clientX - r.left, y: e.clientY - r.top, cw: r.width, ch: r.height }); setHoveredTarget((p) => (p?.id === hit.id ? p : hit)); }
+      else setHoveredTarget((p) => (p ? null : p));
+    };
+    const bind = (on) => {
+      const fn = on ? 'addEventListener' : 'removeEventListener';
+      container[fn]('pointerdown', onDown); window[fn]('pointerup', onUp);
+      container[fn]('pointerleave', onLeave); container[fn]('pointermove', onMove);
+    };
+    bind(true);
+    let rafId = 0, lastT = performance.now();
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const spinner = rootGroup.getObjectByName('spinGroup') || rootGroup;
-      spinner.rotation.y += 0.0065;
-      if (tier === 'subatomic') {
-        spinner.rotation.x += 0.0035;
-      }
-      controls.update();
-      renderer.render(scene, camera);
+      const now = performance.now(), dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
+      if (engine) engine.update(dt); else if (rootGroup) (rootGroup.getObjectByName('spinGroup') || rootGroup).rotation.y += 0.0065;
+      controls.update(); renderer.render(scene, camera);
     };
     animate();
-
     const handleResize = () => {
       if (!container) return;
-      const w = container.clientWidth || width;
-      const h = container.clientHeight || height;
-      camera.aspect = w / h;
+      camera.aspect = (container.clientWidth || width) / (container.clientHeight || height);
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(container.clientWidth || width, container.clientHeight || height);
     };
     window.addEventListener('resize', handleResize);
-
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', handleResize);
-      controls.dispose();
-      disposeSceneObjects(rootGroup);
-      scene.clear();
-      renderer.dispose();
-      if (renderer.domElement && renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      cancelAnimationFrame(rafId); window.removeEventListener('resize', handleResize); bind(false); controls.dispose();
+      if (engine) { scene.remove(engine.sceneRoot); engine.dispose(); engineRef.current = null; }
+      if (rootGroup) disposeSceneObjects(rootGroup);
+      scene.clear(); renderer.dispose();
+      if (renderer.domElement?.parentNode === container) container.removeChild(renderer.domElement);
     };
   }, [itemId, info, tier, atomDesc, atomViewMode, atomMap, molViewMode]);
 
@@ -194,6 +219,17 @@ export default function Spectroscope3D({ itemId }) {
 
         {/* Top-Right View Mode Controls */}
         <div className="absolute top-3 right-3 flex items-center gap-1.5">
+          {(tier === 'subatomic' || tier === 'molecular') && (
+            <button
+              type="button"
+              onClick={() => setStyleMode((m) => (m === 0 ? 1 : 0))}
+              className={`px-2 py-1 rounded-lg border text-[10px] font-mono font-bold cursor-pointer ${
+                styleMode === 0 ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+              }`}
+            >
+              {styleMode === 0 ? '🔬 Clockwork' : '🎨 Goodsell'}
+            </button>
+          )}
           {tier === 'atomic' && (
             <div className="flex bg-[#070d1a]/90 border border-cyan-500/30 rounded-lg p-0.5 text-[10px] font-mono">
               <button
@@ -241,8 +277,24 @@ export default function Spectroscope3D({ itemId }) {
           )}
         </div>
 
+        {hoveredTarget && (
+          <div
+            aria-label="Molecular Hover Card"
+            className="absolute z-30 pointer-events-none w-48 rounded-lg bg-[#040a16]/94 backdrop-blur-xl border border-cyan-400/55 px-2.5 py-1.5 shadow-xl font-mono"
+            style={{
+              left: `${Math.min(Math.max(8, hoverPos.x + 12), Math.max(8, hoverPos.cw - 200))}px`,
+              top: `${Math.min(Math.max(8, hoverPos.y - 12), Math.max(8, hoverPos.ch - 76))}px`,
+            }}
+          >
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: hoveredTarget.accent || '#38bdf8' }} />
+              <span className="text-[9.5px] font-black text-white truncate">{hoveredTarget.name}</span>
+            </div>
+            <p className="mt-0.5 text-[8px] leading-snug text-slate-300 font-sans line-clamp-2">{hoveredTarget.role}</p>
+          </div>
+        )}
         <div className="absolute bottom-2 right-3 text-[9px] font-mono text-slate-500 pointer-events-none">
-          Drag to orbit • Scroll to zoom
+          Hover to identify • Drag to orbit • Scroll to zoom
         </div>
       </div>
 

@@ -78,28 +78,28 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-26 22:00 CET`
-- **Active Branch & Git State:** `carbon` (checkpoint commit pushed to `origin/carbon` before branching `origincraft-v3` for Phases 3–4 + Stop 5 polish & bonus hero nanomachines; private/test local files untouched).
+- **Last Updated:** `2026-12-26 22:15 CET`
+- **Active Branch & Git State:** `origincraft-v3` (branched from `carbon` at `9ad3051`; Phases 3–4 + Biology Stop 5 Polish + Bonus Hero Nanomachines complete & verified; private/test local files untouched).
 - **Verified Health Baseline:**
   - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors
-  - **Vitest (`npm test -- --run`):** `66/66` suites (`333/333` tests) green
-  - **Vite Production Build:** `13.09s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`122.23 kB`**, lazy `KinematicBioViewport` **`88.99 kB`** (`28.52 kB` gz)
-  - **Live Headless Chromium CDP (`1280×720`):** `hasScrubber: false`, `speedPill: true`, `6,596 Atoms • 12 Draw Calls`, live pointer hover over `F₀F₁ ATP Synthase` center rendered **`Molecular Hover Card`: `Asymmetric γ/ε Cam Axle (Shaft)`**, `Step 1 of 5 → Step 2 of 5` banner verified, `0 px` overflow, **`0` console/GLSL errors**.
-  - **Active Next Branch Roadmap (`origincraft-v3`):**
-    1. **Phase 3 — Deck 03 Chemistry & Universal Codex:** `OriginChemistryEngine.ts`, `OriginSpecimenMachines.ts`, `MoleculeViewer3D.jsx` + `Spectroscope3D.jsx` upgrade with Clockwork/Goodsell + hover element cards, unified `OriginCraftIcon` on Chemistry & 306-item Codex.
-    2. **Phase 4 — Deck 02 Particle & Deck 06 Planetary:** Standard Model quark/nucleon ClockworkBio clusters + unified `OriginCraftIcon` across Particle subatomic/compounds and all 11 Planetary cladogram milestones.
-    3. **Biology Stop 5 Polish + Bonus Hero Nanomachines:** Clinical `anatomyHoverPicker.js` hover cards & luminous studio styling in `OrganIncubatorChamber` / `BoneOssificationStudio`, plus `kinesin_microtubule` & `crispr_cas9` hero machines in `KinematicBioViewport`.
-  - **Guarded Line Headroom (`architecture_and_performance.test.js`):** `AnatomyCanvas.jsx` **518/600**, `PlanetaryView.jsx` **272/310**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `Spectroscope3D.jsx` **453/520**, `ProteinSynthesisStudio.jsx` **553/800**, `AnatomyWorkbench.jsx` **525/550**, `Tutorials.jsx` **506/520**, `VesselVisuals.jsx` **57/100**.
+  - **CI Judges:** `check-glb-licenses.mjs` (`15/15` `.glb`, `0` CC-BY-NC), `check-stoichiometry.mjs` (`125/125`, `Δ = 0`), `verify:modules` (`4/4`)
+  - **Vitest (`npm test -- --run`):** **`67/67` suites (`340/340` tests)** green
+  - **Vite Production Build:** `8.94s`, Main Entry Chunk **`62.76 kB < 220 kB`**, `BiologyApp` **`95.14 kB`**, lazy `KinematicBioViewport` **`97.15 kB`**, `ChemistryApp` **`118.89 kB`**, `ParticleLab` **`123.81 kB`**
+  - **Live Headless Chromium CDP (`1280×720`):**
+    - Deck 04 Biology Stop 1: `F₀F₁ ATP Synthase` (**`6,596 Atoms • 12 Draw Calls`**), bonus **`Kinesin-1 on Microtubule`** (**`4,444 Atoms • 6 Draw Calls`**, hover `Coiled Stalk & Secretory Cargo`), bonus **`CRISPR-Cas9 Gene Editor`** (**`4,873 Atoms • 6 Draw Calls`**, hover `SpCas9 REC Recognition Lobe`).
+    - Deck 04 Biology Stop 5: full-width canvas with radial ClockworkBio backdrop (`hasBackdrop: true`, `0 px` overflow).
+    - Deck 03 Chemistry `MoleculeViewer3D` (`3D & Spectra Dock`): `Clockwork`/`Goodsell` toggle active, live hover **`Oxygen (O)`**.
+    - Deck 02 Particle & Deck 06 Planetary: `canvases: 1`, `0 px` overflow, **`0` console/GLSL errors**.
+  - **WebGL Smoke Gate (`scripts/webgl-smoke.mjs`):** **`PASSED`** (`17` sweeps, `2` viewports, `0 px` overflow, `0` uncaught/shader errors).
+  - **Guarded Line Headroom (`architecture_and_performance.test.js`):** `Spectroscope3D.jsx` **505/520**, `ProteinSynthesisStudio.jsx` **499/800**, `AnatomyCanvas.jsx` **518/600**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `AnatomyWorkbench.jsx` **525/550**, `Tutorials.jsx` **506/520**, `VesselVisuals.jsx` **57/100**.
 
-### What Was Done This Session (`2026-12-26`)
-- **Bio-Kinematics Molecular Animation Engine & Hero Machine #1 (`F₀F₁ ATP Synthase`):**
-  - Created `src/biology-lab/kinematics/BioKinematicsEngine.ts` — purpose-built Cryo-EM / Goodsell instanced sphere ray-casting engine featuring fast `O(N)` spatial-grid cavity AO (`computeFastSpatialAO`), GPU vertex-shader conformational pose morphing (`aOffsetA ↔ aOffsetB`), live Brownian thermal vibration scaled by Temperature (`K`), lipid bilayer wave undulation, zero-sort `Cutaway` clipping, and zero-allocation pooled `SubstrateStream` fluxes.
-  - Created `src/biology-lab/kinematics/machines/atpSynthaseMachine.ts` — **`3,890` atoms in `11` draw calls**: undulating phospholipid bilayer, spinning $F_0$ $c_{10}$-ring + Glu61 pockets, asymmetric violet $\gamma\varepsilon$-axle cam, 3 conformational catalytic $\beta$-subunits cycling Boyer `OPEN → LOOSE → TIGHT`, 3 structural $\alpha$-subunits, $a$-channel + $b_2\delta$ stator stalk, `18` streaming `H⁺` protons, and `ADP + Pi → ATP` catalytic bursts (real `ΔpH`-coupled RPM up to `~6,800+ RPM` with `120°` ratchet audio ticks).
-  - Created lazy-loaded `src/biology-lab/components/MolecularCinemaStudio.jsx` (`30.52 kB`) wired to a new **`🎬 Cinema`** tab in `BioModeSelector.jsx` / `BiologyApp.jsx` with 4 camera presets, `Cryo-EM` / `Goodsell` style toggle, `Cutaway`, opt-in `Ratchet Audio`, `0.1×–2.5×` speed + `0°–360°` phase scrubber, and live `ΔpH` / `T` drivers.
-  - Added `src/test/bio_kinematics_engine.test.jsx` (`3/3`).
+### What Was Done This Session (`2026-12-26`, Branch `origincraft-v3`)
+- **Phase 3 — Deck 03 Chemistry & Universal Codex Unification:** Added `src/core/OriginChemistryEngine.ts` (CPK packed-sphere ball-and-stick & vdW modes, non-interactive `covalent_bonds` so elements cleanly pick), `src/core/OriginSpecimenMachines.ts` (QCD valence quarks + gluon flux tubes), `src/core/OriginIconRecipes.ts` (`30` chem templates, `13` subatomic, all `11` `INITIAL_CLADOGRAM` IDs), and `src/components/ui/OriginCraftIcon.jsx`. Upgraded `MoleculeViewer3D.jsx`, `Spectroscope3D.jsx` (`505/520`), and `ChemicalIcon.jsx` with `Clockwork`/`Goodsell` toggles and hover cards.
+- **Phase 4 — Deck 02 Particle & Deck 06 Planetary Unification:** Wrapped `ParticleIcon.jsx` (automatically unifying all 306 Universal Codex cards via `Codex.jsx`) and all 11 cladogram cards in `PlanetarySubViews.jsx` with `<OriginCraftIcon>`.
+- **Biology Stop 5 Polish + Bonus Hero Nanomachines:** Added `src/biology-lab/kinematics/machines/bonusHeroMachines.ts` (`kinesin_microtubule` `4,444/6`, `crispr_cas9` `4,873/6`) with Stop 1 switcher in `KinematicBioViewport.jsx` (plus guarded `prevMolIdRef` mount-effect fix), and `src/biology-lab/utils/anatomyHoverPicker.js` + radial studio backdrops + floating `Anatomical Hover Card` in `OrganIncubatorChamber.jsx` and `BoneOssificationStudio.jsx`.
+- **Hover Picking Precision & Tests:** Added optional `interactive?: boolean` and exact per-atom hit spheres for small domains (`count <= 14`) in `src/core/OriginCraftEngine.ts` (fixing water `O`/`H` and Heme B `+Z Oxygen` / `-Z Iron` precision). Added `src/test/origincraft_unification_phases3_4.test.jsx` (`7/7`) and raised lazy Command Palette `waitFor` timeout to `6000ms` in `glass_lab_2_1_spatial_power_user.test.jsx`.
 
 ### Next Session Queue
-1. **Hero Machine #2 — DNA Replication Fork ("DNA Copy"):** Author `src/biology-lab/kinematics/machines/dnaReplicationMachine.ts` inside the `BioKinematicsEngine` (unzipping B-DNA helix, hexameric Helicase, Leading-strand Pol III, Lagging-strand trombone loop & snapping `dNTP` bases) and enable the switcher button in `MolecularCinemaStudio.jsx`.
-2. **Hero Machines #3 & #4 (Optional):** 80S Ribosome Translation & Kinesin walking on a Microtubule.
-3. **Phase 23 — AI Cinematic Videos, Intro Flow & Interactive Onboarding (Final Release):** Drop `16:9` AI clips into `public/videos/` and wire into dormant `data-briefing-slot` hooks (`StartPage.jsx`, `Tutorials.jsx`).
+1. **Merge & PR Review:** Review/merge `origincraft-v3` into `carbon` mainline once visually playtested.
+2. **Phase 23 — AI Cinematic Videos, Intro Flow & Interactive Onboarding (Final Release):** Drop `16:9` AI clips into `public/videos/` and wire into dormant `data-briefing-slot` hooks (`StartPage.jsx`, `Tutorials.jsx`).
 <!-- DYNAMIC_STATE_END -->
