@@ -42,8 +42,8 @@ Your mission is to engineer a scientifically grounded, multi-scale universe and 
 3. **⚗️ Chemistry Lab (`src/chemistry-lab/`):**
    - Thermodynamics, Arrhenius kinetics, multi-phase stratification, prebiotic reactions.
 4. **🧫 Biology Lab & 5-Stop Bio-Assembly (`src/biology-lab/`):**
-   - Modular `components/assembly/` primitives (`TopTargetsBar`, `LeftIngredientsDrawer`) powering 5 unified Empty-Until-Dragged stops (Proteins → Organelles → Living Cell → Tissue & ECM → Organs), with Sandbox vs Demiurge Survival (`useInventory`) stock gating.
-   - `molecularImpostorEngine.js` (Cryo-EM SSS & Goodsell Ink GLSL impostors, CPK 3D sub-ingredients), live Central Dogma codon stepper, `ProteinFolder`, and `BioGoalsView`.
+   - Modular `components/assembly/` primitives (`TopTargetsBar`, `LeftIngredientsDrawer`) powering 5 unified full-width (`col-span-12`) stops (Proteins → Organelles → Living Cell → Tissue & ECM → Organs), announced pipeline rail, Sandbox vs Demiurge Survival (`useInventory`) stock gating, and clinical Stop 5 hover cards (`anatomyHoverPicker.js`).
+   - `OriginCraftEngine.ts` + `KinematicBioViewport.jsx` (`21` Stop 1–4 ClockworkBio machines + `2` bonus hero nanomachines `Kinesin-1` / `CRISPR-Cas9`), unified `OriginIconRenderer.ts` / `OriginCraftIcon.jsx` icons across Chemistry, Particle, 306-Item Codex & 11 Planetary cladogram cards, live Central Dogma codon stepper, `ProteinFolder`, and `BioGoalsView`.
 5. **🦴 3D Anatomy Lab (`src/anatomy-lab/`):**
    - 206 individual human bones, clinical LUMC scans, 4 layers, closed-chain posture rigging, and Bio → Anatomy positional drag-and-snap (`ANATOMICAL_DROP_ZONES`, `attemptAnatomicalSnap`).
 6. **🌍 Planetary View & Turing Morphogenesis (`src/components/PlanetaryView.jsx`, `CambrianMorphogenesisLab.jsx`):**

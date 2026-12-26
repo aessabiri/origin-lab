@@ -24,14 +24,14 @@ flowchart LR
 
 ### ⚛️ 2. Particle Lab (`src/particle-lab/`)
 * HTML5 Canvas subatomic physics with Coulomb forces, strong nuclear binding, interactive `☢️ Decay` cascades, 3D Aufbau/Madelung Quantum Orbitals (`QuantumAtom3D`), and a **16-Channel Alpha-Ladder, s-Process & Kilonova r-Process Collider** (`pp_chain` → `gold_rprocess`).
-* Fuse Quarks $\to$ Nucleons $\to$ Complete 118-element Periodic Table and foundational organic monomers, syncing automatically across all laboratories via the **306-Item Universal Codex**.
+* Fuse Quarks $\to$ Nucleons $\to$ Complete 118-element Periodic Table and foundational organic monomers, syncing automatically across all laboratories via the **306-Item Universal Codex** with unified idle-rendered **`OriginCraftIcon`** 3D badges (`ParticleIcon.jsx`) and QCD valence quark/gluon flux clusters (`OriginSpecimenMachines.ts`).
 
 ### ⚗️ 3. Chemistry Lab (`src/chemistry-lab/`)
 * Tick-based Arrhenius kinetics ($\Delta H^\circ$, $\Delta G$, $E_a$, Clausius-Clapeyron vacuum boiling, Henderson-Hasselbalch pH titration) across **125 Lavoisier-balanced Cantera-Lite reactions (`Δ = 0`)** activating `32+` Periodic Table elements.
-* Raw Three.js 3D PBR borosilicate glassware, NIST SRD 69 FTIR (`4000–500 cm⁻¹`) spectrometer, PubChem 3D MMFF94s conformer dock, vessel-to-vessel pouring, and strict-mode prebiotic synthesis from Collider elements.
+* Raw Three.js 3D PBR borosilicate glassware, NIST SRD 69 FTIR (`4000–500 cm⁻¹`) spectrometer, **`OriginChemistryEngine.ts`** PubChem 3D MMFF94s CPK/vdW conformer dock (`Clockwork`/`Goodsell` toggles + exact per-atom element hover cards), vessel-to-vessel pouring, and strict-mode prebiotic synthesis from Collider elements.
 
 ### 🧫 4. Biology Lab & 5-Stop Bio-Assembly (`src/biology-lab/`)
-* **5-Stop Unified Organogenesis:** Proteins & B-DNA (`InstancedMesh`) → Cryo-EM Organelles (RCSB PDB) → Living Cell → Tissue & ECM → Human Organs, rendered with GLSL molecular impostors.
+* **OriginCraft ClockworkBio 3D Engine (`src/core/OriginCraftEngine.ts`):** Full-width `col-span-12` molecular viewports (`KinematicBioViewport.jsx`) powering **21** Stop 1–4 assemblies (led by `F₀F₁ ATP Synthase` `6,596/12` & `DNA Replication Fork` `5,572/8`) plus **2** bonus Stop 1 hero nanomachines (`Kinesin-1 on Microtubule` `4,444/6` & `CRISPR-Cas9 Gene Editor` `4,873/6`), GPU micro-relief + AO/SSS/Fresnel shading, floating subunit & clinical Stop 5 `Anatomical Hover Card`s (`anatomyHoverPicker.js`), speed-only toggle, and an announced `1. Protein → 5. Organs` pipeline.
 * **64-Codon Genetic Studio & AlphaFold DB 3D Folding:** $5' \to 3'$ transcription $\to$ translation $\to$ real-time WebGL secondary ribbons, Ramachandran $(\phi,\psi)$ fold purity, and $\Delta G$ telemetry.
 
 ### 🦴 5. 206-Bone Anatomy Lab (`src/anatomy-lab/`)
@@ -41,7 +41,7 @@ flowchart LR
 * Inoculate primordial oceans with your engineered LUCA seed, click the 3D planet globe to seed biomes or trigger bolide strikes, navigate Great Oxidation (`≥ 12% O₂`) & Snowball hysteresis, and awaken `DEMIURGE-SAPIENS-001` to permanently unlock Sovereign Science Sandbox mode.
 
 ### 📖 Unified Cross-Lab Codex, 6-Deck Universal Academy & Game Settings
-* **3-Tab Universal Codex (`LabNotebook.jsx`, `Spectroscope3D.jsx`, `lineageTree.js`):** 306 unique items with 3-tier physical spectroscopy (Standard Model quantum numbers & quark/gluon flux tubes, Bohr/Aufbau shells + NIST ASD `380–750 nm`, PubChem/CPK 3D + molar mass + NIST FTIR + procedural organelles) and bidirectional `Used To Forge →` lineage pathways.
+* **3-Tab Universal Codex (`LabNotebook.jsx`, `Spectroscope3D.jsx`, `lineageTree.js`):** 306 unique items unified via `<OriginCraftIcon>` with 3-tier physical spectroscopy (OriginCraft QCD quark/gluon flux tubes for subatomics, Bohr/Aufbau shells + NIST ASD `380–750 nm` for atoms, OriginCraft CPK/vdW 3D + molar mass + NIST FTIR for molecules & organelles) and bidirectional `Used To Forge →` lineage pathways.
 * **6-Deck Universal Academy (`Tutorials.jsx`), Always-Visible `GameSettingsModal` & Zero-VRAM `StartPage`:** Full interactive field manuals across all 6 Starship Decks with 1-click lab launch and reaction pinning.
 
 ---
@@ -63,7 +63,7 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 
 * **Core:** React 18 + Vite + Tailwind CSS + Zustand + Strict TypeScript (`tsc --noEmit` `0` errors) + OLED Zen HUD.
 * **3D & Shaders:** **Raw Three.js only** + custom GLSL/WGSL compute shaders + Web Workers (`GalaxyWorker.ts`, isolated SDK `workerSandbox.ts`) + Draco-compressed clinical GLBs.
-* **Automated Verification:** Vitest (`62` test suites, `315` tests, `100%` green) + `tsc --noEmit` + Binary GLB IP Cleanroom gate (`0` `CC-BY-NC` nodes) + Lavoisier Stoichiometry gate (`125/125` `Δ = 0`) + Standalone Module SDK Contract Verifier (`npm run verify:modules`, `4/4` modules) + `< 220 kB` entry-chunk budget & multi-viewport (`1280×720` + `1024×768`) Headless Chromium WebGL smoke gates in GitHub Actions CI (`.github/workflows/ci.yml`).
+* **Automated Verification:** Vitest (`67` test suites, `340` tests, `100%` green) + `tsc --noEmit` + Binary GLB IP Cleanroom gate (`0` `CC-BY-NC` nodes) + Lavoisier Stoichiometry gate (`125/125` `Δ = 0`) + Standalone Module SDK Contract Verifier (`npm run verify:modules`, `4/4` modules) + **`62.76 kB < 220 kB`** entry-chunk budget & multi-viewport (`1280×720` + `1024×768`) Headless Chromium WebGL smoke gates in GitHub Actions CI (`.github/workflows/ci.yml`).
 * **Open Science & IP Hygiene:** Verified commercial-clean attributions for NIH HuBMAP (`CC-BY 4.0`), EMBL-EBI AlphaFold DB (`CC-BY 4.0`), PubChem & RCSB PDB (`CC0 1.0`), NIST ASD & SRD 69, NASA OSIRIS-REx, LUMC AnatomyTOOL, BodyParts3D, and Z-Anatomy (`CC-BY-SA 4.0`) in [`CREDITS.md`](CREDITS.md) and the in-app Credits modal.
 
 ---
@@ -73,7 +73,7 @@ Origin Lab is designed as a **compile-time modular scientific platform** (Monore
 | Document | Focus |
 | :--- | :--- |
 | [start.md](start.md) | Live `carbon` mainline state, engineering invariants & session boot protocol |
-| [CHANGELOG.md](CHANGELOG.md) | Permanent 15-month reverse-chronological engineering chronicle (`Phases 1–22`) |
+| [CHANGELOG.md](CHANGELOG.md) | Permanent 15-month reverse-chronological engineering chronicle (`Phases 1–22` + `OriginCraft v2–v3`) |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Complete Phases 1–22 milestone tracker & Phase 23 final polish |
 | [docs/HANDOFF.md](docs/HANDOFF.md) | Architectural invariants & quick developer handoff |
 | [docs/COMMUNITY_HUB_ARCHITECTURE.md](docs/COMMUNITY_HUB_ARCHITECTURE.md) | Modular hub vision, `OriginModuleManifest`, `ModuleBridgeProps` SDK & Worker Sandbox |

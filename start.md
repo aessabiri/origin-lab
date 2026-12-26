@@ -78,8 +78,8 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-26 22:15 CET`
-- **Active Branch & Git State:** `origincraft-v3` (branched from `carbon` at `9ad3051`; Phases 3–4 + Biology Stop 5 Polish + Bonus Hero Nanomachines complete & verified; private/test local files untouched).
+- **Last Updated:** `2026-12-26 22:36 CET`
+- **Active Branch & Git State:** `origincraft-v3` at **`acc4562`** (synced with `origin/origincraft-v3`; branched from `carbon` checkpoint **`9ad3051`**; pure `.md` handoff polish pushed on top). Private/test local files (`src/assets-test`, `src/assets-tests/`, `chat.pdf`, `origin_lab_bielefeld_pitch_team_funding_strategy.md`) untouched.
 - **Verified Health Baseline:**
   - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors
   - **CI Judges:** `check-glb-licenses.mjs` (`15/15` `.glb`, `0` CC-BY-NC), `check-stoichiometry.mjs` (`125/125`, `Δ = 0`), `verify:modules` (`4/4`)
@@ -99,7 +99,12 @@ Before closing any coding session or handing off, the AI **must**:
 - **Biology Stop 5 Polish + Bonus Hero Nanomachines:** Added `src/biology-lab/kinematics/machines/bonusHeroMachines.ts` (`kinesin_microtubule` `4,444/6`, `crispr_cas9` `4,873/6`) with Stop 1 switcher in `KinematicBioViewport.jsx` (plus guarded `prevMolIdRef` mount-effect fix), and `src/biology-lab/utils/anatomyHoverPicker.js` + radial studio backdrops + floating `Anatomical Hover Card` in `OrganIncubatorChamber.jsx` and `BoneOssificationStudio.jsx`.
 - **Hover Picking Precision & Tests:** Added optional `interactive?: boolean` and exact per-atom hit spheres for small domains (`count <= 14`) in `src/core/OriginCraftEngine.ts` (fixing water `O`/`H` and Heme B `+Z Oxygen` / `-Z Iron` precision). Added `src/test/origincraft_unification_phases3_4.test.jsx` (`7/7`) and raised lazy Command Palette `waitFor` timeout to `6000ms` in `glass_lab_2_1_spatial_power_user.test.jsx`.
 
-### Next Session Queue
-1. **Merge & PR Review:** Review/merge `origincraft-v3` into `carbon` mainline once visually playtested.
-2. **Phase 23 — AI Cinematic Videos, Intro Flow & Interactive Onboarding (Final Release):** Drop `16:9` AI clips into `public/videos/` and wire into dormant `data-briefing-slot` hooks (`StartPage.jsx`, `Tutorials.jsx`).
+### Next Session Queue (Handoff Checklist)
+1. **Visual Playtest on `origincraft-v3` (`npm run dev`):**
+   - Deck 04 Biology Stop 1: switch between `ATP Synthase`, `DNA Replication Fork`, bonus **`Kinesin-1`**, and bonus **`CRISPR-Cas9`**; test subunit hover cards, `Clockwork`/`Goodsell`, `Cutaway`, and speed toggle.
+   - Deck 04 Biology Stop 5: verify full-width radial backdrop + floating `Anatomical Hover Card` on organs/bones.
+   - Deck 03 Chemistry (`3D & Spectra Dock`) & Universal Codex (`[C]`): verify `MoleculeViewer3D` (`Clockwork`/`Goodsell`, `Ball & Stick`/`CPK Space`, exact `O`/`H`/`Fe` hover cards) and `Spectroscope3D` on `proton` & `water`.
+   - Deck 02 Particle & Deck 06 Planetary: verify idle-upgraded `OriginCraftIcon` badges & 11 cladogram cards.
+2. **Merge `origincraft-v3` → `carbon`:** Open PR (`origincraft-v3` → `carbon`) or fast-forward merge once playtested.
+3. **Phase 23 — AI Cinematic Videos, Intro Flow & Interactive Onboarding (Final Release):** Drop `16:9` AI clips into `public/videos/` and wire into dormant `data-briefing-slot` hooks (`StartPage.jsx`, `Tutorials.jsx`).
 <!-- DYNAMIC_STATE_END -->

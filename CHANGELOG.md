@@ -8,10 +8,11 @@
 
 ---
 
-## Executive 15-Month R&D Timeline (`2025-09-11` → `2026-12-16`)
+## Executive 15-Month R&D Timeline (`2025-09-11` → `2026-12-26`)
 
 | Era | Dates | Branch Lineage | Commit Span | Headline Architectural & Scientific Breakthroughs |
 | :--- | :--- | :--- | :--- | :--- |
+| **Era 6 — OriginCraft ClockworkBio 3D Engine & Cross-Lab Visual Unification** | `2026-12-26` | `carbon` → `origincraft-v3` | `9256f12`..`acc4562` | Game-wide `OriginCraftEngine.ts` packed-sphere SSS/AO shader engine, `21` Biology Stop 1–4 machines + `2` bonus hero nanomachines (`Kinesin-1` `4,444/6`, `CRISPR-Cas9` `4,873/6`), full-width viewports, exact per-atom/subunit hover cards, speed-only toggle & announced 5-step pipeline, `OriginChemistryEngine.ts`, `OriginSpecimenMachines.ts` (QCD valence quarks/gluon flux), `OriginCraftIcon` unification across Chemistry/Particle/306-Item Codex/11 Cladogram milestones & Stop 5 `anatomyHoverPicker.js` |
 | **Era 5 — Starship Ark, Open-Science 3D & Causal Closure** | `2026-11-12` – `2026-12-16` | `argon` → `carbon` (mainline) | `6264e55`..`HEAD` | 5-Stop Organogenesis, Panoramic 3D Starship Cockpit, `-61%` bundle cut & R3F pruning, AlphaFold/PubChem/NIST/NASA/HuBMAP clinical 3D organs, Arrhenius/FTIR/3D PBR Chemistry, 4-Bit CMOS ALU & Guidance CPU, WebGPU WGSL compute, Binary IP Cleanroom, 125-rxn Cantera-Lite Reaction Engine (`32+` elements, `Δ = 0`), Physical 3D Biosphere Shaders, Strict TypeScript, On-Demand Asset Streaming, 6-Lab Spatial UI/UX Overhaul, Unified 306-Item Cross-Lab Codex, 3-Tier Physical `Spectroscope3D`, Bidirectional `LineageMap`, Always-Visible `GameSettingsModal`, Atmospheric `StartPage`, 6-Deck Universal Academy, Progressive 12-Sector Galaxy Astrogation Chart & 4 Candidate Exoplanets, Zero-Allocation Kinematic `FlightController`, Unified Starship OLED Zen Design System, 32-Quest Starship Log & 3D Cockpit Astrogation MFD, Diegetic Procedural Audio Sonification, Gray-Scott Turing Morphogenesis PDE & Standalone Module SDK Verifier CLI |
 | **Era 4 — 6-Epoch Cosmos & 206-Bone Anatomy** | `2026-08-13` – `2026-11-12` | `genesis-evolution` | `bbaaac6`..`150fe3e` | Raw WebGL 6-Epoch Universe V2 (`GalaxyWorker.ts`), LUMC 206-bone clinical CT Anatomy Lab, Planetary Evolution cladogram, Genetic Code Studio & Cosmic Demiurge architecture |
 | **Era 3 — Cosmic Timeline & 3D Spectroscope** | `2026-02-02` – `2026-04-08` | `biggerPicture` | `28dcc87`..`faf9481` | Hierarchical matter registry, bidirectional Resource Bridge, 3D Molecular Spectroscope & lineage explorer |
@@ -22,7 +23,7 @@
 
 ## Detailed Reverse-Chronological Milestone Ledger
 
-### OriginCraft v3 — Phases 3 & 4 Cross-Lab Unification, Biology Stop 5 Hover Polish & Bonus Hero Nanomachines (`2026-12-26`, branch `origincraft-v3`)
+### OriginCraft v3 — Phases 3 & 4 Cross-Lab Unification, Biology Stop 5 Hover Polish & Bonus Hero Nanomachines (`2026-12-26`, branch `origincraft-v3`, `acc4562`)
 *Verified Baseline: `tsc --noEmit` `0` errors, `scripts/check-glb-licenses.mjs` (`0` CC-BY-NC across `15` `.glb`), `scripts/check-stoichiometry.mjs` (`125/125` `Δ = 0`), `npm run verify:modules` (`4/4` SDK modules), Vitest **`67/67` suites (`340/340` tests green)**, Vite build **`8.94s`**, main entry chunk **`62.76 kB < 220 kB`**, `BiologyApp` **`95.14 kB`**, lazy `KinematicBioViewport` **`97.15 kB`**, `ChemistryApp` **`118.89 kB`**, `ParticleLab` **`123.81 kB`**, `Spectroscope3D.jsx` **`505/520`** lines, live Headless Chromium CDP (`F₀F₁ ATP Synthase` `6,596/12`, `Kinesin-1` `4,444/6`, `CRISPR-Cas9` `4,873/6`, Chemistry `MoleculeViewer3D` live `Oxygen (O)` hover card, Stop 5 radial backdrop, `0 px` overflow, `0` console/GLSL errors), `scripts/webgl-smoke.mjs` **`PASSED`** (`17` sweeps, `2` viewports).*
 - **Phase 3 — Deck 03 Chemistry & Universal Codex (`src/core/OriginChemistryEngine.ts`, `src/core/OriginSpecimenMachines.ts`, `src/core/OriginIconRecipes.ts`, `src/components/ui/OriginCraftIcon.jsx`, `MoleculeViewer3D.jsx`, `Spectroscope3D.jsx`, `ChemicalIcon.jsx`):** Upgraded Chemistry 3D molecular holograms and `Spectroscope3D` `subatomic`/`molecular` tiers to ClockworkBio packed-sphere shading with `Clockwork`/`Goodsell` toggles and element/quark hover cards while keeping atomic Bohr/Cloud shells & NIST FTIR panels intact.
 - **Phase 4 — Deck 02 Particle & Deck 06 Planetary (`ParticleIcon.jsx`, `PlanetarySubViews.jsx`):** Unified handcrafted subatomic SVGs, `MoleculeStructure`, all **306** Universal Codex cards (via `ParticleIcon`), and all **11** `INITIAL_CLADOGRAM` milestone badges using non-blocking idle-rendered `<OriginCraftIcon>` upgrades.
@@ -32,7 +33,7 @@
 
 ---
 
-### `carbon` Checkpoint & Roadmap to `origincraft-v3` (`2026-12-26`, `carbon`)
+### `carbon` Checkpoint & Roadmap to `origincraft-v3` (`2026-12-26`, `carbon`, `9ad3051`)
 *Checkpoint recording completed OriginCraft ClockworkBio Biology v2 (`38489ac`: Stops 1–4 21 machines, full-width viewports, GPU micro-relief + chromatic SSS, mouse-hover subunit cards, speed-only toggle & announced 5-step pipeline) before branching `origincraft-v3` for Phase 3 (Chemistry & Codex), Phase 4 (Particle & Planetary), and Biology Stop 5 Hover Polish + Bonus Hero Machines (`Kinesin-1`, `CRISPR-Cas9`).*
 
 ---

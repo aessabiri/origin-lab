@@ -1,12 +1,13 @@
 # Origin Lab — Developer & Session Handoff Guide
 
-**Last Updated:** December 26, 2026 · **Branch:** `origincraft-v3` (branched from `carbon` at `9ad3051`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Glass-Lab 2.0/2.1 + Waves A–C + OriginCraft Bio v2 + OriginCraft v3 Phases 3–4 (Chemistry, Codex, Particle, Planetary, Stop 5 Hover Polish & Bonus Hero Nanomachines `Kinesin-1` / `CRISPR-Cas9`) Complete & Verified
+**Last Updated:** December 26, 2026 (`22:36 CET`) · **Branch:** `origincraft-v3` (`acc4562`, pushed to `origin/origincraft-v3`; `carbon` checkpoint at `9ad3051`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Glass-Lab 2.0/2.1 + Waves A–C + OriginCraft Bio v2 + OriginCraft v3 Phases 3–4 (Chemistry, Codex, Particle, Planetary, Stop 5 Hover Polish & Bonus Hero Nanomachines `Kinesin-1` / `CRISPR-Cas9`) Complete, Verified & Handed Off
 
 ---
 
 ## 1. Current Git, Branch & Privacy State
 
-* **Active Mainline Branch:** `carbon` synced with `origin/carbon`.
+* **Active Development Branch:** `origincraft-v3` (`acc4562`, synced with `origin/origincraft-v3`); mainline `carbon` checkpointed at `9ad3051` (`origin/carbon`).
+* **Active Mainline Reference:** Merge `origincraft-v3` into `carbon` after visual playtest.
 * **Live Rolling State:** Always read [`start.md`](../start.md) §5 first at the start of any session and [`CHANGELOG.md`](../CHANGELOG.md) for permanent reverse-chronological history.
 * **Privacy Guardrail (CRITICAL):** `chat.pdf` and `origin_lab_bielefeld_pitch_team_funding_strategy.md` are local-only, git-ignored (`!!` in `git status --ignored -s`). **Never** read them into tracked files, force-add (`git add -f`), or commit them.
 
@@ -63,6 +64,12 @@ npm run build && node scripts/check-bundle-budget.mjs && node scripts/webgl-smok
 
 ---
 
-## 5. Final Upcoming Milestone (Phase 23)
+## 5. Next Session Playtest, Merge & Final Milestone (Phase 23)
 
-* **AI Cinematic Videos, Intro Flow & Interactive Onboarding:** Drop-in lazy `<video>` briefing slots in `public/videos/` (resolved via `resolvePublicAssetUrl('/videos/...')` with `0 kB` JS bundle impact) + final Tutorial / First-Visit Micro-Coach polish once AI videos are generated.
+* **Handoff Playtest Checklist (`origincraft-v3`):**
+  1. Biology Stop 1: switch `ATP Synthase` / `DNA Replication` / bonus `Kinesin-1` / `CRISPR-Cas9`, test subunit hover cards, `Clockwork`/`Goodsell`, `Cutaway`, speed toggle.
+  2. Biology Stop 5: verify full-width radial backdrop & floating `Anatomical Hover Card` across organs/bones.
+  3. Chemistry (`3D & Spectra Dock`) & Codex (`[C]`): verify `MoleculeViewer3D` (`O`/`H`/`Fe` hover cards, `Ball & Stick`/`CPK Space`) and `Spectroscope3D` (`proton` & `water`).
+  4. Particle (`02`) & Planetary (`06`): verify unified `OriginCraftIcon` badges across subatomics and all `11` cladogram cards.
+* **Merge Gate:** Fast-forward or PR merge `origincraft-v3` → `carbon` once visually verified.
+* **Phase 23 — AI Cinematic Videos, Intro Flow & Interactive Onboarding:** Drop-in lazy `<video>` briefing slots in `public/videos/` (resolved via `resolvePublicAssetUrl('/videos/...')` with `0 kB` JS bundle impact) + final Tutorial / First-Visit Micro-Coach polish once AI videos are generated.
