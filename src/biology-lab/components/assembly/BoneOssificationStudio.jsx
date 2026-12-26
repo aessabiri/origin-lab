@@ -20,7 +20,6 @@ import {
   applyMorphogeneticStageToOrgan,
   disposeHierarchy,
 } from '../../utils/chamberVisualEffects';
-import ChamberTelemetryScreen from './ChamberTelemetryScreen';
 import { useBioStore } from '../../store';
 import { useAnatomyStore } from '../../../anatomy-lab/store';
 import { useInventory } from '../../../store/inventory';
@@ -374,87 +373,9 @@ const BoneOssificationStudio = ({
         </span>
       </div>
 
-      {/* 3D Bioreactor Viewport + Live Telemetry Monitor */}
+      {/* Full-Width 3D Bioreactor Viewport */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        <div ref={mountRef} className="lg:col-span-8 h-full min-h-[260px] cursor-grab active:cursor-grabbing relative" />
-        <div className="lg:col-span-4 h-full min-h-0 overflow-hidden">
-          <ChamberTelemetryScreen
-            title={massBoneCount >= 206 ? '206-BONE SKELETON' : 'FEMUR OSSIFICATION'}
-            organType="bone"
-            accentColor="#38bdf8"
-            isRunning={!isCertified}
-            isComplete={isCertified}
-            progress={
-              isCertified
-                ? 100
-                : Math.round(
-                    sim.condensation * 0.15 +
-                      sim.cartilageTemplate * 0.18 +
-                      sim.vascularization * 0.17 +
-                      sim.osteoidCollagen * 0.2 +
-                      sim.mineralization * 0.2 +
-                      sim.marrowCavity * 0.1
-                  )
-            }
-            elapsedSec={elapsedSec}
-            o2Level={sim.o2Perfusion}
-            morphogenLevel={sim.morphogenBmpWnt}
-            tempC={tempC}
-            phLevel={phLevel}
-            purityGrade={purityGrade}
-            activeTags={['SOX9', 'VEGF', 'RUNX2', 'Ca·P', 'Col-I']}
-            steps={[
-              {
-                id: 'condense',
-                label: '01 Condensation',
-                progress: sim.condensation,
-                active: sim.condensation < 100,
-                done: sim.condensation >= 95,
-                color: '#38bdf8',
-              },
-              {
-                id: 'cartilage',
-                label: '02 SOX9 Cartilage',
-                progress: sim.cartilageTemplate,
-                active: sim.sox9Active && sim.cartilageTemplate < 95,
-                done: sim.cartilageTemplate >= 95,
-                color: '#60a5fa',
-              },
-              {
-                id: 'vascular',
-                label: '03 VEGF Vessels',
-                progress: sim.vascularization,
-                active: sim.vegfTriggered && sim.vascularization < 95,
-                done: sim.vascularization >= 95,
-                color: '#f43f5e',
-              },
-              {
-                id: 'osteoid',
-                label: '04 RUNX2 Osteoid',
-                progress: sim.osteoidCollagen,
-                active: sim.runx2Active && sim.osteoidCollagen < 95,
-                done: sim.osteoidCollagen >= 95,
-                color: '#f59e0b',
-              },
-              {
-                id: 'mineral',
-                label: '05 Ca₁₀(PO₄)₆',
-                progress: sim.mineralization,
-                active: sim.osteoidCollagen >= 35 && sim.mineralization < 95,
-                done: sim.mineralization >= 95,
-                color: '#e2e8f0',
-              },
-              {
-                id: 'marrow',
-                label: '06 Marrow Cavity',
-                progress: sim.marrowCavity,
-                active: sim.osteoclastsActive && sim.marrowCavity < 95,
-                done: sim.marrowCavity >= 60,
-                color: '#c084fc',
-              },
-            ]}
-          />
-        </div>
+        <div ref={mountRef} className="lg:col-span-12 w-full h-full min-h-[260px] cursor-grab active:cursor-grabbing relative" />
       </div>
 
       {/* Mechanical Stress Test Result Toast */}

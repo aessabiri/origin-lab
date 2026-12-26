@@ -22,6 +22,13 @@
 
 ## Detailed Reverse-Chronological Milestone Ledger
 
+### Full-Width Biology 3D Viewports — Remove Right-Hand Multi-Panel Monitor (`2026-12-26`, `carbon` permanent mainline)
+*Verified Baseline: `tsc --noEmit` `0` errors, `66/66` Vitest suites (`333/333` tests passing), Vite build `9.08s`, main entry chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`116.23 kB` (`-17.6 kB`)**, live Headless Chromium CDP canvas expanded **`617 → 932 px` wide (`+51%`)** with `overlapsScrubber: false`, `0 px` overflow, `0` console/GLSL errors.*
+- Removed permanent right-hand `ChamberTelemetryScreen` (`784` lines deleted) and `lg:col-span-4` column across all 5 Biology Stops (`ProteinSynthesisStudio.jsx`, `StageBioreactorStudio.jsx`, `OrganIncubatorChamber.jsx`, `BoneOssificationStudio.jsx`), expanding every 3D viewport (`KinematicBioViewport` & Organ/Bone chambers) to full `col-span-12` width.
+- Converted Stop 1's collapsible `CodonMutatorPanel` into a compact zero-footprint floating popover (`bottom-14 right-3`, collapsed by default).
+
+---
+
 ### Phase 2 — OriginCraft ClockworkBio Engine for Biology Stops 2–4 & All 21 Unified 3D Icons (`2026-12-26`, `carbon` permanent mainline)
 *Verified Baseline: `tsc --noEmit` `0` errors, `scripts/check-glb-licenses.mjs` (`0` CC-BY-NC across `15` `.glb`), `scripts/check-stoichiometry.mjs` (`125/125` `Δ = 0`), `npm run verify:modules` (`4/4` SDK modules), `66/66` Vitest suites (`333/333` tests passing), Vite build `10.04s`, main entry chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`133.85 kB`**, lazy `StageBioreactorStudio` **`8.03 kB`**, lazy `KinematicBioViewport` **`78.58 kB` (`25.06 kB` gz)**, live Headless Chromium CDP check across Stops 1–4 (`0 px` overflow, `0` console/GLSL errors).*
 - **14 New ClockworkBio Machines (`src/biology-lab/kinematics/machines/`):** Added `organelleMachines.ts` (`mitochondrion`, `nucleus`, `ribosome`, `plasma_membrane`), `cellMachines.ts` (`cardiomyocyte`, `motor_neuron`, `osteoblast`, `hepatocyte`, `endothelial_cell`), and `tissueMachines.ts` (`osteoid`, `myofibril`, `visceral`, `endothelial`, `neural`). Registered all **21** Biology machines in `machines/index.ts` (`ALL_ORIGIN_BIO_MACHINES`).

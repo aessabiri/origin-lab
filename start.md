@@ -78,14 +78,13 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-26 18:03 CET`
-- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Phase 2 OriginCraft ClockworkBio Engine (Biology Stops 1–4 — All 21 Machines + Unified 21-Target 3D Icon Pipeline)** verified, committed, and pushed to `origin/carbon` (clean working tree; private/test ignored/untracked files `src/assets-test`, `src/assets-tests/`, `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
+- **Last Updated:** `2026-12-26 18:13 CET`
+- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Full-Width Biology 3D Viewports (`ChamberTelemetryScreen` removed across all 5 Stops)** verified, committed, and pushed to `origin/carbon` (private/test local files untouched).
 - **Verified Health Baseline:**
-  - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files (including `OriginCraftEngine.ts`, `OriginIconRenderer.ts`, `atpSynthaseMachine.ts`, `dnaReplicationMachine.ts`, `macromoleculeMachines.ts`, `organelleMachines.ts`, `cellMachines.ts`, `tissueMachines.ts`)
-  - **Outside-Judge CI Gates:** `scripts/check-glb-licenses.mjs` (`0` `CC-BY-NC` nodes across `15` `.glb` files), `scripts/check-stoichiometry.mjs` (`125/125` Cantera-Lite reactions `Δ = 0`), `scripts/verify-module-sdk.mjs` (`4/4` Deck 7 modules verified)
+  - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors
   - **Vitest (`npm test -- --run`):** `66/66` suites, `333/333` tests passing (`0` failures)
-  - **Vite Production Build:** `10.04s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`133.85 kB`**, lazy `StageBioreactorStudio` **`8.03 kB` (`3.57 kB` gz)**, lazy `KinematicBioViewport` (all 21 ClockworkBio machines + engine) **`78.58 kB` (`25.06 kB` gz)**
-  - **Live Headless Chromium CDP Check (`1280×720`, Stops 1–4):** `F₀F₁ ATP Synthase` (**`6,442 Atoms • 12 Draw Calls`**) → `Mitochondrion` (**`2,785 / 4`**) → `Cell Nucleus` (**`3,138 / 4`**) → `Cardiomyocyte` (**`2,360 / 4`**, `Cutaway` + `Goodsell` verified) → `Myocardium & Vascular Wall` (**`2,280 / 4`**), `0 px` overflow, **`0` console/GLSL errors**.
+  - **Vite Production Build:** `9.08s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`116.23 kB`** (`-17.6 kB`), lazy `StageBioreactorStudio` **`6.61 kB`**, lazy `KinematicBioViewport` **`78.57 kB`** (`25.05 kB` gz)
+  - **Live Headless Chromium CDP (`1280×720`):** Stop 1 `F₀F₁ ATP Synthase` expanded **`617 → 932 px` wide (`+51%`)**, `6,442 Atoms • 12 Draw Calls`, floating `Codon Mutator` `overlapsScrubber: false`, `0 px` overflow, **`0` console/GLSL errors**.
   - **Guarded Line Headroom (`architecture_and_performance.test.js`):** `AnatomyCanvas.jsx` **518/600**, `PlanetaryView.jsx` **272/310**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `Spectroscope3D.jsx` **453/520**, `ProteinSynthesisStudio.jsx` **553/800**, `AnatomyWorkbench.jsx` **525/550**, `Tutorials.jsx` **506/520**, `VesselVisuals.jsx` **57/100**.
 
 ### What Was Done This Session (`2026-12-26`)

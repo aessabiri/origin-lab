@@ -277,7 +277,7 @@ const KinematicBioViewport = ({
   return (
     <div
       aria-label="OriginCraft Molecular Viewport"
-      className="col-span-12 lg:col-span-8 rounded-2xl border border-cyan-500/20 relative overflow-hidden min-h-[340px]"
+      className="col-span-12 rounded-2xl border border-cyan-500/20 relative overflow-hidden min-h-[340px]"
       style={{ background: activeMachine.backdropGradient || DEFAULT_BACKDROP }}
     >
       <div

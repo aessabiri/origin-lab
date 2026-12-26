@@ -22,8 +22,7 @@ import {
   CLINICAL_MUTATION_PRESETS,
   evaluateCodonMutationImpact,
 } from '../../utils/codonFoldingPhysics';
-import ChamberTelemetryScreen from './ChamberTelemetryScreen';
-import { RamachandranPlot, CodonMutatorPanel } from './ProteinSubPanels';
+import { CodonMutatorPanel } from './ProteinSubPanels';
 import ReactorControlPanel, {
   RotaryDial,
   BreakerButton,
@@ -338,11 +337,11 @@ const ProteinSynthesisStudio = ({
 
   return (
     <div className="col-span-12 flex-1 flex flex-col gap-2.5 min-h-0">
-      <div className="flex-1 grid grid-cols-12 gap-3 min-h-[340px]">
-        {/* Embedded ClockworkBio / OriginCraftEngine Molecular Viewport */}
+      <div className="flex-1 grid grid-cols-12 gap-3 min-h-[340px] relative">
+        {/* Full-Width ClockworkBio / OriginCraftEngine Molecular Viewport */}
         <Suspense
           fallback={
-            <div className="col-span-12 lg:col-span-8 bg-[#040a16] rounded-2xl border border-cyan-500/20 flex items-center justify-center min-h-[340px] text-cyan-300 font-mono text-xs">
+            <div className="col-span-12 bg-[#040a16] rounded-2xl border border-cyan-500/20 flex items-center justify-center min-h-[340px] text-cyan-300 font-mono text-xs">
               Initializing OriginCraft Molecular Engine...
             </div>
           }
@@ -361,61 +360,8 @@ const ProteinSynthesisStudio = ({
           />
         </Suspense>
 
-        {/* Right Telemetry, Ramachandran & Confocal Panel */}
-        <div className="col-span-12 lg:col-span-4 min-h-[340px] flex flex-col gap-2">
-          <div className="flex-1 min-h-0">
-            <ChamberTelemetryScreen
-              title={afData ? `${molecule.name} (${afData.uniprotId})` : molecule.name}
-              organType={molecule.id === 'ion_channel' ? 'brain' : molecule.id === 'collagen_i' ? 'bone' : 'heart'}
-              accentColor={molecule.color}
-              isRunning={isSynthesizing}
-              isComplete={effectivelyBuilt}
-              progress={foldPct}
-              elapsedSec={0}
-              o2Level={ribosomeDial}
-              morphogenLevel={chaperoneDial}
-              tempC={tempC}
-              phLevel={phLevel}
-              purityGrade={purityGrade}
-              activeTags={components.map((c) => c.symbol)}
-              steps={[
-                {
-                  id: 'precursors',
-                  label: '01 Precursors',
-                  progress: effectivelyBuilt ? 100 : (loadedIds.length / Math.max(1, components.length)) * 100,
-                  active: !effectivelyBuilt && !allLoaded,
-                  done: effectivelyBuilt || allLoaded,
-                  color: '#38bdf8',
-                },
-                {
-                  id: 'transcribe',
-                  label: '02 Transcription',
-                  progress: effectivelyBuilt ? 100 : Math.min(100, (foldPct / 40) * 100),
-                  active: isSynthesizing && foldPct < 40,
-                  done: effectivelyBuilt || foldPct >= 40,
-                  color: '#a855f7',
-                },
-                {
-                  id: 'translate',
-                  label: '03 80S Translation',
-                  progress: effectivelyBuilt ? 100 : Math.max(0, Math.min(100, ((foldPct - 40) / 40) * 100)),
-                  active: isSynthesizing && foldPct >= 40 && foldPct < 80,
-                  done: effectivelyBuilt || foldPct >= 80,
-                  color: '#f59e0b',
-                },
-                {
-                  id: 'fold',
-                  label: afData ? '04 AlphaFold 3D' : '04 Native Fold',
-                  progress: effectivelyBuilt ? 100 : Math.max(0, Math.min(100, ((foldPct - 80) / 20) * 100)),
-                  active: isSynthesizing && foldPct >= 80 && foldPct < 100,
-                  done: effectivelyBuilt,
-                  color: '#10b981',
-                },
-              ]}
-            />
-          </div>
-          <RamachandranPlot molId={molecule.id} purityPct={purityPct} foldPct={foldPct} />
-
+        {/* Compact Zero-Footprint Floating Codon Mutator Popover (collapsed by default) */}
+        <div className="absolute bottom-14 right-3 z-30 w-64 max-w-[90%]">
           <CodonMutatorPanel
             codonTemplate={codonTemplate}
             activeCodons={activeCodons}

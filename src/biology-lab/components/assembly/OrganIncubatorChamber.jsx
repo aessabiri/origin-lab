@@ -17,7 +17,6 @@ import {
   applyMorphogeneticStageToOrgan,
   disposeHierarchy,
 } from '../../utils/chamberVisualEffects';
-import ChamberTelemetryScreen from './ChamberTelemetryScreen';
 import ReactorControlPanel, {
   RotaryDial,
   BreakerButton,
@@ -521,58 +520,7 @@ const OrganIncubatorChamber = ({
         </div>
       )}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        <div ref={mountRef} className="lg:col-span-8 h-full min-h-[260px] cursor-grab active:cursor-grabbing relative" />
-        <div className="lg:col-span-4 h-full min-h-0 overflow-hidden">
-          <ChamberTelemetryScreen
-            title={`${recipe.outcomeLabel}`}
-            organType={recipe.singleOrganKey || recipe.id}
-            accentColor={recipe.cellColor}
-            isRunning={isRunning}
-            isComplete={isGrown}
-            progress={isGrown ? 100 : growth}
-            elapsedSec={elapsedSec}
-            o2Level={o2Dial}
-            morphogenLevel={morphogenDial}
-            tempC={tempC}
-            phLevel={phLevel}
-            purityGrade={purityGrade}
-            activeTags={recipe.components.map((c) => c.symbol)}
-            steps={[
-              {
-                id: 'substrates',
-                label: '01 Substrates',
-                progress: isGrown ? 100 : (loadedIds.length / recipe.components.length) * 100,
-                active: !isGrown && !allComponentsLoaded,
-                done: isGrown || allComponentsLoaded,
-                color: '#38bdf8',
-              },
-              {
-                id: 'condense',
-                label: '02 Angiogenesis',
-                progress: isGrown ? 100 : Math.min(100, (growth / 45) * 100),
-                active: isRunning && growth < 45,
-                done: isGrown || growth >= 45,
-                color: '#f43f5e',
-              },
-              {
-                id: 'scaffold',
-                label: '03 Bio-Scaffold',
-                progress: isGrown ? 100 : Math.max(0, Math.min(100, ((growth - 45) / 35) * 100)),
-                active: isRunning && growth >= 45 && growth < 80,
-                done: isGrown || growth >= 80,
-                color: '#22d3ee',
-              },
-              {
-                id: 'mature',
-                label: '04 Maturation',
-                progress: isGrown ? 100 : Math.max(0, Math.min(100, ((growth - 80) / 20) * 100)),
-                active: isRunning && growth >= 80 && growth < 100,
-                done: isGrown,
-                color: '#10b981',
-              },
-            ]}
-          />
-        </div>
+        <div ref={mountRef} className="lg:col-span-12 w-full h-full min-h-[260px] cursor-grab active:cursor-grabbing relative" />
       </div>
 
       <ReactorControlPanel
