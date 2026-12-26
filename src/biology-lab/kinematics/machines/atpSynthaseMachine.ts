@@ -68,9 +68,11 @@ function buildMembraneBilayerAtoms(): KinematicAtom[] {
       const pz = Math.sin(baseAngle) * (radius + jitterR);
       const isCutaway = pz > 0.15 && px > -0.35 && px < 3.6 && Math.abs(Math.atan2(pz, px) - 0.65) < 0.72;
 
+      // Highlighted cardiolipin / polar phosphate headgroups (distinct gold-mint rim inside mitochondrial membrane)
+      const isCardiolipin = (i + rIdx * 3) % 13 === 0;
       const pick = (i + rIdx) % 4;
-      const topColor = pick === 0 ? '#6ee7b7' : pick === 1 ? '#34d399' : pick === 2 ? '#10b981' : '#2dd4bf';
-      const botColor = pick === 0 ? '#34d399' : pick === 1 ? '#10b981' : pick === 2 ? '#059669' : '#14b8a6';
+      const topColor = isCardiolipin ? '#fde047' : pick === 0 ? '#6ee7b7' : pick === 1 ? '#34d399' : pick === 2 ? '#10b981' : '#2dd4bf';
+      const botColor = isCardiolipin ? '#fbbf24' : pick === 0 ? '#34d399' : pick === 1 ? '#10b981' : pick === 2 ? '#059669' : '#14b8a6';
 
       atoms.push({
         x: px,
@@ -143,7 +145,7 @@ function buildCRingAtoms(): KinematicAtom[] {
       emissive: 0.55,
       phase: s / subunits,
     });
-    // Bottom cytoplasmic loop cap
+    // Bottom cytoplasmic loop cap + inter-subunit salt-bridge collar
     atoms.push({
       x: Math.cos(theta) * 0.93,
       y: -2.66,
@@ -151,6 +153,14 @@ function buildCRingAtoms(): KinematicAtom[] {
       r: 0.125,
       color: '#38bdf8',
       phase: (s + 0.5) / subunits,
+    });
+    atoms.push({
+      x: Math.cos(theta + 0.16) * 0.92,
+      y: -1.02,
+      z: Math.sin(theta + 0.16) * 0.92,
+      r: 0.115,
+      color: '#818cf8',
+      phase: s / subunits,
     });
   }
   return atoms;
@@ -285,6 +295,25 @@ function buildF1LobeAtoms(
       });
     }
   }
+  // N-terminal beta-barrel crown collar cap connecting the hexamer top
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * TWO_PI;
+    const rad = isBeta ? 0.42 : 0.36;
+    const cx = centerX + dirX * Math.cos(a) * rad + tanX * Math.sin(a) * rad;
+    const cz = centerZ + dirZ * Math.cos(a) * rad + tanZ * Math.sin(a) * rad;
+    atoms.push({
+      x: cx,
+      y: 2.74,
+      z: cz,
+      bx: cx,
+      by: 2.74,
+      bz: cz,
+      r: 0.118,
+      color: isBeta ? '#fda4af' : '#7dd3fc',
+      cutaway,
+      phase: i / 24,
+    });
+  }
   return atoms;
 }
 
@@ -381,6 +410,12 @@ export const ATP_SYNTHASE_MACHINE: BioMachineDefinition = {
       waveAmp: 0.058,
       thermalScale: 0.72,
       aoProbeRadius: 0.50,
+      hoverInfo: {
+        name: 'Inner Mitochondrial Bilayer',
+        category: 'Membrane',
+        role: 'Impermeable cardiolipin-rich lipid carpet sustaining the H⁺ electrochemical gradient.',
+        accent: '#10b981',
+      },
     });
     root.add(membrane.group);
 
@@ -388,6 +423,12 @@ export const ATP_SYNTHASE_MACHINE: BioMachineDefinition = {
     const stator = engine.createAtomDomain('stator_stalk', buildStatorStalkAtoms(), {
       thermalScale: 0.88,
       aoProbeRadius: 0.44,
+      hoverInfo: {
+        name: 'a-Channel & b₂/OSCP Stator',
+        category: 'Stator',
+        role: 'Guides H⁺ protons onto the c₁₀-ring and anchors the stationary F₁ crown against torque.',
+        accent: '#f97316',
+      },
     });
     root.add(stator.group);
 
@@ -397,10 +438,22 @@ export const ATP_SYNTHASE_MACHINE: BioMachineDefinition = {
     const cRing = engine.createAtomDomain('f0_c_ring', buildCRingAtoms(), {
       thermalScale: 0.96,
       aoProbeRadius: 0.38,
+      hoverInfo: {
+        name: 'F₀ c₁₀-Ring Proton Turbine',
+        category: 'Rotor',
+        role: '10 twin-helix hairpins with Glu61 pockets driven to spin by streaming H⁺ protons.',
+        accent: '#22d3ee',
+      },
     });
     const gammaAxle = engine.createAtomDomain('gamma_axle', buildGammaAxleAtoms(), {
       thermalScale: 0.96,
       aoProbeRadius: 0.38,
+      hoverInfo: {
+        name: 'Asymmetric γ/ε Cam Axle',
+        category: 'Shaft',
+        role: 'Eccentric rotary camshaft pushing the three β-subunits through Open → Loose → Tight.',
+        accent: '#e879f9',
+      },
     });
     rotorPivot.add(cRing.group);
     rotorPivot.add(gammaAxle.group);
@@ -412,6 +465,12 @@ export const ATP_SYNTHASE_MACHINE: BioMachineDefinition = {
       const dom = engine.createAtomDomain(`beta_${idx}`, buildF1LobeAtoms(angle, true, idx === 0), {
         thermalScale: 1.02,
         aoProbeRadius: 0.44,
+        hoverInfo: {
+          name: `Catalytic β${idx + 1} Subunit (Boyer Jaw)`,
+          category: 'Active Site',
+          role: 'Clamps ADP + Pᵢ together inside the golden Walker-A cleft to synthesize ATP.',
+          accent: '#f43f5e',
+        },
       });
       root.add(dom.group);
       return dom;
@@ -422,6 +481,12 @@ export const ATP_SYNTHASE_MACHINE: BioMachineDefinition = {
       const dom = engine.createAtomDomain(`alpha_${idx}`, buildF1LobeAtoms(angle, false, idx === 0), {
         thermalScale: 0.85,
         aoProbeRadius: 0.44,
+        hoverInfo: {
+          name: `Structural α${idx + 1} Subunit`,
+          category: 'F₁ Crown',
+          role: 'Non-catalytic scaffold subunit stabilizing the α₃β₃ hexameric ring and binding regulatory ATP.',
+          accent: '#38bdf8',
+        },
       });
       root.add(dom.group);
     });

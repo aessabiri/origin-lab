@@ -111,9 +111,18 @@ export const ACTIN_MYOSIN_MACHINE: BioMachineDefinition = {
         seed: 303,
       })
     );
-    const actin = engine.createAtomDomain('f_actin', buildFActinAtoms(), { aoProbeRadius: 0.42 });
-    const headA = engine.createAtomDomain('myosin_a', buildMyosinHeadAtoms(-0.9, true), { aoProbeRadius: 0.44 });
-    const headB = engine.createAtomDomain('myosin_b', buildMyosinHeadAtoms(1.35, false), { aoProbeRadius: 0.44 });
+    const actin = engine.createAtomDomain('f_actin', buildFActinAtoms(), {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'F-Actin Double Filament', category: 'Track', role: 'Polarized rail pulled forward during myosin power strokes.', accent: '#f43f5e' },
+    });
+    const headA = engine.createAtomDomain('myosin_a', buildMyosinHeadAtoms(-0.9, true), {
+      aoProbeRadius: 0.44,
+      hoverInfo: { name: 'Myosin-II Motor Head A', category: 'Cross-Bridge', role: 'Hydrolyzes ATP to detach, cock, and ratchet along F-Actin.', accent: '#22d3ee' },
+    });
+    const headB = engine.createAtomDomain('myosin_b', buildMyosinHeadAtoms(1.35, false), {
+      aoProbeRadius: 0.44,
+      hoverInfo: { name: 'Myosin-II Motor Head B', category: 'Cross-Bridge', role: 'Alternates out of phase with Head A for continuous sarcomere tension.', accent: '#818cf8' },
+    });
     const stream = engine.createSubstrateStream('ca_atp', 24);
     root.add(actin.group, headA.group, headB.group, stream.mesh);
 
@@ -253,7 +262,15 @@ export const HEMOGLOBIN_MACHINE: BioMachineDefinition = {
       ['beta_2', -0.95, -0.86, -0.38, '#9f1239', '#fb7185', false],
     ];
     const domains = specs.map(([id, x, y, z, c1, c2, cut]) => {
-      const d = engine.createAtomDomain(id, buildGlobinAtoms(x, y, z, c1, c2, cut), { aoProbeRadius: 0.46 });
+      const d = engine.createAtomDomain(id, buildGlobinAtoms(x, y, z, c1, c2, cut), {
+        aoProbeRadius: 0.46,
+        hoverInfo: {
+          name: `Globin ${id.replace('_', ' ').toUpperCase()} + Fe²⁺ Heme`,
+          category: 'Tetramer',
+          role: 'Cooperatively shifts T-State ↔ R-State as O₂ binds its golden porphyrin heme core.',
+          accent: c1,
+        },
+      });
       root.add(d.group);
       return d;
     });
@@ -412,9 +429,16 @@ export const ION_CHANNEL_MACHINE: BioMachineDefinition = {
         seed: 505,
       })
     );
-    const mem = engine.createAtomDomain('chan_mem', buildChannelMembraneAtoms(), { waveAmp: 0.052, aoProbeRadius: 0.48 });
+    const mem = engine.createAtomDomain('chan_mem', buildChannelMembraneAtoms(), {
+      waveAmp: 0.052,
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Excitable Axon Bilayer', category: 'Membrane', role: 'Insulates intra- vs extracellular charge to sustain membrane potential.', accent: '#10b981' },
+    });
     const domains = [0, 1, 2, 3].map((idx) => {
-      const d = engine.createAtomDomain(`dom_${idx}`, buildChannelDomainAtoms((idx / 4) * TWO_PI + 0.4, idx === 0), { aoProbeRadius: 0.42 });
+      const d = engine.createAtomDomain(`dom_${idx}`, buildChannelDomainAtoms((idx / 4) * TWO_PI + 0.4, idx === 0), {
+        aoProbeRadius: 0.42,
+        hoverInfo: { name: `Voltage Domain ${idx + 1} (S4 Sensor)`, category: 'Ion Gate', role: 'Golden S4 arginine helices shift upward to iris open the selectivity pore.', accent: '#fbbf24' },
+      });
       root.add(d.group);
       return d;
     });
@@ -522,7 +546,10 @@ export const COLLAGEN_MACHINE: BioMachineDefinition = {
         seed: 606,
       })
     );
-    const rope = engine.createAtomDomain('collagen_rope', buildCollagenAtoms(), { aoProbeRadius: 0.4 });
+    const rope = engine.createAtomDomain('collagen_rope', buildCollagenAtoms(), {
+      aoProbeRadius: 0.4,
+      hoverInfo: { name: 'Type-I Triple-Helix Rope', category: 'ECM Fiber', role: 'Three braided α-chains cross-linked at golden hydroxyproline bridges for tensile strength.', accent: '#22d3ee' },
+    });
     const stream = engine.createSubstrateStream('ecm_ions', 18);
     root.add(rope.group, stream.mesh);
 
@@ -637,8 +664,15 @@ export const BILAYER_AQUAPORIN_MACHINE: BioMachineDefinition = {
         seed: 707,
       })
     );
-    const mem = engine.createAtomDomain('mosaic_carpet', buildFluidMosaicAtoms(), { waveAmp: 0.068, aoProbeRadius: 0.48 });
-    const aqp = engine.createAtomDomain('aquaporin', buildAquaporinAtoms(), { aoProbeRadius: 0.42 });
+    const mem = engine.createAtomDomain('mosaic_carpet', buildFluidMosaicAtoms(), {
+      waveAmp: 0.068,
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Fluid-Mosaic Phospholipid Bilayer', category: 'Membrane', role: 'Self-assembling lipid barrier studded with golden cholesterol fluidity regulators.', accent: '#34d399' },
+    });
+    const aqp = engine.createAtomDomain('aquaporin', buildAquaporinAtoms(), {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'Aquaporin Water Channel', category: 'Pore', role: 'Tetrameric sapphire tunnel conducting single-file H₂O clusters across the membrane.', accent: '#38bdf8' },
+    });
     const stream = engine.createSubstrateStream('h2o_stream', 24);
     root.add(mem.group, aqp.group, stream.mesh);
 

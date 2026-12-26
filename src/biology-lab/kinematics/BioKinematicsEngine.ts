@@ -19,6 +19,7 @@ export type {
   BioMachineInstance,
   BioMachineDefinition,
   AtomDomainHandle,
+  DomainHoverInfo,
   SubstrateStreamHandle,
   CrowdedBackdropOptions,
 } from '../../core/OriginCraftEngine';

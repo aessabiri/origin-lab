@@ -22,6 +22,15 @@
 
 ## Detailed Reverse-Chronological Milestone Ledger
 
+### Biology Lab Polish — Zero-Cost GLSL Detail, Hover Subunit Cards, Speed-Only Toggle & Announced 5-Step Pipeline (`2026-12-26`, `carbon` permanent mainline)
+*Verified Baseline: `tsc --noEmit` `0` errors, Vitest `66/66` suites (`333/333` tests green), Vite build `13.09s`, main entry chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`122.23 kB`**, lazy `KinematicBioViewport` **`88.99 kB` (`28.52 kB` gz)**, live Headless Chromium CDP check (`hasScrubber: false`, `speedPill: true`, `6,596 Atoms • 12 Draw Calls`, hover card `Asymmetric γ/ε Cam Axle`, `Step 1 of 5 → Step 2 of 5`, `0 px` overflow, `0` console/GLSL errors).*
+- **Zero-Cost GPU Micro-Detail & Hover Picking (`src/core/OriginCraftEngine.ts`):** Added procedural organic micro-relief normal perturbation (`0` extra geometry/draw calls), chromatic warm/cool subsurface scatter, subtle catalytic shimmer, and `uHoverBoost` rim highlighting. Added coarse hit-sphere ray picking (`pickHoverTarget`, `<= 14` spheres/domain, hoisted scratch vectors, respects `cutaway: true`) + `setHoveredDomain()`.
+- **Enriched Machine Detail & All-Domain `hoverInfo` Metadata (`src/biology-lab/kinematics/machines/`):** Added cardiolipin highlights, `c₁₀`-ring salt-bridge collars, and N-terminal β-barrel caps in `atpSynthaseMachine.ts` (`6,596 atoms / 12 draw calls`); explicit `G≡C` H-bond beads & DnaB β-hairpin DNA-gripping fingers in `dnaReplicationMachine.ts`; and descriptive `name`/`category`/`role` `hoverInfo` across every domain of all **21** Biology machines.
+- **Speed-Only Toggle & Floating Hover Name Card (`KinematicBioViewport.jsx`):** Removed the bottom play line / phase scrubber, leaving only the compact `⏸ / 0.25× / 1× / 2×` `Simulation Speed Toggle` pill, moved subunit chips subtly into the top-left badge, and added a cursor-clamped floating **`Molecular Hover Card`**.
+- **Bold Announced 5-Step Pipeline (`BioModeSelector.jsx`):** Upgraded the header into a stepped `1. Protein → 2. Organelle → 3. Cell → 4. Tissues → 5. Organs` rail with numbered badges, directional `→` chevrons, micro-subtitles, progress fill bars, and a live `role="status"` **`Biology Pipeline Step Announcement`** strip with quick `Next` navigation.
+
+---
+
 ### Full-Width Biology 3D Viewports — Remove Right-Hand Multi-Panel Monitor (`2026-12-26`, `carbon` permanent mainline)
 *Verified Baseline: `tsc --noEmit` `0` errors, `66/66` Vitest suites (`333/333` tests passing), Vite build `9.08s`, main entry chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`116.23 kB` (`-17.6 kB`)**, live Headless Chromium CDP canvas expanded **`617 → 932 px` wide (`+51%`)** with `overlapsScrubber: false`, `0 px` overflow, `0` console/GLSL errors.*
 - Removed permanent right-hand `ChamberTelemetryScreen` (`784` lines deleted) and `lg:col-span-4` column across all 5 Biology Stops (`ProteinSynthesisStudio.jsx`, `StageBioreactorStudio.jsx`, `OrganIncubatorChamber.jsx`, `BoneOssificationStudio.jsx`), expanding every 3D viewport (`KinematicBioViewport` & Organ/Bone chambers) to full `col-span-12` width.

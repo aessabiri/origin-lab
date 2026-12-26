@@ -122,8 +122,15 @@ export const MITOCHONDRION_MACHINE: BioMachineDefinition = {
         seed: 801,
       })
     );
-    const outer = engine.createAtomDomain('mito_outer', buildMitoOuterAtoms(), { aoProbeRadius: 0.48, waveAmp: 0.025 });
-    const cristae = engine.createAtomDomain('mito_cristae', buildMitoCristaeAtoms(), { aoProbeRadius: 0.42 });
+    const outer = engine.createAtomDomain('mito_outer', buildMitoOuterAtoms(), {
+      aoProbeRadius: 0.48,
+      waveAmp: 0.025,
+      hoverInfo: { name: 'Outer Porin Membrane', category: 'Envelope', role: 'Permeable lipid capsule studded with VDAC channels for metabolites.', accent: '#f59e0b' },
+    });
+    const cristae = engine.createAtomDomain('mito_cristae', buildMitoCristaeAtoms(), {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'Inner Cristae & F₀F₁ Arrays', category: 'Power Core', role: 'Folded emerald baffles holding golden ATP Synthase turbines and circular mtDNA.', accent: '#10b981' },
+    });
     const stream = engine.createSubstrateStream('mito_atp_stream', 32);
     root.add(outer.group, cristae.group, stream.mesh);
 
@@ -313,8 +320,15 @@ export const NUCLEUS_MACHINE: BioMachineDefinition = {
         seed: 802,
       })
     );
-    const env = engine.createAtomDomain('nuc_envelope', buildNuclearEnvelopeAtoms(), { aoProbeRadius: 0.48, waveAmp: 0.025 });
-    const core = engine.createAtomDomain('nuc_core', buildNucleolusAndChromatinAtoms(), { aoProbeRadius: 0.42 });
+    const env = engine.createAtomDomain('nuc_envelope', buildNuclearEnvelopeAtoms(), {
+      aoProbeRadius: 0.48,
+      waveAmp: 0.025,
+      hoverInfo: { name: 'Nuclear Envelope & 14 NPCs', category: 'Barrier', role: 'Double membrane perforated by octagonal golden pores exporting mRNA.', accent: '#38bdf8' },
+    });
+    const core = engine.createAtomDomain('nuc_core', buildNucleolusAndChromatinAtoms(), {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'Nucleolus & Chromatin Fibers', category: 'Genome', role: 'Violet rRNA factory surrounded by swirling active euchromatin DNA.', accent: '#e879f9' },
+    });
     const stream = engine.createSubstrateStream('mrna_export', 24);
     root.add(env.group, core.group, stream.mesh);
 
@@ -482,9 +496,19 @@ export const RIBOSOME_MACHINE: BioMachineDefinition = {
         seed: 803,
       })
     );
-    const lsu = engine.createAtomDomain('ribo_60s', buildRiboSubunitAtoms(true), { aoProbeRadius: 0.46 });
-    const ssu = engine.createAtomDomain('ribo_40s', buildRiboSubunitAtoms(false), { aoProbeRadius: 0.46 });
-    const er = engine.createAtomDomain('ribo_er_mrna', buildRoughErAndMrnaAtoms(), { aoProbeRadius: 0.44, waveAmp: 0.045 });
+    const lsu = engine.createAtomDomain('ribo_60s', buildRiboSubunitAtoms(true), {
+      aoProbeRadius: 0.46,
+      hoverInfo: { name: '60S Large Subunit', category: 'Ribozyme', role: 'Catalyzes peptide bonds and channels the nascent protein chain out its exit tunnel.', accent: '#f43f5e' },
+    });
+    const ssu = engine.createAtomDomain('ribo_40s', buildRiboSubunitAtoms(false), {
+      aoProbeRadius: 0.46,
+      hoverInfo: { name: '40S Small Subunit', category: 'Decoder', role: 'Scans mRNA codons and verifies tRNA anticodon base-pairing fidelity.', accent: '#38bdf8' },
+    });
+    const er = engine.createAtomDomain('ribo_er_mrna', buildRoughErAndMrnaAtoms(), {
+      aoProbeRadius: 0.44,
+      waveAmp: 0.045,
+      hoverInfo: { name: 'Rough ER & mRNA Strand', category: 'Translocon', role: 'Membrane sheet accepting newly translated proteins directly into the ER lumen.', accent: '#10b981' },
+    });
     const stream = engine.createSubstrateStream('trna_stream', 24);
     root.add(lsu.group, ssu.group, er.group, stream.mesh);
 
@@ -645,8 +669,15 @@ export const PLASMA_MEMBRANE_MACHINE: BioMachineDefinition = {
         seed: 804,
       })
     );
-    const bilayer = engine.createAtomDomain('pm_bilayer', buildMembraneCortexAtoms(), { waveAmp: 0.06, aoProbeRadius: 0.48 });
-    const cortex = engine.createAtomDomain('pm_cortex', buildCytoskeletonAndChannelsAtoms(), { aoProbeRadius: 0.44 });
+    const bilayer = engine.createAtomDomain('pm_bilayer', buildMembraneCortexAtoms(), {
+      waveAmp: 0.06,
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Plasma Lipid Bilayer', category: 'Membrane', role: 'Selective dual-leaflet boundary enclosing the living cytoplasm.', accent: '#10b981' },
+    });
+    const cortex = engine.createAtomDomain('pm_cortex', buildCytoskeletonAndChannelsAtoms(), {
+      aoProbeRadius: 0.44,
+      hoverInfo: { name: 'Actin-Spectrin Cortex & Channels', category: 'Scaffold', role: 'Reinforces membrane elasticity and anchors voltage-gated Na⁺/K⁺ pores.', accent: '#f43f5e' },
+    });
     const stream = engine.createSubstrateStream('pm_ions', 24);
     root.add(bilayer.group, cortex.group, stream.mesh);
 

@@ -68,7 +68,7 @@ function buildParentDnaAtoms(): KinematicAtom[] {
       });
     }
 
-    // Color-coded A-T (amber/rose) and G-C (emerald/cyan) stepped base-pair rungs
+    // Color-coded A=T (2 H-bonds, amber/rose) and G≡C (3 H-bonds, emerald/cyan) stepped base-pair rungs
     const isGC = (i * 7) % 3 !== 0;
     const colA = isGC ? '#10b981' : '#f59e0b';
     const colB = isGC ? '#22d3ee' : '#fb7185';
@@ -76,15 +76,21 @@ function buildParentDnaAtoms(): KinematicAtom[] {
     for (let k = 1; k < rungSteps; k++) {
       const f = k / rungSteps;
       const lerp = -1 + f * 2;
+      const by = Math.cos(theta) * helixR * 0.68 * lerp;
+      const bz = Math.sin(theta) * helixR * 0.68 * lerp;
       atoms.push({
         x,
-        y: Math.cos(theta) * helixR * 0.68 * lerp,
-        z: Math.sin(theta) * helixR * 0.68 * lerp,
+        y: by,
+        z: bz,
         r: 0.088,
         color: f < 0.5 ? colA : colB,
         emissive: k === 3 || k === 4 ? 0.18 : 0,
         phase: pseudoRand(i * 19 + k),
       });
+      // Explicit H-bond bridge beads (3 for G≡C, 2 for A=T)
+      if (k === 3 && isGC) {
+        atoms.push({ x: x + 0.04, y: by, z: bz, r: 0.06, color: '#e0f2fe', emissive: 0.45, phase: t });
+      }
     }
   }
   return atoms;
@@ -172,6 +178,20 @@ function buildHelicaseRingAtoms(): KinematicAtom[] {
         emissive: i % 9 === 0 ? 0.28 : 0,
         cutaway: isCutaway,
         phase: pseudoRand(l * 17 + i),
+      });
+    }
+    // Inner β-hairpin DNA-gripping fingers pulling the parent strand inward
+    for (let f = 0; f < 6; f++) {
+      const frac = f / 5;
+      atoms.push({
+        x: cx + (l % 2 === 0 ? -0.14 : 0.14),
+        y: Math.cos(baseAngle) * (0.76 - frac * 0.26),
+        z: Math.sin(baseAngle) * (0.76 - frac * 0.26),
+        r: 0.092,
+        color: '#fde047',
+        emissive: 0.45,
+        cutaway: isCutaway,
+        phase: frac,
       });
     }
   }
@@ -305,31 +325,73 @@ export const DNA_REPLICATION_MACHINE: BioMachineDefinition = {
     const parentHelix = engine.createAtomDomain('parent_bdna', buildParentDnaAtoms(), {
       aoProbeRadius: 0.42,
       thermalScale: 0.72,
+      hoverInfo: {
+        name: 'Parent B-DNA Double Helix',
+        category: 'Template',
+        role: 'Antiparallel sugar-phosphate backbones linked by A=T (2 H-bonds) and G≡C (3 H-bonds).',
+        accent: '#38bdf8',
+      },
     });
     const daughters = engine.createAtomDomain('daughter_strands', buildDaughterStrandsAtoms(), {
       aoProbeRadius: 0.42,
       thermalScale: 0.78,
+      hoverInfo: {
+        name: 'Leading & Lagging Daughter Strands',
+        category: 'Synthesis',
+        role: 'Continuous leading duplex (top) and discontinuous Okazaki lagging duplex (bottom).',
+        accent: '#34d399',
+      },
     });
     const ssb = engine.createAtomDomain('ssb_tetramers', buildSsbProtectorsAtoms(), {
       aoProbeRadius: 0.42,
       thermalScale: 0.86,
+      hoverInfo: {
+        name: 'SSB Single-Strand Protectors',
+        category: 'Stabilizer',
+        role: 'Coats exposed single-stranded DNA behind helicase to prevent re-annealing or cleavage.',
+        accent: '#10b981',
+      },
     });
     const helicasePivot = new THREE.Group();
     const helicase = engine.createAtomDomain('dnab_helicase', buildHelicaseRingAtoms(), {
       aoProbeRadius: 0.45,
       thermalScale: 0.96,
+      hoverInfo: {
+        name: 'DnaB Hexameric Helicase',
+        category: 'Unzipper',
+        role: 'ATP-powered 6-lobe ring whose β-hairpins pry apart the parent duplex at ~1,000 bp/s.',
+        accent: '#fbbf24',
+      },
     });
     helicasePivot.add(helicase.group);
 
     const leadPol = engine.createAtomDomain(
       'pol3_leading',
       buildPolymeraseClampAtoms(1.85, 1.32, 0.0, ['#06b6d4', '#22d3ee', '#0284c7'], true),
-      { aoProbeRadius: 0.44, thermalScale: 0.92 }
+      {
+        aoProbeRadius: 0.44,
+        thermalScale: 0.92,
+        hoverInfo: {
+          name: 'Leading DNA Polymerase III + β-Clamp',
+          category: 'Polymerase',
+          role: 'Slides continuously on the upper strand pairing incoming dNTPs into a new duplex.',
+          accent: '#22d3ee',
+        },
+      }
     );
     const lagPol = engine.createAtomDomain(
       'pol3_lagging',
       buildPolymeraseClampAtoms(2.05, -1.36, 0.0, ['#8b5cf6', '#a78bfa', '#6366f1'], true),
-      { aoProbeRadius: 0.44, thermalScale: 0.92 }
+      {
+        aoProbeRadius: 0.44,
+        thermalScale: 0.92,
+        hoverInfo: {
+          name: 'Lagging Pol III / Primase Complex',
+          category: 'Polymerase',
+          role: 'Reloads periodically to synthesize discrete Okazaki fragments along the lower strand.',
+          accent: '#a78bfa',
+        },
+      }
     );
 
     const stream = engine.createSubstrateStream('dntp_stream', DNTP_CLUSTERS * ATOMS_PER_DNTP);

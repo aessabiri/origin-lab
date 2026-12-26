@@ -95,8 +95,14 @@ export const CARDIOMYOCYTE_MACHINE: BioMachineDefinition = {
         internals.push({ x: mx + Math.sin(v) * Math.cos(u) * 0.24, y: my + Math.sin(v) * Math.sin(u) * 0.14, z: Math.cos(v) * 0.14, r: 0.09, color: i % 3 === 0 ? '#fde047' : '#f59e0b', emissive: 0.25 });
       }
     }
-    const shellDom = engine.createAtomDomain('cm_shell', shell, { aoProbeRadius: 0.48 });
-    const intDom = engine.createAtomDomain('cm_internals', internals, { aoProbeRadius: 0.4 });
+    const shellDom = engine.createAtomDomain('cm_shell', shell, {
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Sarcolemma Shell', category: 'Cell Wall', role: 'Excitable cardiac plasma membrane coupling rhythmic depolarization across cells.', accent: '#e11d48' },
+    });
+    const intDom = engine.createAtomDomain('cm_internals', internals, {
+      aoProbeRadius: 0.4,
+      hoverInfo: { name: 'Sarcomeres, Z-Discs & Mitochondria', category: 'Engine', role: 'Contracting Actin-Myosin arrays fueled by dense amber mitochondria (~40% vol).', accent: '#fbbf24' },
+    });
     const stream = engine.createSubstrateStream('ca_wave', 24);
     root.add(shellDom.group, intDom.group, stream.mesh);
 
@@ -235,8 +241,14 @@ export const MOTOR_NEURON_MACHINE: BioMachineDefinition = {
         axon.push({ x: 3.85 + f * 0.68, y: dy * f, z: Math.sin(f * 3 + b) * 0.25, r: 0.095 + f * 0.09, color: k > 32 ? '#e879f9' : '#38bdf8', emissive: k > 34 ? 0.55 : 0 });
       }
     }
-    const somaDom = engine.createAtomDomain('neu_soma', soma, { aoProbeRadius: 0.46 });
-    const axonDom = engine.createAtomDomain('neu_axon', axon, { aoProbeRadius: 0.42 });
+    const somaDom = engine.createAtomDomain('neu_soma', soma, {
+      aoProbeRadius: 0.46,
+      hoverInfo: { name: 'Neural Soma & Dendrites', category: 'Input', role: 'Integrates incoming synaptic potentials around the central violet nucleus.', accent: '#f59e0b' },
+    });
+    const axonDom = engine.createAtomDomain('neu_axon', axon, {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'Myelinated Axon & Nodes of Ranvier', category: 'Conduit', role: 'Emerald Schwann sheaths jump action potentials node-to-node at up to 120 m/s.', accent: '#10b981' },
+    });
     const stream = engine.createSubstrateStream('ap_pulse', 24);
     root.add(somaDom.group, axonDom.group, stream.mesh);
 
@@ -332,8 +344,14 @@ export const OSTEOBLAST_MACHINE: BioMachineDefinition = {
       const r = 1.0 + pseudoRand(i * 29.7) * 0.72;
       organelles.push({ x: Math.cos(a) * r * 0.85, y: 1.05 + pseudoRand(i * 41.3) * 0.5, z: Math.sin(a) * r * 0.7, r: 0.088, color: '#e0f2fe', emissive: 0.4 });
     }
-    const shell = engine.createAtomDomain('ost_shell', body, { aoProbeRadius: 0.48 });
-    const inner = engine.createAtomDomain('ost_inner', organelles, { aoProbeRadius: 0.42 });
+    const shell = engine.createAtomDomain('ost_shell', body, {
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Osteoblast Secretory Membrane', category: 'Bone Cell', role: 'Cuboidal membrane interfacing directly with the growing mineralizing osteoid front.', accent: '#38bdf8' },
+    });
+    const inner = engine.createAtomDomain('ost_inner', organelles, {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'Runx2 Nucleus, ER & Golgi', category: 'Factory', role: 'Packs triple-helix Type-I collagen and hydroxyapatite granules for exocytosis.', accent: '#fbbf24' },
+    });
     const stream = engine.createSubstrateStream('ost_vesicles', 24);
     root.add(shell.group, inner.group, stream.mesh);
 
@@ -417,8 +435,14 @@ export const HEPATOCYTE_MACHINE: BioMachineDefinition = {
         core.push({ x: mx + Math.sin(v) * Math.cos(u) * 0.26, y: my + Math.sin(v) * Math.sin(u) * 0.18, z: mz + Math.cos(v) * 0.18, r: 0.095, color: m % 2 === 0 ? '#f59e0b' : '#22d3ee', emissive: k % 12 === 0 ? 0.35 : 0 });
       }
     }
-    const shellDom = engine.createAtomDomain('hep_shell', shell, { aoProbeRadius: 0.48 });
-    const coreDom = engine.createAtomDomain('hep_core', core, { aoProbeRadius: 0.42 });
+    const shellDom = engine.createAtomDomain('hep_shell', shell, {
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Polyhedral Visceral Membrane', category: 'Epithelium', role: 'High-surface metabolic wall driving gas exchange and nutrient absorption.', accent: '#10b981' },
+    });
+    const coreDom = engine.createAtomDomain('hep_core', core, {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'CYP450 Mitochondria & Core', category: 'Metabolism', role: 'Abundant detoxification organelles and respiratory ATP engines.', accent: '#f59e0b' },
+    });
     const stream = engine.createSubstrateStream('hep_flux', 24);
     root.add(shellDom.group, coreDom.group, stream.mesh);
 
@@ -511,8 +535,15 @@ export const ENDOTHELIAL_CELL_MACHINE: BioMachineDefinition = {
         });
       }
     });
-    const wallDom = engine.createAtomDomain('endo_wall', wall, { aoProbeRadius: 0.48, waveAmp: 0.03 });
-    const rbcDom = engine.createAtomDomain('endo_rbcs', rbcs, { aoProbeRadius: 0.4 });
+    const wallDom = engine.createAtomDomain('endo_wall', wall, {
+      aoProbeRadius: 0.48,
+      waveAmp: 0.03,
+      hoverInfo: { name: 'Endothelial Lumen Wall', category: 'Vessel', role: 'Anti-thrombotic monolayer regulating capillary tone and permeability.', accent: '#fb7185' },
+    });
+    const rbcDom = engine.createAtomDomain('endo_rbcs', rbcs, {
+      aoProbeRadius: 0.4,
+      hoverInfo: { name: 'Biconcave Erythrocytes (RBCs)', category: 'O₂ Carrier', role: 'Packed with golden Fe²⁺ heme tetramers delivering O₂ to perfused tissues.', accent: '#ef4444' },
+    });
     const stream = engine.createSubstrateStream('endo_o2', 24);
     root.add(wallDom.group, rbcDom.group, stream.mesh);
 

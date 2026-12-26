@@ -81,6 +81,29 @@ export interface BioMachineDefinition {
   build(engine: OriginCraftEngine): BioMachineInstance;
 }
 
+export interface DomainHoverInfo {
+  id: string;
+  name: string;
+  role: string;
+  category?: string;
+  accent?: string;
+}
+
+interface CoarseHitSphere {
+  cx: number;
+  cy: number;
+  cz: number;
+  r: number;
+  allCutaway: boolean;
+}
+
+interface DomainHitProxy {
+  info: DomainHoverInfo;
+  mesh: THREE.Mesh;
+  material: THREE.ShaderMaterial;
+  spheres: CoarseHitSphere[];
+}
+
 export interface AtomDomainHandle {
   group: THREE.Group;
   mesh: THREE.Mesh;
@@ -152,12 +175,14 @@ export const CRAFT_IMPOSTOR_VERTEX = /* glsl */ `
   varying float vOcclusion;
   varying float vEmissive;
   varying float vDepthFog;
+  varying float vPhase;
 
   void main() {
     vQuadUv = position.xy;
     vColor = aColor;
     vOcclusion = aOcclusion;
     vEmissive = aEmissive;
+    vPhase = aPhase;
 
     // Cleanly cull cutaway-tagged atoms without alpha-sorting artifacts
     if (uCutaway > 0.5 && aCutaway > 0.5) {
@@ -219,6 +244,7 @@ export const CRAFT_IMPOSTOR_FRAGMENT = /* glsl */ `
   uniform mat4 projectionMatrix;
   uniform float uStyleMode; // 0.0 = ClockworkBio Studio SSS, 1.0 = Goodsell Ink-Outline
   uniform float uTime;
+  uniform float uHoverBoost;
 
   varying vec2 vQuadUv;
   varying vec3 vViewCenter;
@@ -227,6 +253,7 @@ export const CRAFT_IMPOSTOR_FRAGMENT = /* glsl */ `
   varying float vOcclusion;
   varying float vEmissive;
   varying float vDepthFog;
+  varying float vPhase;
 
   void main() {
     if (vRadius <= 0.0001) discard;
@@ -238,6 +265,16 @@ export const CRAFT_IMPOSTOR_FRAGMENT = /* glsl */ `
     float zOffset = sqrt(max(0.0, 1.0 - r2));
     vec3 normal = normalize(vec3(localXY, zOffset));
     vec3 hitViewPos = vViewCenter + normal * vRadius;
+
+    // Zero-cost procedural molecular micro-relief normal perturbation
+    if (uStyleMode < 0.5) {
+      float p = vPhase * 12.56637;
+      vec2 microBump = vec2(
+        sin(localXY.x * 11.0 + p) * cos(localXY.y * 9.0 - p * 0.7),
+        cos(localXY.x * 8.5 - p * 0.6) * sin(localXY.y * 12.0 + p * 0.9)
+      );
+      normal = normalize(normal + vec3(microBump * 0.09, 0.0));
+    }
 
     vec4 clipPos = projectionMatrix * vec4(hitViewPos, 1.0);
     float ndcDepth = clipPos.z / clipPos.w;
@@ -259,32 +296,38 @@ export const CRAFT_IMPOSTOR_FRAGMENT = /* glsl */ `
     if (uStyleMode > 0.5) {
       // David Goodsell / CellPAINT signature illustrative ink-outline style
       if (edge < 0.26) {
-        finalColor = vec3(0.02, 0.04, 0.08);
+        finalColor = mix(vec3(0.02, 0.04, 0.08), vec3(0.35, 0.92, 1.0), uHoverBoost * 0.65);
       } else {
         float cel = ndotl > 0.34 ? 1.08 : (ndotl > -0.15 ? 0.84 : 0.60);
         finalColor = vColor * cel * (0.40 + 0.60 * vOcclusion);
         finalColor += vColor * vEmissive * 0.72;
+        finalColor += vColor * uHoverBoost * 0.16;
       }
     } else {
-      // ClockworkBio Studio Lighting: deep cavity AO + velvet SSS + bright backlit rim halo
+      // ClockworkBio Studio Lighting: deep cavity AO + chromatic SSS + backlit rim halo
       float wrap = 0.50;
       float wrapDiffuse = max(0.0, (ndotl + wrap) / (1.0 + wrap));
 
       vec3 halfVec = normalize(keyLight + viewDir);
-      float spec = pow(max(0.0, dot(normal, halfVec)), 28.0) * 0.30;
+      float spec = pow(max(0.0, dot(normal, halfVec)), 30.0) * 0.34;
 
-      // Cool aqua-teal crevice ambient bounce + warm lower-right fill bounce
+      // Chromatic subsurface tint: warm amber-coral bounce on warm pigments, aqua-teal on cool pigments
+      float warmth = clamp((vColor.r - vColor.b) * 1.15 + 0.5, 0.0, 1.0);
+      vec3 sssTint = mix(vec3(0.28, 0.94, 1.0), vec3(1.0, 0.62, 0.32), warmth);
+
       vec3 coolAmbient = mix(vec3(0.04, 0.16, 0.22), vColor, 0.68) * 0.20 * vOcclusion;
-      vec3 warmBounce = vColor * vec3(1.08, 0.94, 0.82) * bounceNdotl * 0.18 * (0.35 + 0.65 * vOcclusion);
+      vec3 warmBounce = vColor * mix(vec3(0.86, 0.98, 1.06), vec3(1.12, 0.90, 0.78), warmth) * bounceNdotl * 0.20 * (0.35 + 0.65 * vOcclusion);
 
-      // Luminous opposing backlit Fresnel rim (ClockworkBio glowing cyan/mint/gold halo)
-      vec3 rimTint = mix(vColor * 1.15, vec3(0.45, 0.96, 1.0), 0.44);
+      // Luminous opposing backlit Fresnel rim (boosted smoothly on mouse hover)
+      vec3 rimTint = mix(vColor * 1.15, sssTint, 0.48);
       vec3 backlitRim = rimTint * fresnel * (0.52 + 0.48 * backNdotl) * (0.32 + 0.68 * vOcclusion);
+      vec3 hoverGlow = mix(vec3(0.32, 0.95, 1.0), vec3(1.0, 0.88, 0.42), 0.28) * uHoverBoost * (fresnel * 0.95 + 0.12);
 
       vec3 diffuse = vColor * wrapDiffuse * (0.28 + 0.72 * vOcclusion);
-      vec3 emissiveTerm = vColor * vEmissive * (0.90 + 0.12 * sin(uTime * 3.1));
+      float shimmer = 0.88 + 0.16 * sin(uTime * 3.1 + vPhase * 6.2831853);
+      vec3 emissiveTerm = vColor * vEmissive * shimmer;
 
-      finalColor = coolAmbient + warmBounce + diffuse + backlitRim + vec3(spec * vOcclusion) + emissiveTerm;
+      finalColor = coolAmbient + warmBounce + diffuse + backlitRim + hoverGlow + vec3(spec * vOcclusion) + emissiveTerm;
     }
 
     // Luminous deep cytosolic teal-blue depth fog
@@ -435,7 +478,14 @@ export class OriginCraftEngine {
   private readonly sharedQuadGeo: THREE.PlaneGeometry;
   private readonly materials: THREE.ShaderMaterial[] = [];
   private readonly geometries: THREE.BufferGeometry[] = [];
+  private readonly hitProxies: DomainHitProxy[] = [];
   private readonly _tmpColor = new THREE.Color();
+  private readonly _invMatrix = new THREE.Matrix4();
+  private readonly _localRay = new THREE.Ray();
+  private readonly _hitPoint = new THREE.Vector3();
+  private readonly _sphereCenter = new THREE.Vector3();
+  private readonly _testSphere = new THREE.Sphere();
+  private hoveredDomainId: string | null = null;
 
   private activeMachine: BioMachineInstance | null = null;
   private activeDef: BioMachineDefinition | null = null;
@@ -516,6 +566,7 @@ export class OriginCraftEngine {
       waveAmp?: number;
       thermalScale?: number;
       boundingRadius?: number;
+      hoverInfo?: Omit<DomainHoverInfo, 'id'>;
     } = {}
   ): AtomDomainHandle {
     const count = atoms.length;
@@ -591,6 +642,7 @@ export class OriginCraftEngine {
         uStyleMode: { value: this.params.styleMode },
         uCutaway: { value: this.params.cutaway ? 1.0 : 0.0 },
         uWaveAmp: { value: opts.waveAmp ?? 0.0 },
+        uHoverBoost: { value: 0.0 },
       },
       extensions: {
         fragDepth: true,
@@ -611,6 +663,55 @@ export class OriginCraftEngine {
     this.materials.push(material);
     this.totalAtoms += count;
     this.totalDomains += 1;
+
+    // Build compact <=14 coarse hit spheres for zero-allocation hover identification
+    const readableName = id
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    const info: DomainHoverInfo = {
+      id,
+      name: opts.hoverInfo?.name || readableName,
+      role: opts.hoverInfo?.role || 'Structural biological subunit inside the active assembly.',
+      category: opts.hoverInfo?.category,
+      accent: opts.hoverInfo?.accent || (typeof atoms[0]?.color === 'string' ? atoms[0].color : '#38bdf8'),
+    };
+    const cellSize = 1.65;
+    const buckets = new Map<string, { sx: number; sy: number; sz: number; maxR: number; n: number; cutN: number; pts: number[] }>();
+    for (let i = 0; i < count; i++) {
+      const a = atoms[i];
+      const key = `${Math.floor(a.x / cellSize)},${Math.floor(a.y / cellSize)},${Math.floor(a.z / cellSize)}`;
+      let b = buckets.get(key);
+      if (!b) {
+        b = { sx: 0, sy: 0, sz: 0, maxR: 0, n: 0, cutN: 0, pts: [] };
+        buckets.set(key, b);
+      }
+      b.sx += a.x;
+      b.sy += a.y;
+      b.sz += a.z;
+      b.n += 1;
+      if (a.cutaway) b.cutN += 1;
+      if (a.r > b.maxR) b.maxR = a.r;
+      if (b.pts.length < 36) b.pts.push(a.x, a.y, a.z);
+    }
+    const sortedBuckets = Array.from(buckets.values()).sort((a, b) => b.n - a.n).slice(0, 14);
+    const spheres: CoarseHitSphere[] = sortedBuckets.map((b) => {
+      const cx = b.sx / b.n;
+      const cy = b.sy / b.n;
+      const cz = b.sz / b.n;
+      let maxD = 0.25;
+      for (let k = 0; k < b.pts.length; k += 3) {
+        const d = Math.hypot(b.pts[k] - cx, b.pts[k + 1] - cy, b.pts[k + 2] - cz);
+        if (d > maxD) maxD = d;
+      }
+      return {
+        cx,
+        cy,
+        cz,
+        r: Math.min(1.55, maxD + b.maxR + 0.08),
+        allCutaway: b.cutN === b.n,
+      };
+    });
+    this.hitProxies.push({ info, mesh, material, spheres });
 
     return {
       group,
@@ -765,6 +866,7 @@ export class OriginCraftEngine {
         uStyleMode: { value: this.params.styleMode },
         uCutaway: { value: 0.0 },
         uWaveAmp: { value: 0.0 },
+        uHoverBoost: { value: 0.0 },
       },
       extensions: {
         fragDepth: true,
@@ -885,6 +987,45 @@ export class OriginCraftEngine {
     }
   }
 
+  public setHoveredDomain(id: string | null) {
+    if (this.hoveredDomainId === id) return;
+    this.hoveredDomainId = id;
+    for (let i = 0; i < this.hitProxies.length; i++) {
+      const p = this.hitProxies[i];
+      p.material.uniforms.uHoverBoost.value = p.info.id === id ? 1.0 : 0.0;
+    }
+  }
+
+  public pickHoverTarget(worldRay: THREE.Ray): DomainHoverInfo | null {
+    let bestDistSq = Infinity;
+    let bestInfo: DomainHoverInfo | null = null;
+    const hideCutaway = this.params.cutaway;
+
+    for (let i = 0; i < this.hitProxies.length; i++) {
+      const proxy = this.hitProxies[i];
+      proxy.mesh.updateWorldMatrix(true, false);
+      this._invMatrix.copy(proxy.mesh.matrixWorld).invert();
+      this._localRay.copy(worldRay).applyMatrix4(this._invMatrix);
+
+      const spheres = proxy.spheres;
+      for (let s = 0; s < spheres.length; s++) {
+        const sp = spheres[s];
+        if (hideCutaway && sp.allCutaway) continue;
+        this._sphereCenter.set(sp.cx, sp.cy, sp.cz);
+        this._testSphere.set(this._sphereCenter, sp.r);
+        const hit = this._localRay.intersectSphere(this._testSphere, this._hitPoint);
+        if (!hit) continue;
+        hit.applyMatrix4(proxy.mesh.matrixWorld);
+        const d2 = hit.distanceToSquared(worldRay.origin);
+        if (d2 < bestDistSq) {
+          bestDistSq = d2;
+          bestInfo = proxy.info;
+        }
+      }
+    }
+    return bestInfo;
+  }
+
   private clearActiveMachine() {
     if (this.activeMachine) {
       this.activeMachine.dispose?.();
@@ -899,6 +1040,8 @@ export class OriginCraftEngine {
       this.materials[i].dispose();
     }
     this.materials.length = 0;
+    this.hitProxies.length = 0;
+    this.hoveredDomainId = null;
     this.totalAtoms = 0;
     this.totalDomains = 0;
   }

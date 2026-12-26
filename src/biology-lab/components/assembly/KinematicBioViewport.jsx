@@ -36,6 +36,8 @@ const KinematicBioViewport = ({
   const afGroupRef = useRef(null);
   const cameraTargetGoalRef = useRef(null);
   const audioEnabledRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const lastHoverCheckRef = useRef(0);
 
   const activeMachine = useMemo(() => getBioMachineForMolecule(molecule?.id), [molecule?.id]);
   const [activePresetId, setActivePresetId] = useState(
@@ -45,7 +47,8 @@ const KinematicBioViewport = ({
   const [ratchetAudio, setRatchetAudio] = useState(false);
   const [paused, setPaused] = useState(false);
   const [timeScale, setTimeScale] = useState(1.0);
-  const [manualPhase, setManualPhase] = useState(null);
+  const [hoveredTarget, setHoveredTarget] = useState(null);
+  const [hoverPos, setHoverPos] = useState({ x: 0, y: 0, cw: 800, ch: 400 });
   const [stats, setStats] = useState({ atomCount: 0, domainCount: 0, drawCalls: 0 });
   const [telemetry, setTelemetry] = useState({
     rpm: 0,
@@ -58,7 +61,7 @@ const KinematicBioViewport = ({
 
   useEffect(() => {
     setActivePresetId(activeMachine.cameraPresets[0]?.id || 'overview');
-    setManualPhase(null);
+    setHoveredTarget(null);
   }, [activeMachine]);
 
   useEffect(() => {
@@ -91,10 +94,10 @@ const KinematicBioViewport = ({
       cutaway,
       paused,
       timeScale,
-      manualPhase,
+      manualPhase: null,
       assemblyProgress: liveAssembly,
     });
-  }, [liveDeltaPh, liveTempK, colorMode, cutaway, paused, timeScale, manualPhase, liveAssembly]);
+  }, [liveDeltaPh, liveTempK, colorMode, cutaway, paused, timeScale, liveAssembly]);
 
   // Toggle visibility between OriginCraftEngine sceneRoot & AlphaFold pLDDT overlay
   useEffect(() => {
@@ -105,6 +108,10 @@ const KinematicBioViewport = ({
     const showAlphaFold = Boolean(colorMode === 'plddt' && afData);
     engine.sceneRoot.visible = !showAlphaFold;
     afGroup.visible = showAlphaFold;
+    if (showAlphaFold) {
+      engine.setHoveredDomain(null);
+      setHoveredTarget(null);
+    }
 
     while (afGroup.children.length > 0) {
       const child = afGroup.children.pop();
@@ -179,7 +186,7 @@ const KinematicBioViewport = ({
       cutaway,
       paused,
       timeScale,
-      manualPhase,
+      manualPhase: null,
       assemblyProgress: liveAssembly,
     });
     engine.setOnCatalyticStep(() => {
@@ -199,6 +206,52 @@ const KinematicBioViewport = ({
 
     setStats(engine.getStats());
     setTelemetry(engine.getTelemetry());
+
+    // Zero-allocation mouse-hover ray picking for molecule/subunit identification
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    const handlePointerDown = () => {
+      isDraggingRef.current = true;
+      engine.setHoveredDomain(null);
+      setHoveredTarget(null);
+    };
+    const handlePointerUp = () => {
+      isDraggingRef.current = false;
+    };
+    const handlePointerLeave = () => {
+      isDraggingRef.current = false;
+      engine.setHoveredDomain(null);
+      setHoveredTarget(null);
+    };
+    const handlePointerMove = (e) => {
+      if (isDraggingRef.current || !engine.sceneRoot.visible) return;
+      const now = performance.now();
+      if (now - lastHoverCheckRef.current < 28) return;
+      lastHoverCheckRef.current = now;
+
+      const rect = container.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const lx = e.clientX - rect.left;
+      const ly = e.clientY - rect.top;
+      pointerNdc.x = (lx / rect.width) * 2 - 1;
+      pointerNdc.y = -(ly / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hit = engine.pickHoverTarget(raycaster.ray);
+      engine.setHoveredDomain(hit?.id || null);
+      if (hit) {
+        setHoverPos({ x: lx, y: ly, cw: rect.width, ch: rect.height });
+        setHoveredTarget((prev) => (prev?.id === hit.id ? prev : hit));
+      } else {
+        setHoveredTarget((prev) => (prev ? null : prev));
+      }
+    };
+
+    container.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
+    container.addEventListener('pointerleave', handlePointerLeave);
+    container.addEventListener('pointermove', handlePointerMove);
 
     let ro = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -242,7 +295,7 @@ const KinematicBioViewport = ({
       }
       renderer.render(scene, camera);
 
-      if (now - lastHudPush > 110) {
+      if (now - lastHudPush > 120) {
         lastHudPush = now;
         setTelemetry(liveTel);
       }
@@ -252,6 +305,10 @@ const KinematicBioViewport = ({
     return () => {
       cancelAnimationFrame(animId);
       if (ro) ro.disconnect();
+      container.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+      container.removeEventListener('pointerleave', handlePointerLeave);
+      container.removeEventListener('pointermove', handlePointerMove);
       controls.removeEventListener('start', cancelGoal);
       controls.dispose();
       while (afGroup.children.length > 0) {
@@ -274,6 +331,10 @@ const KinematicBioViewport = ({
     cameraTargetGoalRef.current = preset;
   };
 
+  // Clamp floating hover card cleanly inside viewport bounds
+  const hoverCardLeft = Math.min(Math.max(12, hoverPos.x + 16), Math.max(12, hoverPos.cw - 248));
+  const hoverCardTop = Math.min(Math.max(12, hoverPos.y - 16), Math.max(12, hoverPos.ch - 96));
+
   return (
     <div
       aria-label="OriginCraft Molecular Viewport"
@@ -283,11 +344,11 @@ const KinematicBioViewport = ({
       <div
         ref={mountRef}
         className="w-full h-full min-h-[340px] cursor-grab active:cursor-grabbing"
-        title="Drag to orbit, scroll to zoom the atomic molecular machine"
+        title="Hover subunits to identify • Drag to orbit • Scroll to zoom"
       />
 
-      {/* Top-Left OriginCraft Engine Badge & Live Telemetry */}
-      <div className="absolute top-3 left-3 z-20 pointer-events-none bg-[#040a16]/82 backdrop-blur-xl border border-cyan-500/25 rounded-xl px-3 py-1.5 shadow-xl max-w-[46%]">
+      {/* Top-Left OriginCraft Engine Badge, Live Telemetry & Subunit Chips */}
+      <div className="absolute top-3 left-3 z-20 pointer-events-none bg-[#040a16]/82 backdrop-blur-xl border border-cyan-500/25 rounded-xl px-3 py-1.5 shadow-xl max-w-[48%]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[8px] font-mono font-black uppercase tracking-widest text-teal-300">
             {stageLabel || 'ORIGINCRAFT ENGINE'}
@@ -305,10 +366,63 @@ const KinematicBioViewport = ({
             ? `AlphaFold DB (${afData.modelEntityId}) • ${afData.residueCount} AA • pLDDT ${afData.globalPlddt}`
             : activeMachine.subtitle}
         </p>
+        {telemetry.states.length > 0 && (
+          <div className="hidden sm:flex flex-wrap items-center gap-1 mt-1">
+            {telemetry.states.slice(0, 3).map((st) => (
+              <span
+                key={st.id}
+                className="px-1.5 py-0.5 rounded bg-[#080f1d]/90 border text-[7.5px] font-mono font-bold"
+                style={{ borderColor: `${st.accent}55`, color: st.accent }}
+              >
+                {st.label} {st.state.split(' • ')[0]}
+              </span>
+            ))}
+            <span className="text-[7.5px] font-mono text-slate-400/80 ml-0.5">
+              • Hover to inspect
+            </span>
+          </div>
+        )}
       </div>
 
+      {/* Floating Cursor-Tracking Subunit / Molecule Hover Name Card */}
+      {hoveredTarget && (
+        <div
+          aria-label="Molecular Hover Card"
+          className="absolute z-30 pointer-events-none w-56 rounded-xl bg-[#040a16]/94 backdrop-blur-xl border border-cyan-400/55 shadow-[0_8px_28px_rgba(0,0,0,0.65)] px-3 py-2 font-mono transition-opacity duration-100"
+          style={{ left: `${hoverCardLeft}px`, top: `${hoverCardTop}px` }}
+        >
+          <div className="flex items-center gap-1.5">
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0 shadow"
+              style={{
+                backgroundColor: hoveredTarget.accent || '#38bdf8',
+                boxShadow: `0 0 8px ${hoveredTarget.accent || '#38bdf8'}`,
+              }}
+            />
+            <span className="text-[10.5px] font-black text-white leading-tight truncate">
+              {hoveredTarget.name}
+            </span>
+          </div>
+          {hoveredTarget.category && (
+            <span
+              className="inline-block mt-1 px-1.5 py-0.5 rounded text-[7.5px] font-bold uppercase tracking-wider border"
+              style={{
+                borderColor: `${hoveredTarget.accent || '#38bdf8'}55`,
+                color: hoveredTarget.accent || '#7dd3fc',
+                backgroundColor: 'rgba(8,15,29,0.85)',
+              }}
+            >
+              {hoveredTarget.category}
+            </span>
+          )}
+          <p className="mt-1 text-[9px] leading-snug text-slate-300 font-sans">
+            {hoveredTarget.role}
+          </p>
+        </div>
+      )}
+
       {/* Top-Right Compact Camera Presets, Style Switcher, Cutaway & Ratchet Audio */}
-      <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 max-w-[54%]">
+      <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-1.5 max-w-[50%]">
         <div className="flex flex-wrap justify-end items-center gap-1">
           <button
             type="button"
@@ -391,7 +505,7 @@ const KinematicBioViewport = ({
         </div>
       </div>
 
-      {/* Bottom Bar: Live Central Dogma Codon Tape OR Playback & Phase Scrubber */}
+      {/* Bottom: Compact Speed Toggle Pill ONLY (Play Line / Scrubber removed) or Synthesis Codon Tape */}
       {synthesisState ? (
         <div className="absolute bottom-3 left-3 right-3 z-20 px-3.5 py-2 rounded-xl bg-[#0b1426]/95 border border-cyan-400/60 flex items-center justify-between gap-3 shadow-lg">
           <div className="flex items-center gap-2 font-mono text-[10px]">
@@ -419,85 +533,42 @@ const KinematicBioViewport = ({
           )}
         </div>
       ) : (
-        <div className="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#040a16]/88 backdrop-blur-xl border border-cyan-500/20 shadow-2xl font-mono text-[9px]">
-          <div className="flex items-center gap-1 shrink-0">
+        <div
+          aria-label="Simulation Speed Toggle"
+          className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-0.5 p-1 rounded-xl bg-[#040a16]/88 backdrop-blur-xl border border-cyan-500/25 shadow-xl font-mono text-[9px]"
+        >
+          <button
+            type="button"
+            aria-label={paused ? 'Resume Simulation' : 'Pause Simulation'}
+            aria-pressed={paused}
+            onClick={() => setPaused((p) => !p)}
+            className={`px-2 py-0.5 rounded-lg font-bold cursor-pointer transition-colors ${
+              paused
+                ? 'bg-amber-500/25 border border-amber-400/50 text-amber-200'
+                : 'text-slate-300 hover:text-white border border-transparent'
+            }`}
+          >
+            {paused ? '▶' : '⏸'}
+          </button>
+          <div className="w-px h-3.5 bg-white/10 mx-0.5" />
+          {SPEED_OPTIONS.map((opt) => (
             <button
+              key={opt.value}
               type="button"
+              aria-pressed={!paused && timeScale === opt.value}
               onClick={() => {
-                setManualPhase(null);
-                setPaused((p) => !p);
-              }}
-              className="px-2 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-100 font-bold cursor-pointer"
-            >
-              {paused || manualPhase !== null ? '▶ Play' : '⏸ Pause'}
-            </button>
-            <div className="flex items-center gap-0.5 bg-[#080f1d] border border-white/10 rounded p-0.5">
-              {SPEED_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => {
-                    setManualPhase(null);
-                    setPaused(false);
-                    setTimeScale(opt.value);
-                  }}
-                  className={`px-1.5 py-0.5 rounded font-bold cursor-pointer ${
-                    manualPhase === null && !paused && timeScale === opt.value
-                      ? 'bg-cyan-500/25 text-cyan-200'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex-1 flex items-center gap-2 min-w-[140px]">
-            <span className="text-slate-400 uppercase text-[8px] font-bold shrink-0">Phase</span>
-            <input
-              type="range"
-              aria-label="Molecular Phase Scrubber"
-              min="0"
-              max="360"
-              step="1"
-              value={manualPhase !== null ? Math.round(manualPhase * 360) : telemetry.rotorAngleDeg}
-              onChange={(e) => {
-                setPaused(true);
-                setManualPhase(Number(e.target.value) / 360);
-              }}
-              className="flex-1 h-1.5 accent-cyan-400 bg-slate-800 rounded-lg cursor-pointer"
-            />
-            <span className="text-cyan-300 font-bold tabular-telemetry w-8 text-right">
-              {manualPhase !== null ? Math.round(manualPhase * 360) : telemetry.rotorAngleDeg}°
-            </span>
-          </div>
-
-          {/* Compact Live Subunit State Pills */}
-          <div className="hidden xl:flex items-center gap-1 shrink-0">
-            {telemetry.states.slice(0, 3).map((st) => (
-              <span
-                key={st.id}
-                className="px-1.5 py-0.5 rounded bg-[#080f1d] border text-[8px] font-bold"
-                style={{ borderColor: `${st.accent}55`, color: st.accent }}
-              >
-                {st.label} {st.state.split(' • ')[0]}
-              </span>
-            ))}
-          </div>
-
-          {manualPhase !== null && (
-            <button
-              type="button"
-              onClick={() => {
-                setManualPhase(null);
                 setPaused(false);
+                setTimeScale(opt.value);
               }}
-              className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-bold cursor-pointer shrink-0"
+              className={`px-2 py-0.5 rounded-lg font-bold cursor-pointer transition-colors ${
+                !paused && timeScale === opt.value
+                  ? 'bg-cyan-500/25 border border-cyan-400/50 text-cyan-100'
+                  : 'text-slate-400 hover:text-white border border-transparent'
+              }`}
             >
-              Resume
+              {opt.label}
             </button>
-          )}
+          ))}
         </div>
       )}
     </div>

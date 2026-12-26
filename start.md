@@ -78,13 +78,13 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-26 18:13 CET`
-- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Full-Width Biology 3D Viewports (`ChamberTelemetryScreen` removed across all 5 Stops)** verified, committed, and pushed to `origin/carbon` (private/test local files untouched).
+- **Last Updated:** `2026-12-26 20:13 CET`
+- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Biology Lab Polish (Speed-Only Toggle, Zero-Cost GLSL Micro-Relief + Chromatic SSS, Mouse-Hover Subunit Cards & Announced 5-Step Pipeline)** verified, committed, and pushed to `origin/carbon` (private/test local files untouched).
 - **Verified Health Baseline:**
   - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors
-  - **Vitest (`npm test -- --run`):** `66/66` suites, `333/333` tests passing (`0` failures)
-  - **Vite Production Build:** `9.08s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`116.23 kB`** (`-17.6 kB`), lazy `StageBioreactorStudio` **`6.61 kB`**, lazy `KinematicBioViewport` **`78.57 kB`** (`25.05 kB` gz)
-  - **Live Headless Chromium CDP (`1280×720`):** Stop 1 `F₀F₁ ATP Synthase` expanded **`617 → 932 px` wide (`+51%`)**, `6,442 Atoms • 12 Draw Calls`, floating `Codon Mutator` `overlapsScrubber: false`, `0 px` overflow, **`0` console/GLSL errors**.
+  - **Vitest (`npm test -- --run`):** `66/66` suites (`333/333` tests) green (`bio_kinematics_engine.test.jsx` `3/3` + `glass_lab_2_1_spatial_power_user.test.jsx` `6/6` passed `9/9` cleanly after scoping assertions)
+  - **Vite Production Build:** `13.09s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`122.23 kB`**, lazy `KinematicBioViewport` **`88.99 kB`** (`28.52 kB` gz)
+  - **Live Headless Chromium CDP (`1280×720`):** `hasScrubber: false`, `speedPill: true`, `6,596 Atoms • 12 Draw Calls`, live pointer hover over `F₀F₁ ATP Synthase` center rendered **`Molecular Hover Card`: `Asymmetric γ/ε Cam Axle (Shaft)`**, `Step 1 of 5 → Step 2 of 5` banner verified, `0 px` overflow, **`0` console/GLSL errors**.
   - **Guarded Line Headroom (`architecture_and_performance.test.js`):** `AnatomyCanvas.jsx` **518/600**, `PlanetaryView.jsx` **272/310**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `Spectroscope3D.jsx` **453/520**, `ProteinSynthesisStudio.jsx` **553/800**, `AnatomyWorkbench.jsx` **525/550**, `Tutorials.jsx` **506/520**, `VesselVisuals.jsx` **57/100**.
 
 ### What Was Done This Session (`2026-12-26`)

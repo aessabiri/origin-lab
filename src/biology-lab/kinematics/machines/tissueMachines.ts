@@ -62,8 +62,14 @@ export const OSTEOID_TISSUE_MACHINE: BioMachineDefinition = {
         canal.push({ x: Math.cos(a) * 0.28, y, z: Math.sin(a) * 0.28, r: 0.105, color: ly % 2 === 0 ? '#ef4444' : '#f43f5e', emissive: 0.25 });
       }
     }
-    const ostDom = engine.createAtomDomain('osteon_rings', osteon, { aoProbeRadius: 0.48 });
-    const canDom = engine.createAtomDomain('osteon_canal', canal, { aoProbeRadius: 0.4 });
+    const ostDom = engine.createAtomDomain('osteon_rings', osteon, {
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Calcified Haversian Lamellae', category: 'Bone Matrix', role: 'Concentric collagen + hydroxyapatite rings resisting compressive skeletal loads.', accent: '#38bdf8' },
+    });
+    const canDom = engine.createAtomDomain('osteon_canal', canal, {
+      aoProbeRadius: 0.4,
+      hoverInfo: { name: 'Central Haversian Blood Canal', category: 'Perfusion', role: 'Delivers O₂, Ca²⁺, and phosphate deep into compact cortical bone.', accent: '#ef4444' },
+    });
     const stream = engine.createSubstrateStream('ca_po4', 24);
     root.add(ostDom.group, canDom.group, stream.mesh);
 
@@ -148,8 +154,14 @@ export const MYOFIBRIL_TISSUE_MACHINE: BioMachineDefinition = {
       const pz = Math.sin(a) * 1.38;
       sheath.push({ x, y: py, z: pz, bx: x * 0.88, by: py * 1.06, bz: pz * 1.06, r: 0.11, color: '#22d3ee', cutaway: pz > 0.15 });
     }
-    const fDom = engine.createAtomDomain('myo_fibers', fibers, { aoProbeRadius: 0.44 });
-    const sDom = engine.createAtomDomain('myo_sheath', sheath, { aoProbeRadius: 0.48 });
+    const fDom = engine.createAtomDomain('myo_fibers', fibers, {
+      aoProbeRadius: 0.44,
+      hoverInfo: { name: 'Myofibril Fascicles & Z-Discs', category: 'Contractile', role: 'Parallel striated fibers firing synchronously for high-force tension.', accent: '#f43f5e' },
+    });
+    const sDom = engine.createAtomDomain('myo_sheath', sheath, {
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Endomysial Collagen Sheath', category: 'Tendon', role: 'Elastic Type-I collagen jacket transmitting muscle contraction directly to bone.', accent: '#22d3ee' },
+    });
     const stream = engine.createSubstrateStream('myo_atp', 18);
     root.add(fDom.group, sDom.group, stream.mesh);
 
@@ -227,8 +239,14 @@ export const VISCERAL_TISSUE_MACHINE: BioMachineDefinition = {
         caps.push({ x: Math.cos(a) * (1.25 + (c % 2) * 0.45), y: -1.1 + t * 2.2, z: Math.sin(a) * 1.05, r: 0.095, color: c % 2 === 0 ? '#ef4444' : '#3b82f6' });
       }
     }
-    const sacDom = engine.createAtomDomain('visc_sacs', sacs, { aoProbeRadius: 0.46 });
-    const capDom = engine.createAtomDomain('visc_caps', caps, { aoProbeRadius: 0.4 });
+    const sacDom = engine.createAtomDomain('visc_sacs', sacs, {
+      aoProbeRadius: 0.46,
+      hoverInfo: { name: 'Alveolar Gas-Exchange Sacs', category: 'Parenchyma', role: 'Ultra-thin surfactant-lined sacs expanding to maximize O₂ diffusion area.', accent: '#10b981' },
+    });
+    const capDom = engine.createAtomDomain('visc_caps', caps, {
+      aoProbeRadius: 0.4,
+      hoverInfo: { name: 'Pulmonary Capillary Basket', category: 'Perfusion', role: 'Exchanges CO₂ out and loads O₂ onto hemoglobin in < 0.75 s.', accent: '#ef4444' },
+    });
     const stream = engine.createSubstrateStream('o2_co2', 24);
     root.add(sacDom.group, capDom.group, stream.mesh);
 
@@ -305,8 +323,14 @@ export const ENDOTHELIAL_TISSUE_MACHINE: BioMachineDefinition = {
         innerLumen.push({ x, y: py, z: pz, bx: x, by: py * 0.88, bz: pz * 0.88, r: 0.11, color: '#fbbf24', cutaway: pz > 0.12 });
       }
     }
-    const wDom = engine.createAtomDomain('myoc_wall', wall, { aoProbeRadius: 0.48 });
-    const lDom = engine.createAtomDomain('myoc_lumen', innerLumen, { aoProbeRadius: 0.42 });
+    const wDom = engine.createAtomDomain('myoc_wall', wall, {
+      aoProbeRadius: 0.48,
+      hoverInfo: { name: 'Syncytial Myocardium Wall', category: 'Pump', role: 'Gap-junction-coupled cardiac wall contracting smoothly as a unified pump.', accent: '#e11d48' },
+    });
+    const lDom = engine.createAtomDomain('myoc_lumen', innerLumen, {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'Elastic Coronary Lumen', category: 'Artery', role: 'Elastin-rich arterial lining cushioning systolic pressure pulses.', accent: '#fbbf24' },
+    });
     const stream = engine.createSubstrateStream('coronary_rbcs', 24);
     root.add(wDom.group, lDom.group, stream.mesh);
 
@@ -405,7 +429,10 @@ export const NEURAL_TISSUE_MACHINE: BioMachineDefinition = {
         }
       }
     }
-    const netDom = engine.createAtomDomain('cortical_net', net, { aoProbeRadius: 0.42 });
+    const netDom = engine.createAtomDomain('cortical_net', net, {
+      aoProbeRadius: 0.42,
+      hoverInfo: { name: 'Pyramidal Hubs & Myelinated Tracts', category: 'Network', role: 'Interconnected cortical columns firing synchronized 40 Hz gamma bursts.', accent: '#f59e0b' },
+    });
     const stream = engine.createSubstrateStream('spikes', 24);
     root.add(netDom.group, stream.mesh);
 
