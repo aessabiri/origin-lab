@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import BioModeSelector from './components/BioModeSelector';
 import BioGoalsView from './components/BioGoalsView';
 import TopDownOrganogenesisLab from './components/TopDownOrganogenesisLab';
 import { useStore } from '../store';
+
+const MolecularCinemaStudio = lazy(() => import('./components/MolecularCinemaStudio'));
 
 const BiologyApp = () => {
   const [viewMode, setViewMode] = useState('organogenesis');
@@ -32,6 +34,16 @@ const BiologyApp = () => {
           <div className="w-full h-full flex flex-col overflow-hidden">
             <BioGoalsView onGoToStop={handleSelectStop} />
           </div>
+        ) : viewMode === 'cinema' ? (
+          <Suspense
+            fallback={
+              <div className="w-full h-full flex items-center justify-center bg-[#03060c] text-cyan-300 font-mono text-xs">
+                Initializing Bio-Kinematics Molecular Engine...
+              </div>
+            }
+          >
+            <MolecularCinemaStudio />
+          </Suspense>
         ) : (
           <div className="w-full h-full flex flex-col overflow-hidden">
             <TopDownOrganogenesisLab

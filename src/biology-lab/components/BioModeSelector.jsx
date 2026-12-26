@@ -139,6 +139,22 @@ const BioModeSelector = ({ currentMode, setMode, activeStage, onSelectStop }) =>
         <span className="text-sm leading-none">🎯</span>
         <span className="text-[9.5px] font-mono font-bold uppercase tracking-tight">Goals</span>
       </button>
+
+      {/* Molecular Cinema Engine Button (ATP Synthase / Nanomotors) */}
+      <button
+        type="button"
+        aria-label="Open Molecular Cinema"
+        onClick={() => setMode('cinema')}
+        title="Bio-Kinematics Engine: Hyper-Detailed 3D Molecular Machine Cinema (F₀F₁ ATP Synthase)"
+        className={`py-1 px-2.5 rounded-xl border transition-all duration-150 flex items-center gap-1.5 cursor-pointer shrink-0 ${
+          currentMode === 'cinema'
+            ? 'bg-cyan-950/80 border-cyan-400/75 text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.3)]'
+            : 'bg-[#0b1220]/70 border-slate-800/80 hover:border-cyan-400/50 text-cyan-200'
+        }`}
+      >
+        <span className="text-sm leading-none">🎬</span>
+        <span className="text-[9.5px] font-mono font-bold uppercase tracking-tight">Cinema</span>
+      </button>
     </nav>
   );
 };
