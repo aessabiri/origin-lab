@@ -59,7 +59,7 @@ const TopDownOrganogenesisLab = ({
   const setActiveStage = propSetActiveStage ?? setLocalStage;
 
   // Active Target IDs per Stop
-  const [selectedMoleculeId, setSelectedMoleculeId] = useState('actin_myosin');
+  const [selectedMoleculeId, setSelectedMoleculeId] = useState('atp_synthase');
   const [selectedOrganelleId, setSelectedOrganelleId] = useState('mitochondrion');
   const [selectedCellId, setSelectedCellId] = useState('cardiomyocyte');
   const [cellLabMode, setCellLabMode] = useState('bioreactor'); // 'bioreactor' | 'petri_dish'

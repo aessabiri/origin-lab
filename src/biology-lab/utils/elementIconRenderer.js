@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createSingleElement3DModel } from './chamberVisualEffects';
+import { hasOriginCraftIcon, renderOriginCraftIcon } from '../../core/OriginIconRenderer';
 
 const iconCache = new Map();
 const pendingQueue = [];
@@ -73,6 +74,14 @@ export function getCachedElement3DIcon(id, color = '#38bdf8') {
 export function renderElement3DIcon(id, color = '#38bdf8') {
   const key = `${id}__${color}`;
   if (iconCache.has(key)) return iconCache.get(key);
+
+  if (hasOriginCraftIcon(id)) {
+    const craftUrl = renderOriginCraftIcon(id, color);
+    if (craftUrl) {
+      iconCache.set(key, craftUrl);
+      return craftUrl;
+    }
+  }
 
   if (!ensureOffscreenRig()) return null;
 

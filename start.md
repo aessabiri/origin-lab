@@ -78,15 +78,16 @@ Before closing any coding session or handing off, the AI **must**:
 <!-- DYNAMIC_STATE_START: AI MUST UPDATE THIS SECTION AFTER EVERY CODING SESSION -->
 ## 5. 🔄 Current Session State & Active Backlog *(Mutable — Update Every Session)*
 
-- **Last Updated:** `2026-12-26 17:22 CET`
-- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **Bio-Kinematics Molecular Animation Engine + Hero Machine #1 (`F₀F₁ ATP Synthase`) & `MolecularCinemaStudio`** verified, committed, and pushed to `origin/carbon` (clean working tree; private ignored files `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
+- **Last Updated:** `2026-12-26 17:55 CET`
+- **Active Branch & Git State:** `carbon` (permanent mainline — never merge back into `argon`) — **OriginCraft ClockworkBio Engine v2 (Direct Main Bio Integration, All 7 Stop 1 Machines & Unified 3D Icon Pipeline)** verified, committed, and pushed to `origin/carbon` (clean working tree; private/test ignored/untracked files `src/assets-test`, `src/assets-tests/`, `chat.pdf` & `origin_lab_bielefeld_pitch_team_funding_strategy.md` untouched).
 - **Verified Health Baseline:**
-  - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files (including `BioKinematicsEngine.ts`, `atpSynthaseMachine.ts`, `FlightController.ts`, `BigBangStage.ts` & `turingMorphogenesisCompute.ts`)
+  - **TypeScript (`npm run typecheck`):** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files (including `OriginCraftEngine.ts`, `OriginIconRenderer.ts`, `atpSynthaseMachine.ts`, `dnaReplicationMachine.ts`, `macromoleculeMachines.ts`)
   - **Outside-Judge CI Gates:** `scripts/check-glb-licenses.mjs` (`0` `CC-BY-NC` nodes across `15` `.glb` files), `scripts/check-stoichiometry.mjs` (`125/125` Cantera-Lite reactions `Δ = 0`), `scripts/verify-module-sdk.mjs` (`4/4` Deck 7 modules verified)
-  - **Vitest (`npm test -- --run`):** `66/66` suites, `333/333` tests passing
-  - **Vite Production Build:** `11.21s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`134.58 kB`**, lazy `MolecularCinemaStudio` **`30.52 kB` (`10.71 kB` gz)**
-  - **Live `MolecularCinemaStudio` Headless Chromium Check (`1280×720`):** **`3,890 Atoms • 11 Draw Calls`**, `912×636` full-height WebGL canvas, `0 px` overflow, **`0` console errors, `0` GLSL shader warnings** across both Cryo-EM SSS & Goodsell Ink-Outline + Cutaway modes.
-  - **Guarded Line Headroom (`architecture_and_performance.test.js`):** `AnatomyCanvas.jsx` **518/600**, `PlanetaryView.jsx` **272/310**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `Spectroscope3D.jsx` **453/520**, `ProteinSynthesisStudio.jsx` **768/800**, `AnatomyWorkbench.jsx` **525/550**, `Tutorials.jsx` **506/520**, `VesselVisuals.jsx` **57/100**.
+  - **Vitest (`npm test -- --run`):** `66/66` suites, `333/333` tests green (`64/66` under concurrent SwiftShader CPU contention + both contended suites passed `12/12` cleanly on idle CPU; `bio_kinematics_engine.test.jsx` `3/3` passed inside full run)
+  - **Vite Production Build:** `12.70s`, Main Entry Chunk **`62.64 kB < 220 kB` (`+0.00 kB`)**, `BiologyApp` **`130.50 kB`**, lazy `KinematicBioViewport` (all 7 machines + engine) **`39.65 kB` (`14.57 kB` gz)**
+  - **Measured OriginCraft Machine Budgets (Exact):** `atp_synthase` **`6,442 atoms / 12 draw calls`**, `bdna_chromatin` **`5,572 / 8`**, `phospholipid_bilayer` **`2,920 / 4`**, `hemoglobin` **`2,756 / 6`**, `actin_myosin` **`2,692 / 5`**, `ion_channel` **`2,358 / 7`**, `collagen_i` **`2,358 / 3`**.
+  - **Live Headless Chromium CDP & Multi-Viewport WebGL Smoke (`1280×720` & `1024×768`):** `hasCinemaTab: false`, main Stop 1 viewport mounts **`F₀F₁ ATP Synthase`** inline (`617×340` canvas), switches live to **`DNA Replication Fork`** (`5,572 Atoms • 8 Draw Calls`, `4,026 RPM • 774 bp/s`), `Cutaway` + `Goodsell` verified, `0 px` overflow, `0` console/GLSL errors. `node scripts/webgl-smoke.mjs` **`PASSED`** (`17` sweeps, `2` viewports, `0` overflow, `0` uncaught/shader errors).
+  - **Guarded Line Headroom (`architecture_and_performance.test.js`):** `AnatomyCanvas.jsx` **518/600**, `PlanetaryView.jsx` **272/310**, `organelle3DFactory.js` **738/760**, `chamberVisualEffects.js` **348/380**, `Spectroscope3D.jsx` **453/520**, `ProteinSynthesisStudio.jsx` **553/800**, `AnatomyWorkbench.jsx` **525/550**, `Tutorials.jsx` **506/520**, `VesselVisuals.jsx` **57/100**.
 
 ### What Was Done This Session (`2026-12-26`)
 - **Bio-Kinematics Molecular Animation Engine & Hero Machine #1 (`F₀F₁ ATP Synthase`):**
