@@ -17,16 +17,14 @@ const Bio3DIcon = ({ id, color = '#38bdf8', fallback = '🧬', alt = '', classNa
   );
 
   useEffect(() => {
-    if (staticOrganelleImg) {
-      setIconUrl(staticOrganelleImg);
-      return;
-    }
     const cached = getCachedElement3DIcon(id, color);
     if (cached) {
       setIconUrl(cached);
       return;
     }
-    setIconUrl(null);
+    // Keep static organelle illustration as an instant frame-1 placeholder while
+    // OriginCraftEngine asynchronously renders the unified 3D ClockworkBio icon.
+    setIconUrl(staticOrganelleImg || null);
     return scheduleElement3DIcon(id, color, (url) => setIconUrl(url));
   }, [staticOrganelleImg, id, color]);
 

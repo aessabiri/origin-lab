@@ -11,6 +11,7 @@ import { OriginCraftEngine, type KinematicAtom } from './OriginCraftEngine';
 
 const TWO_PI = Math.PI * 2;
 const SUPPORTED_ICON_IDS = new Set([
+  // Stop 1 (7 Macromolecules)
   'atp_synthase',
   'bdna_chromatin',
   'phospholipid_bilayer',
@@ -18,6 +19,23 @@ const SUPPORTED_ICON_IDS = new Set([
   'actin_myosin',
   'hemoglobin',
   'ion_channel',
+  // Stop 2 (4 Organelles)
+  'mitochondrion',
+  'nucleus',
+  'ribosome',
+  'plasma_membrane',
+  // Stop 3 (5 Specialized Cells)
+  'osteoblast',
+  'cardiomyocyte',
+  'hepatocyte',
+  'endothelial_cell',
+  'motor_neuron',
+  // Stop 4 (5 Tissue Scaffolds)
+  'osteoid',
+  'myofibril',
+  'visceral',
+  'endothelial',
+  'neural',
 ]);
 
 let iconRenderer: THREE.WebGLRenderer | null = null;
@@ -229,25 +247,167 @@ export function buildOriginCraftIconAtoms(id: string, accentColor = '#38bdf8'): 
     return atoms;
   }
 
-  // ion_channel default
-  for (let h = 0; h < 4; h++) {
-    const a = (h / 4) * TWO_PI + 0.3;
-    for (let s = 0; s < 10; s++) {
-      const y = -0.95 + (s / 9) * 1.9;
+  if (id === 'ion_channel') {
+    for (let h = 0; h < 4; h++) {
+      const a = (h / 4) * TWO_PI + 0.3;
+      for (let s = 0; s < 10; s++) {
+        const y = -0.95 + (s / 9) * 1.9;
+        atoms.push({
+          x: Math.cos(a) * 0.72,
+          y,
+          z: Math.sin(a) * 0.72,
+          r: 0.25,
+          color: h === 0 ? '#fbbf24' : h % 2 === 0 ? '#38bdf8' : '#6366f1',
+          emissive: h === 0 ? 0.25 : 0,
+        });
+      }
+    }
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * TWO_PI;
+      atoms.push({ x: Math.cos(a) * 1.12, y: 0, z: Math.sin(a) * 1.12, r: 0.22, color: '#10b981' });
+    }
+    return atoms;
+  }
+
+  // ---- STOP 2: ORGANELLES ----
+  if (id === 'mitochondrion') {
+    for (let i = 0; i < 48; i++) {
+      const u = (i % 8) / 7;
+      const a = Math.floor(i / 8) / 5 * TWO_PI;
+      const x = -1.15 + u * 2.3;
+      const env = 0.2 + 0.65 * Math.sin(u * Math.PI);
+      atoms.push({ x, y: Math.cos(a) * env, z: Math.sin(a) * env, r: 0.24, color: i % 3 === 0 ? '#fbbf24' : '#f59e0b', cutaway: Math.sin(a) > 0.4 });
+    }
+    for (let i = 0; i < 24; i++) {
+      const t = i / 23;
+      atoms.push({ x: -0.75 + t * 1.5, y: Math.sin(t * TWO_PI * 2.5) * 0.35, z: 0.1, r: 0.21, color: i % 5 === 0 ? '#fde047' : '#10b981', emissive: i % 5 === 0 ? 0.4 : 0 });
+    }
+    return atoms;
+  }
+
+  if (id === 'nucleus') {
+    for (let i = 0; i < 52; i++) {
+      const phi = Math.acos(1 - 2 * ((i + 0.5) / 52));
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const isPore = i % 9 === 0;
       atoms.push({
-        x: Math.cos(a) * 0.72,
-        y,
-        z: Math.sin(a) * 0.72,
-        r: 0.25,
-        color: h === 0 ? '#fbbf24' : h % 2 === 0 ? '#38bdf8' : '#6366f1',
-        emissive: h === 0 ? 0.25 : 0,
+        x: Math.sin(phi) * Math.cos(theta) * 0.95,
+        y: Math.cos(phi) * 0.95,
+        z: Math.sin(phi) * Math.sin(theta) * 0.95,
+        r: isPore ? 0.22 : 0.25,
+        color: isPore ? '#fbbf24' : i % 2 === 0 ? '#38bdf8' : '#6366f1',
+        emissive: isPore ? 0.45 : 0,
       });
     }
+    for (let i = 0; i < 16; i++) {
+      atoms.push({ x: (pseudoRand(i * 7.1) - 0.5) * 0.65, y: (pseudoRand(i * 11.3) - 0.5) * 0.65, z: 0, r: 0.25, color: '#e879f9', emissive: 0.3 });
+    }
+    return atoms;
   }
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * TWO_PI;
-    atoms.push({ x: Math.cos(a) * 1.12, y: 0, z: Math.sin(a) * 1.12, r: 0.22, color: '#10b981' });
+
+  if (id === 'ribosome') {
+    for (let i = 0; i < 36; i++) {
+      const u = pseudoRand(i * 13.7) * TWO_PI;
+      const v = Math.acos(2 * pseudoRand(i * 17.9) - 1);
+      atoms.push({ x: Math.sin(v) * Math.cos(u) * 0.72, y: 0.42 + Math.sin(v) * Math.sin(u) * 0.48, z: Math.cos(v) * 0.48, r: 0.26, color: '#f43f5e' });
+    }
+    for (let i = 0; i < 24; i++) {
+      const u = pseudoRand(i * 19.3) * TWO_PI;
+      const v = Math.acos(2 * pseudoRand(i * 23.1) - 1);
+      atoms.push({ x: Math.sin(v) * Math.cos(u) * 0.54, y: -0.22 + Math.sin(v) * Math.sin(u) * 0.35, z: Math.cos(v) * 0.35, r: 0.24, color: '#38bdf8' });
+    }
+    for (let i = 0; i < 14; i++) {
+      atoms.push({ x: -1.1 + (i / 13) * 2.2, y: 0.08, z: 0.45, r: 0.16, color: '#fde047', emissive: 0.4 });
+    }
+    return atoms;
   }
+
+  if (id === 'plasma_membrane') {
+    for (let gx = -3; gx <= 3; gx++) {
+      for (let gz = -1; gz <= 1; gz++) {
+        const x = gx * 0.38;
+        const z = gz * 0.4;
+        atoms.push({ x, y: 0.48, z, r: 0.22, color: '#34d399' });
+        atoms.push({ x, y: -0.48, z, r: 0.22, color: '#10b981' });
+        atoms.push({ x, y: 0.0, z, r: 0.17, color: gx === 0 ? '#fbbf24' : '#d97706' });
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      atoms.push({ x: -1.0 + (i / 7) * 2.0, y: -0.82, z: 0, r: 0.18, color: '#f43f5e' });
+    }
+    return atoms;
+  }
+
+  // ---- STOP 3: CELLS ----
+  if (id === 'motor_neuron') {
+    for (let i = 0; i < 24; i++) {
+      const u = pseudoRand(i * 11.7) * TWO_PI;
+      const v = Math.acos(2 * pseudoRand(i * 17.3) - 1);
+      atoms.push({ x: -0.78 + Math.sin(v) * Math.cos(u) * 0.48, y: Math.sin(v) * Math.sin(u) * 0.48, z: Math.cos(v) * 0.45, r: 0.25, color: '#f59e0b' });
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = -0.25 + (i / 17) * 1.55;
+      atoms.push({ x, y: 0, z: 0, r: i % 5 === 0 ? 0.22 : 0.26, color: i % 5 === 0 ? '#fde047' : '#10b981', emissive: i % 5 === 0 ? 0.5 : 0 });
+    }
+    return atoms;
+  }
+
+  if (id === 'cardiomyocyte' || id === 'myofibril') {
+    for (let r = 0; r < 6; r++) {
+      const x = -1.1 + r * 0.44;
+      const isZ = r % 2 === 0;
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * TWO_PI;
+        atoms.push({ x, y: Math.cos(a) * 0.55, z: Math.sin(a) * 0.55, r: 0.24, color: isZ ? '#fbbf24' : '#f43f5e', emissive: isZ ? 0.3 : 0 });
+      }
+    }
+    return atoms;
+  }
+
+  if (id === 'endothelial_cell' || id === 'endothelial') {
+    for (let i = 0; i < 42; i++) {
+      const a = pseudoRand(i * 7.1) * TWO_PI;
+      const r = Math.sqrt(pseudoRand(i * 13.7)) * 0.92;
+      const h = (0.1 + 0.3 * Math.sin((r / 0.92) * Math.PI)) * (i % 2 === 0 ? 1 : -1);
+      atoms.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: h, r: 0.24, color: i % 7 === 0 ? '#fde047' : '#ef4444', emissive: i % 7 === 0 ? 0.4 : 0 });
+    }
+    return atoms;
+  }
+
+  // ---- STOP 3/4 SHARED PACKED CLUSTER FALLBACKS ----
+  if (id === 'osteoblast' || id === 'osteoid') {
+    for (let ring = 1; ring <= 3; ring++) {
+      for (let i = 0; i < ring * 8; i++) {
+        const a = (i / (ring * 8)) * TWO_PI;
+        atoms.push({ x: Math.cos(a) * ring * 0.35, y: Math.sin(a) * ring * 0.35, z: 0, r: 0.24, color: ring === 1 ? '#ef4444' : ring === 2 ? '#e0f2fe' : '#38bdf8' });
+      }
+    }
+    return atoms;
+  }
+
+  if (id === 'hepatocyte' || id === 'visceral') {
+    const centers: Array<[number, number, string]> = [[0, 0.35, '#10b981'], [-0.55, -0.25, '#34d399'], [0.55, -0.25, '#059669']];
+    centers.forEach(([cx, cy, col], idx) => {
+      for (let i = 0; i < 16; i++) {
+        const u = pseudoRand(idx * 41 + i * 7) * TWO_PI;
+        const v = Math.acos(2 * pseudoRand(idx * 53 + i * 11) - 1);
+        atoms.push({ x: cx + Math.sin(v) * Math.cos(u) * 0.42, y: cy + Math.sin(v) * Math.sin(u) * 0.42, z: Math.cos(v) * 0.42, r: 0.24, color: i === 0 ? '#f59e0b' : col });
+      }
+    });
+    return atoms;
+  }
+
+  // neural tissue network
+  const hubs: Array<[number, number]> = [[0, 0], [-0.85, 0.55], [0.85, 0.5], [-0.75, -0.58], [0.75, -0.55]];
+  hubs.forEach(([hx, hy], idx) => {
+    atoms.push({ x: hx, y: hy, z: 0, r: 0.36, color: idx === 0 ? '#fde047' : '#a855f7', emissive: 0.35 });
+    if (idx > 0) {
+      for (let k = 1; k < 5; k++) {
+        const f = k / 5;
+        atoms.push({ x: hx * f, y: hy * f, z: 0, r: 0.19, color: '#10b981' });
+      }
+    }
+  });
   if (atoms.length === 0) {
     atoms.push({ x: 0, y: 0, z: 0, r: 0.6, color: accentColor });
   }

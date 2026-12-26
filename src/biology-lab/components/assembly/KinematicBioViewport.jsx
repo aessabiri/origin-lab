@@ -20,6 +20,9 @@ const KinematicBioViewport = ({
   molecule,
   tempC = 37.0,
   phLevel = 7.4,
+  o2Level = null,
+  morphogenLevel = null,
+  stageLabel = null,
   foldPct = 100,
   isSynthesizing = false,
   effectivelyBuilt = false,
@@ -62,11 +65,14 @@ const KinematicBioViewport = ({
     audioEnabledRef.current = ratchetAudio;
   }, [ratchetAudio]);
 
-  // Compute live physics coupling from the Stop 1 Reactor dials
+  // Compute live physics coupling from the Reactor dials (Stop 1 pH/Temp + Stops 2-4 O2/Morphogen)
   const liveDeltaPh = useMemo(() => {
     const phQuality = Math.max(0.25, 1.0 - Math.abs(phLevel - 7.4) * 0.8);
-    return effectivelyBuilt ? 1.85 * phQuality : 1.32 * phQuality;
-  }, [phLevel, effectivelyBuilt]);
+    const o2Factor = o2Level === null ? 1.0 : Math.max(0.35, Math.min(1.25, o2Level / 21));
+    const morphFactor =
+      morphogenLevel === null ? 1.0 : Math.max(0.65, Math.min(1.2, 0.72 + (morphogenLevel / 100) * 0.48));
+    return (effectivelyBuilt ? 1.85 : 1.32) * phQuality * o2Factor * morphFactor;
+  }, [phLevel, o2Level, morphogenLevel, effectivelyBuilt]);
 
   const liveAssembly = useMemo(() => {
     if (isSynthesizing) return Math.max(0.18, Math.min(1.0, foldPct / 100));
@@ -284,7 +290,7 @@ const KinematicBioViewport = ({
       <div className="absolute top-3 left-3 z-20 pointer-events-none bg-[#040a16]/82 backdrop-blur-xl border border-cyan-500/25 rounded-xl px-3 py-1.5 shadow-xl max-w-[46%]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[8px] font-mono font-black uppercase tracking-widest text-teal-300">
-            ORIGINCRAFT ENGINE
+            {stageLabel || 'ORIGINCRAFT ENGINE'}
           </span>
           <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-[8px] font-mono font-bold text-cyan-200 tabular-telemetry">
             {stats.atomCount.toLocaleString()} Atoms • {stats.drawCalls} Draw Calls

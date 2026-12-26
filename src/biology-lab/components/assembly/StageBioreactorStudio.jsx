@@ -1,31 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { cosmicAudio } from '../../../utils/cosmicAudioBus';
 import { useStore } from '../../../store';
 import { useBioStore } from '../../store';
-import {
-  createChamberComposer,
-  setupChamberStudioLighting,
-  buildSophisticatedChamberChassis,
-  buildRealisticElementCluster,
-  buildVascularSproutTree,
-  createSingleElement3DModel,
-  disposeHierarchy,
-} from '../../utils/chamberVisualEffects';
-import {
-  createHDNucleus,
-  createHDMitochondrion,
-  createHD80SRibosome,
-  createHDPlasmaMembrane,
-} from '../../utils/organelle3DFactory';
 import ChamberTelemetryScreen from './ChamberTelemetryScreen';
-import Bio3DIcon from './Bio3DIcon';
 import ReactorControlPanel, {
   RotaryDial,
   BreakerButton,
   AnalogMeter,
 } from './ReactorControlPanel';
+
+const KinematicBioViewport = lazy(() => import('./KinematicBioViewport'));
 
 const ORGAN_TYPE_MAP = {
   osteoblast: 'bone',
@@ -59,91 +43,8 @@ const PART_SYMBOL_MAP = {
   motor_neuron: 'NEU',
 };
 
-/**
- * Builds a realistic 3D tissue scaffold construct for Stop 4 (Tissues).
- */
-function buildTissueConstruct(tissue, progressRatio) {
-  const group = new THREE.Group();
-  const color = tissue.color || '#38bdf8';
-  const cellMat = new THREE.MeshPhysicalMaterial({
-    color,
-    emissive: color,
-    emissiveIntensity: 0.22 + progressRatio * 0.28,
-    roughness: 0.3,
-    clearcoat: 0.5,
-    transparent: progressRatio < 0.85,
-    opacity: 0.45 + progressRatio * 0.55,
-  });
-
-  if (tissue.id === 'osteoid') {
-    // Concentric Haversian Osteons + Hydroxyapatite mineral nodes
-    for (let ring = 1; ring <= 4; ring++) {
-      const r = ring * 0.14;
-      const torus = new THREE.Mesh(new THREE.TorusGeometry(r, 0.018, 10, 32), cellMat);
-      torus.rotation.x = Math.PI / 2;
-      torus.position.y = (ring - 2.5) * 0.04;
-      group.add(torus);
-    }
-    const canal = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 0.65, 12),
-      new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#dc2626', emissiveIntensity: 0.6 })
-    );
-    group.add(canal);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const ost = createSingleElement3DModel('osteoblast', color, { scale: 0.72 });
-      ost.position.set(Math.cos(a) * 0.36, ((i % 3) - 1) * 0.14, Math.sin(a) * 0.36);
-      group.add(ost);
-    }
-  } else if (tissue.id === 'myofibril') {
-    // Aligned striated muscle fascicle bundles + Z-discs
-    for (let i = -2; i <= 2; i++) {
-      const fiber = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.62, 8, 16), cellMat);
-      fiber.rotation.z = Math.PI / 2;
-      fiber.position.set(0, i * 0.11, (i % 2) * 0.08);
-      group.add(fiber);
-    }
-    const zMat = new THREE.MeshStandardMaterial({ color: '#fda4af', emissive: '#f43f5e', emissiveIntensity: 0.55 });
-    for (let z = -2; z <= 2; z++) {
-      const disc = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.01, 6, 24), zMat);
-      disc.rotation.y = Math.PI / 2;
-      disc.position.x = z * 0.14;
-      group.add(disc);
-    }
-  } else if (tissue.id === 'neural') {
-    // Cortical neuron network + myelinated axon tracts
-    const positions = [
-      [0, 0.15, 0],
-      [-0.28, -0.06, 0.18],
-      [0.28, -0.04, -0.18],
-      [-0.18, 0.28, -0.2],
-      [0.22, -0.24, 0.2],
-    ];
-    positions.forEach(([x, y, z]) => {
-      const n = createSingleElement3DModel('motor_neuron', color, { scale: 0.85 });
-      n.position.set(x, y, z);
-      group.add(n);
-    });
-  } else {
-    // Visceral alveolar sacs / Endothelial myocardial cluster
-    const count = tissue.id === 'visceral' ? 8 : 6;
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2;
-      const node = createSingleElement3DModel(
-        tissue.id === 'visceral' ? 'hepatocyte' : 'cardiomyocyte',
-        color,
-        { scale: 0.88 }
-      );
-      node.position.set(Math.cos(a) * 0.28, Math.sin(a * 2) * 0.16, Math.sin(a) * 0.28);
-      group.add(node);
-    }
-  }
-
-  return group;
-}
-
 const StageBioreactorStudio = ({
-  mode = 'cell', // 'cell' | 'tissue'
+  mode = 'cell', // 'organelle' | 'cell' | 'tissue'
   item,
   isBuilt = false,
   demiurgeSurvivalMode = false,
@@ -154,15 +55,7 @@ const StageBioreactorStudio = ({
   onNextStage,
   nextStageLabel,
 }) => {
-  const mountRef = useRef(null);
-  const tissueGroupRef = useRef(null);
-  const telemetryRef = useRef({
-    isActive: false,
-    o2Level: 21,
-    morphogenLevel: 65,
-    liquidColor: item?.color || '#38bdf8',
-  });
-
+  const [colorMode, setColorMode] = useState('clockwork'); // 'clockwork' | 'goodsell'
   const [loadedByItem, setLoadedByItem] = useState({});
   const [growthByItem, setGrowthByItem] = useState({});
   const [runningByItem, setRunningByItem] = useState({});
@@ -177,7 +70,6 @@ const StageBioreactorStudio = ({
   const loadedIds = useMemo(() => loadedByItem[item.id] || [], [loadedByItem, item.id]);
   const effectivelyBuilt = isBuilt && !regrowingByItem[item.id];
   const growth = effectivelyBuilt ? 100 : growthByItem[item.id] || 0;
-  const qGrowth = Math.floor(growth / 5);
   const isRunning = Boolean(runningByItem[item.id]) && !effectivelyBuilt;
   const elapsedSec = elapsedByItem[item.id] || 0;
 
@@ -216,15 +108,6 @@ const StageBioreactorStudio = ({
     return true;
   };
 
-  useEffect(() => {
-    telemetryRef.current = {
-      isActive: isRunning || !effectivelyBuilt,
-      o2Level: o2Dial,
-      morphogenLevel: morphogenDial,
-      liquidColor: item.color || '#38bdf8',
-    };
-  }, [isRunning, effectivelyBuilt, o2Dial, morphogenDial, item.color]);
-
   // Bioreactor synthesis tick
   useEffect(() => {
     if (!isRunning) return;
@@ -250,149 +133,7 @@ const StageBioreactorStudio = ({
       });
     }, 250);
     return () => clearInterval(timer);
-  }, [isRunning, item.id, tempC, phLevel, o2Dial, morphogenDial, isTempOptimal, isPhOptimal, isO2Optimal, onComplete]);
-
-  // 1. Persistent 60 FPS WebGL Bioreactor Chassis
-  useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
-
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.localClippingEnabled = false;
-    } catch {
-      return;
-    }
-
-    const width = container.clientWidth || 540;
-    const height = container.clientHeight || 390;
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.domElement.style.display = 'block';
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    const envCleanup = setupChamberStudioLighting(renderer, scene);
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.2, 4.15);
-
-    const composer = createChamberComposer(renderer, scene, camera, width, height);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.minDistance = 2.2;
-    controls.maxDistance = 6.5;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.7;
-
-    const { tissueRoot, updateEffects } = buildSophisticatedChamberChassis(
-      scene,
-      item.color || '#38bdf8'
-    );
-    tissueGroupRef.current = tissueRoot;
-
-    const ro = new ResizeObserver((entries) => {
-      const r = entries[0]?.contentRect;
-      if (!r || r.width < 10 || r.height < 10) return;
-      camera.aspect = r.width / r.height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(r.width, r.height);
-      composer.setSize(r.width, r.height);
-    });
-    ro.observe(container);
-
-    let rafId;
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      const t = performance.now() * 0.001;
-      const tel = telemetryRef.current;
-
-      updateEffects(t, tel);
-      tissueRoot.position.y = Math.sin(t * 1.4) * 0.035;
-      tissueRoot.rotation.y = t * 0.16;
-
-      controls.update();
-      composer.render();
-    };
-    animate();
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-      controls.dispose();
-      composer.dispose();
-      envCleanup();
-      disposeHierarchy(scene);
-      renderer.dispose();
-    };
-  }, [item.id, item.color]);
-
-  // 2. Dynamic 3D Organelle / Cell / Tissue Construct inside the Bioreactor (quantized 5% steps)
-  useEffect(() => {
-    const group = tissueGroupRef.current;
-    if (!group) return;
-    while (group.children.length > 0) {
-      const child = group.children.pop();
-      disposeHierarchy(child);
-    }
-
-    const prog = effectivelyBuilt ? 1 : Math.max(0, Math.min(1, (qGrowth * 5) / 100));
-    const loadedRefs = components
-      .filter((c) => loadedIds.includes(c.id))
-      .map((c) => c.refId);
-
-    if (prog < 1 && loadedRefs.length > 0) {
-      const cluster = buildRealisticElementCluster(loadedRefs, {
-        progress: prog,
-        cellColor: item.color || '#38bdf8',
-        condenseRatio: prog,
-      });
-      cluster.scale.setScalar(0.85 * (1 - prog * 0.45));
-      group.add(cluster);
-    }
-
-    if (mode === 'organelle') {
-      const partsList = effectivelyBuilt ? null : loadedIds;
-      let orgMesh;
-      if (item.id === 'nucleus') {
-        orgMesh = createHDNucleus(partsList);
-        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.15);
-      } else if (item.id === 'mitochondrion') {
-        orgMesh = createHDMitochondrion(partsList);
-        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.65);
-      } else if (item.id === 'ribosome') {
-        orgMesh = createHD80SRibosome(7, partsList);
-        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.6);
-      } else {
-        orgMesh = createHDPlasmaMembrane(partsList);
-        orgMesh.scale.setScalar((0.65 + prog * 0.5) * 1.35);
-      }
-      group.add(orgMesh);
-    } else if (prog > 0.05 || effectivelyBuilt) {
-      if (mode === 'cell') {
-        const cellMesh = createSingleElement3DModel(item.id, item.color || '#38bdf8', {
-          scale: 2.6,
-          isDividing: isRunning && prog > 0.65 && prog < 0.98,
-        });
-        cellMesh.scale.setScalar(0.4 + prog * 0.65);
-        group.add(cellMesh);
-      } else {
-        const tissueMesh = buildTissueConstruct(item, prog);
-        tissueMesh.scale.setScalar(0.55 + prog * 0.55);
-        group.add(tissueMesh);
-
-        if (prog > 0.35) {
-          const vessels = buildVascularSproutTree(Math.min(1, (prog - 0.35) / 0.65), '#f43f5e');
-          group.add(vessels);
-        }
-      }
-    }
-  }, [mode, item, loadedIds, qGrowth, effectivelyBuilt, isRunning, components]);
+  }, [isRunning, item.id, mode, components, tempC, phLevel, o2Dial, morphogenDial, isTempOptimal, isPhOptimal, isO2Optimal, onComplete]);
 
   const handleInfuseComponent = (compId) => {
     const comp = components.find((c) => c.id === compId);
@@ -455,40 +196,38 @@ const StageBioreactorStudio = ({
   ];
 
   const organType = ORGAN_TYPE_MAP[item.id] || 'heart';
+  const stageLabel =
+    mode === 'organelle'
+      ? 'STOP 2 // ORGANELLE'
+      : mode === 'cell'
+      ? `STOP 3 // ${item.germLayer?.toUpperCase() || 'CELL'}`
+      : 'STOP 4 // TISSUE';
 
   return (
     <div className="col-span-12 flex-1 flex flex-col gap-2.5 min-h-0">
       <div className="flex-1 grid grid-cols-12 gap-3 min-h-[340px]">
-        {/* 3D Bioreactor Viewport */}
-        <div className="col-span-12 lg:col-span-8 bg-[#050912] rounded-2xl border border-white/10 relative overflow-hidden min-h-[340px]">
-          <div ref={mountRef} className="w-full h-full min-h-[340px]" />
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/65 border border-white/10 pointer-events-none">
-            <div className="text-[8.5px] font-mono font-bold text-cyan-400 uppercase tracking-wider">
-              {mode === 'organelle'
-                ? `STOP 2 // ${item.subtitle || 'ORGANELLE ASSEMBLY'}`
-                : mode === 'cell'
-                ? `STOP 3 // ${item.germLayer || 'LINEAGE'} • ${item.morphogenSignal || ''}`
-                : `STOP 4 // ${item.formula || 'BIOPRINTED SCAFFOLD'}`}
+        {/* Unified ClockworkBio / OriginCraftEngine 3D Viewport */}
+        <Suspense
+          fallback={
+            <div className="col-span-12 lg:col-span-8 bg-[#040a16] rounded-2xl border border-cyan-500/20 flex items-center justify-center min-h-[340px] text-cyan-300 font-mono text-xs">
+              Initializing OriginCraft Engine...
             </div>
-            <div className="text-xs font-black text-white flex items-center gap-1.5">
-              <Bio3DIcon
-                id={item.iconId || item.id}
-                color={item.color}
-                fallback={item.icon}
-                alt={item.name}
-                className="w-4 h-4"
-              />
-              <span>{item.name}</span>
-            </div>
-          </div>
-          <div className="absolute bottom-3 left-3 max-w-md px-2.5 py-1 rounded-lg bg-black/60 border border-white/10 text-[9.5px] text-slate-300 pointer-events-none">
-            {mode === 'organelle'
-              ? item.description
-              : mode === 'cell'
-              ? item.role
-              : item.ecmArchitecture}
-          </div>
-        </div>
+          }
+        >
+          <KinematicBioViewport
+            molecule={item}
+            tempC={tempC}
+            phLevel={phLevel}
+            o2Level={o2Dial}
+            morphogenLevel={morphogenDial}
+            stageLabel={stageLabel}
+            foldPct={growth}
+            isSynthesizing={isRunning}
+            effectivelyBuilt={effectivelyBuilt}
+            colorMode={colorMode}
+            setColorMode={setColorMode}
+          />
+        </Suspense>
 
         {/* Right Telemetry & Confocal Panel */}
         <div className="col-span-12 lg:col-span-4 min-h-[340px]">

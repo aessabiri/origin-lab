@@ -1,6 +1,6 @@
 # Origin Lab — Developer & Session Handoff Guide
 
-**Last Updated:** December 26, 2026 · **Branch:** `carbon` (permanent mainline — never merge back into `argon`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Glass-Lab 2.0/2.1 + Waves A–C + OriginCraft ClockworkBio Engine v2 (7 Stop 1 Machines + Direct Main Bio Integration + Unified 3D Icons) Complete & Pushed (`origin/carbon`)
+**Last Updated:** December 26, 2026 · **Branch:** `carbon` (permanent mainline — never merge back into `argon`) · **Package:** `origin-lab@1.0.0-carbon` · **Status:** Phases 1–22 + Glass-Lab 2.0/2.1 + Waves A–C + OriginCraft ClockworkBio Engine Phases 1 & 2 (All 21 Bio Stops 1–4 Machines + Unified 21-Target 3D Icons) Complete & Pushed (`origin/carbon`)
 
 ---
 
@@ -34,7 +34,7 @@ npm run build && node scripts/check-bundle-budget.mjs && node scripts/webgl-smok
 **Verified Baseline (`carbon`):**
 * **TypeScript:** `tsc --noEmit` `0` errors across all `.ts`/`.tsx` files
 * **Vitest:** `66/66` suites, `333/333` tests passing (`0` failures)
-* **Entry Bundle:** **`62.64 kB < 220 kB`** (`+0.00 kB`; lazy `KinematicBioViewport` `39.65 kB` / `14.57 kB` gz housing all 7 ClockworkBio machines + `OriginCraftEngine`; `BiologyApp` `130.50 kB`; `BASE_URL`-safe public asset paths via `resolvePublicAssetUrl`)
+* **Entry Bundle:** **`62.64 kB < 220 kB`** (`+0.00 kB`; lazy `StageBioreactorStudio` `8.03 kB`; lazy `KinematicBioViewport` `78.58 kB` / `25.06 kB` gz housing all 21 ClockworkBio machines + `OriginCraftEngine`; `BiologyApp` `133.85 kB`; `BASE_URL`-safe public asset paths via `resolvePublicAssetUrl`)
 * **IP, Stoichiometry & SDK Hygiene:** `0` `CC-BY-NC` binary `.glb` nodes across `15` `.glb` files; `125/125` Cantera-Lite reactions `Δ = 0`; `4/4` Deck 7 SDK modules verified
 * **WebGL CI Smoke Gate:** `17` sweeps across `1280×720` & `1024×768` (`StartPage`, 6 labs, `Universal Academy`, `Universal Codex`, `GameSettingsModal`, `GalaxyAstrogationModal`, Deck 01 `FlightController`, 3 cosmic epochs, Deck 7 modules), `canvases: 1 <= 2`, `0 px` overflow, `0` uncaught/shader errors
 
